@@ -1,0 +1,3 @@
+[submodule "NextLat"]
+	path = NextLat
+	url = https://github.com/JaydenTeoh/NextLat.git
