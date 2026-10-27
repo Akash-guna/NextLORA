@@ -1,7 +1,7 @@
 [project]
 name = "nextlora"
 version = "0.1.0"
-description = "Add your description here"
+description = "Post hoc NextLat adapters and intruder-dimension analysis"
 readme = "README.md"
 authors = [
     { name = "akashguna", email = "akashguna6789@gmail.com" }
@@ -17,6 +17,7 @@ dependencies = [
     "networkx==3.3",
     "omegaconf>=2.3.0",
     "osmnx==1.9.3",
+    "peft>=0.21.2",
     "scikit-learn>=1.9.1",
     "selenium>=4.51.0",
     "torch>=2.6.0",
@@ -25,9 +26,9 @@ dependencies = [
     "wandb>=0.31.0",
 ]
 
-[project.scripts]
-nextlora = "nextlora:main"
-
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
