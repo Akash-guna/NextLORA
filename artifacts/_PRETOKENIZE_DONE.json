@@ -1,0 +1,50 @@
+{
+  "source_repo": "karpathy/fineweb-edu-100b-shuffle",
+  "source_shards_downloaded": [
+    "shard_00000.parquet",
+    "shard_00001.parquet",
+    "shard_00002.parquet",
+    "shard_00003.parquet",
+    "shard_00004.parquet",
+    "shard_00005.parquet",
+    "shard_00006.parquet",
+    "shard_00007.parquet",
+    "shard_00008.parquet",
+    "shard_00009.parquet"
+  ],
+  "tokenizer": "gpt2",
+  "eos_id": 50256,
+  "shard_tokens": 100000000,
+  "assignment": "documents in source order: val, then part_a, then part_b",
+  "splits": {
+    "val": {
+      "budget_tokens": 20000000,
+      "tokens": 20000291,
+      "documents": 19447,
+      "files": [
+        "fineweb_val_000000.bin"
+      ]
+    },
+    "part_a": {
+      "budget_tokens": 200000000,
+      "tokens": 200002025,
+      "documents": 193687,
+      "files": [
+        "fineweb_train_000001.bin",
+        "fineweb_train_000002.bin",
+        "fineweb_train_000003.bin"
+      ]
+    },
+    "part_b": {
+      "budget_tokens": 300000000,
+      "tokens": 300000243,
+      "documents": 292368,
+      "files": [
+        "fineweb_train_000001.bin",
+        "fineweb_train_000002.bin",
+        "fineweb_train_000003.bin",
+        "fineweb_train_000004.bin"
+      ]
+    }
+  }
+}
