@@ -1,0 +1,23 @@
+train files: ['fineweb_train_000001.bin', 'fineweb_train_000002.bin', 'fineweb_train_000003.bin']
+val files:   ['fineweb_val_000000.bin']
+
+=== train ===
+batch: (4, 1024) torch.int64
+EOS per row: [1, 1, 0, 1]  (expect a few; avg doc is ~1000 tokens)
+positions around EOS at 627: [626, 627, 0, 1, 2]  (expect ..., n, 0, 1, 2)
+decoded start of row 0:
+" manor at West Leake in exchange. Middle-aged inhabitants then living had witnessed the most remarkable revolution in Caunton's history. Their children were to witness further excitements, for the Civil War did lot leave the village untouched.\nIn November, 1645, the Scots army (to which King Charles surrendered a few months later) stretched its encampment from within a mile of the village, through Kelham to the bank of Trent at a point where the Great North Road crosses the river, and its soldiers must have been familiar and not altogether welcome callers here. Like other parts of the county Caunton had been levied upon for money and supplies by Cavaliers and Roundheads alike, and had to pay a heavy series of contributions for the maintenance of the Parliamentary army. Henry Taylor, a farmer proprietor, was one of these who suffered for loyalty to the king, and in 1651 he had to compound for his estate: it was alleged that he bribed the Notts"
+decoded around first EOS:
+' it declined; the pull of the towns was felt, and in 1901 the number of inhabitants had fallen to 345—21 fewer than a century earlier.<|endoftext|>One Ton Prop (House of Cards)\n(American, born 1939)\n1986. Lead antimony, four plates, each 48 x 48'
+
+=== val ===
+batch: (4, 1024) torch.int64
+EOS per row: [2, 0, 1, 1]  (expect a few; avg doc is ~1000 tokens)
+positions around EOS at 5: [4, 5, 0, 1, 2]  (expect ..., n, 0, 1, 2)
+positions around EOS at 703: [696, 697, 0, 1, 2]  (expect ..., n, 0, 1, 2)
+decoded start of row 0:
+' give up.”<|endoftext|>January 17, 2012\nSafety tips designed to help families stay protected from home fire and carbon monoxide poisoning\nNORTHBROOK, Ill., Jan 17, 2012 - When the temperature drops and families head indoors to escape the cold, improper use of heating equipment can put homes at risk for fire. According to the National Fire Protection Association (NFPA), heating equipment fires account for 18% of all reported home (second behind cooking) and 22% of home fire deaths[i]. Specifically, most home heating fire deaths (79%) and injuries (66%) and half (52%) of associated direct property damage involved stationary or portable space heaters[ii].\nThat\'s why UL (Underwriters Laboratories) warns it\'s important to safeguard against potential fire and potential home heating hazards.\n"January and February are peak months for home heating fire deaths, says John Drengenberg, UL\'s consumer safety director. "By taking precautions and making sure you\'re using indoor'
+decoded around first EOS:
+' give up.”<|endoftext|>January 17, 2012\nSafety tips designed to help families stay protected from home fire and carbon monoxide poisoning\nNORTHBROOK, Ill.,'
+
+all checks passed
