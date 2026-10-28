@@ -1,0 +1,41 @@
+# Short GPU run on the real model to measure tokens/s and peak memory before full runs.
+#   uv run python scripts/train_lora_base.py configs/throughput_lora.yaml
+# Try larger micro-batches with: data.effective_batch_size=32 data.gradient_accum_steps=2
+seed: 1234
+
+model:
+  base_model: HuggingFaceFW/ablation-model-fineweb-edu
+  block_size: 1024
+  lora_r: 32
+  lora_alpha: 64
+  target_modules: all-linear
+
+trainer:
+  train_batches: 60
+  val_batches: 2
+  val_interval: 1000  # no mid-run validation; it would distort the timing
+  log_interval: 10
+  grad_clip: 1.0
+  out_dir: output/throughput-lora
+  log_to_wandb: false
+  accelerator: cuda
+  precision: bf16-mixed
+
+data:
+  fineweb_data_path: data/fineweb/part_b
+  num_train_files: 1000
+  num_workers: 0
+  # micro_batch_size = effective_batch_size / gradient_accum_steps = 8 rows of 1024 tokens
+  effective_batch_size: 16
+  gradient_accum_steps: 2
+
+optimizer:
+  learning_rate: 2e-4
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+
+lr_scheduler:
+  schedule: wsd
+  warmup_iters: 10
+  warmdown_iters: 0
