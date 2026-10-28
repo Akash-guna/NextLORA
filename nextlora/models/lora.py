@@ -31,15 +31,17 @@ def document_attention_mask(batch):
     return torch.tril(same_doc).unsqueeze(1)  # (B, 1, T, T)
 
 class LoRAModel(ModelBase):
-    def __init__(self, base_model, r = 32, alpha = 64,dropout =0, target_modules="all-linear",verbose = False):
+    def __init__(self, base_model, r = 32, alpha = 64,dropout =0, target_modules="all-linear", base_dtype=torch.bfloat16, verbose = False):
         super().__init__()
         self.tokenizer = AutoTokenizer.from_pretrained(base_model)
         assert self.tokenizer.eos_token_id == 50256, f"unexpected EOS id {self.tokenizer.eos_token_id}"
-        
+
         self.verbose = verbose
+        # Frozen base can be bf16: PEFT keeps the trainable LoRA weights in float32
+        # (autocast_adapter_dtype=True). Use float32 if the base weights are trained (full FT).
         self.model = AutoModelForCausalLM.from_pretrained(
             base_model,
-            dtype=torch.float32,
+            dtype=base_dtype,
             attn_implementation = "sdpa")
         
         assert alpha/r ==2, "Alpha must be twice the value of r" # As per LoRA vs Finetuning Paper
@@ -102,7 +104,8 @@ class LoRAModel(ModelBase):
         self._assert_fabric_is_setup()
         with self.fabric.autocast():
             outputs = self.forward(batch)
-            logits = outputs["logits"][:, :-1]
+            # float32 loss regardless of base dtype / autocast (bf16 cross-entropy is too coarse)
+            logits = outputs["logits"][:, :-1].float()
             targets = batch[:, 1:]
             ntp_loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), targets.reshape(-1))
             loss = ntp_loss / loss_div

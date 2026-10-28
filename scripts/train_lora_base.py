@@ -17,6 +17,9 @@ from omegaconf import OmegaConf
 from nextlora.data.fineweb import FineWebDataModule
 from nextlora.models.lora import LoRAModel
 
+# Allow TF32 for any remaining float32 matmuls on Ampere+ GPUs
+torch.set_float32_matmul_precision("high")
+
 # 1. Config (CLI overrides like trainer.train_batches=10)
 config = OmegaConf.load(sys.argv[1])
 config = OmegaConf.merge(config, OmegaConf.from_cli(sys.argv[2:]))
@@ -44,6 +47,7 @@ model = LoRAModel(
     r=config.model.lora_r,
     alpha=config.model.lora_alpha,
     target_modules=config.model.target_modules,
+    base_dtype=getattr(torch, config.model.base_dtype),
     verbose=True,
 )
 model.setup_fabric(fabric)  # wrap model, move to device
