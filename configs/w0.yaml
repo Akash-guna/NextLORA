@@ -51,7 +51,8 @@ data:
   num_workers: 0
   # 128 rows * 1024 tokens = ~131k tokens per optimizer step
   effective_batch_size: 128
-  gradient_accum_steps: 64  # micro-batch 2; adjust after the memory test
+  # micro-batch 8: ~8.2k tok/s, 31.9GB peak on A100-40GB (memtests 14012/14015/14020/14022)
+  gradient_accum_steps: 16
 
 optimizer:
   learning_rate: 2e-5  # placeholder until the sweep
