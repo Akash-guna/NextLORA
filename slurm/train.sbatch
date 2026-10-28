@@ -16,9 +16,8 @@
 #SBATCH --mem=64G
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/%x-%j.out
-# Fill in if your cluster requires them (check with your HPC docs / `sacctmgr show assoc user=$USER`):
-##SBATCH --account=YOUR_ACCOUNT
-##SBATCH --partition=YOUR_GPU_PARTITION
+#SBATCH --account=csci_ga_3033-134-2026fa
+#SBATCH --partition=c12m85-a100-1
 ##SBATCH --constraint=a100
 
 set -euo pipefail
