@@ -1,0 +1,19 @@
+job 14022 on b-19-24 at Wed Oct 28 22:08:02 UTC 2026
+config: configs/w0_memtest.yaml data.effective_batch_size=4 data.gradient_accum_steps=1
+commit: 99326b3 (uncommitted changes)
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Using bfloat16 Automatic Mixed Precision (AMP)
+[rank: 0] Seed set to 1234
+run w0-memtest-seed1234-14022 | {'git_commit': '99326b3', 'git_dirty': True, 'slurm_job_id': '14022', 'hostname': 'b-19-24', 'gpu': 'NVIDIA A100-SXM4-40GB', 'tokens_per_step': 4096}
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<02:28,  1.46it/s]Loading weights:  17%|█▋        | 37/218 [00:00<00:02, 62.20it/s]Loading weights:  26%|██▌       | 57/218 [00:01<00:02, 59.67it/s]Loading weights:  32%|███▏      | 70/218 [00:01<00:02, 63.96it/s]Loading weights:  37%|███▋      | 81/218 [00:01<00:02, 68.00it/s]Loading weights:  42%|████▏     | 91/218 [00:01<00:01, 65.56it/s]Loading weights:  46%|████▌     | 100/218 [00:01<00:01, 63.47it/s]Loading weights:  50%|████▉     | 108/218 [00:01<00:01, 64.17it/s]Loading weights:  53%|█████▎    | 116/218 [00:02<00:01, 61.77it/s]Loading weights:  56%|█████▋    | 123/218 [00:02<00:01, 57.59it/s]Loading weights:  60%|█████▉    | 130/218 [00:02<00:01, 57.63it/s]Loading weights:  63%|██████▎   | 138/218 [00:02<00:01, 59.66it/s]Loading weights:  67%|██████▋   | 147/218 [00:02<00:01, 62.67it/s]Loading weights:  72%|███████▏  | 156/218 [00:02<00:00, 62.85it/s]Loading weights:  76%|███████▌  | 165/218 [00:02<00:00, 62.24it/s]Loading weights:  80%|███████▉  | 174/218 [00:03<00:00, 60.68it/s]Loading weights:  84%|████████▍ | 183/218 [00:03<00:00, 62.89it/s]Loading weights:  88%|████████▊ | 192/218 [00:03<00:00, 63.85it/s]Loading weights:  92%|█████████▏| 201/218 [00:03<00:00, 62.78it/s]Loading weights:  96%|█████████▋| 210/218 [00:03<00:00, 63.67it/s]Loading weights: 100%|██████████| 218/218 [00:03<00:00, 60.77it/s]
+Finetune model initialized
+Trainable Parameters:  1713670144
+param group: 169 tensors, weight_decay=0.1, lr=2e-05
+param group: 49 tensors, weight_decay=0.0, lr=2e-05
+step 0 | val/loss 1.987 | val/next_token_loss 1.987 | val/ppl 7.292 | tokens_seen 0
+step 10 | loss 2.278 | next_token_loss 2.278 | ppl 9.759 | lr 2e-05 | grad_norm 1.904 | grad_norm_max 2.335 | clip_frac 1 | tokens_per_sec 5504 | steps_per_sec 1.344 | tokens_seen 40960 | peak_mem_gb 31.94
+step 20 | loss 2.409 | next_token_loss 2.409 | ppl 11.12 | lr 2e-05 | grad_norm 1.986 | grad_norm_max 2.102 | clip_frac 1 | tokens_per_sec 6768 | steps_per_sec 1.652 | tokens_seen 81920 | peak_mem_gb 31.94
+step 30 | loss 2.289 | next_token_loss 2.289 | ppl 9.866 | lr 2e-05 | grad_norm 2.003 | grad_norm_max 2.406 | clip_frac 1 | tokens_per_sec 6761 | steps_per_sec 1.651 | tokens_seen 122880 | peak_mem_gb 31.94
+step 30 | final | val/loss 1.994 | val/next_token_loss 1.994 | val/ppl 7.346 | tokens_seen 122880
+finished at Wed Oct 28 22:09:32 UTC 2026
