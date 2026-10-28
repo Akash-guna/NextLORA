@@ -55,7 +55,9 @@ data:
   gradient_accum_steps: 16
 
 optimizer:
-  learning_rate: 2e-5  # placeholder until the sweep
+  # sweep (10M tokens, group w0-lr-sweep): 1e-5 val 2.301->2.299, KL 0.004; 2e-5 ->2.302, KL 0.009;
+  # 3e-5 ->2.306, KL 0.014. 1e-5 is the only one that improves val loss and it drifts least.
+  learning_rate: 1e-5
   weight_decay: 0.1    # NextLat default: 2D weights (incl. tied embedding) decayed, 1D not
   beta1: 0.9
   beta2: 0.95
