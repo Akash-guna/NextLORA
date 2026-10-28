@@ -1,0 +1,19 @@
+job 14015 on b-19-17 at Wed Oct 28 21:56:32 UTC 2026
+config: configs/w0_memtest.yaml 
+commit: 5640226 (uncommitted changes)
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Using bfloat16 Automatic Mixed Precision (AMP)
+[rank: 0] Seed set to 1234
+run w0-memtest-seed1234-14015 | {'git_commit': '5640226', 'git_dirty': True, 'slurm_job_id': '14015', 'hostname': 'b-19-17', 'gpu': 'NVIDIA A100-SXM4-40GB', 'tokens_per_step': 4096}
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<02:28,  1.46it/s]Loading weights:  14%|█▍        | 31/218 [00:00<00:03, 49.79it/s]Loading weights:  20%|██        | 44/218 [00:00<00:02, 58.88it/s]Loading weights:  25%|██▌       | 55/218 [00:01<00:02, 59.10it/s]Loading weights:  29%|██▉       | 64/218 [00:01<00:02, 57.86it/s]Loading weights:  33%|███▎      | 72/218 [00:01<00:02, 58.48it/s]Loading weights:  37%|███▋      | 80/218 [00:01<00:02, 60.06it/s]Loading weights:  40%|███▉      | 87/218 [00:01<00:02, 53.33it/s]Loading weights:  43%|████▎     | 94/218 [00:01<00:02, 53.43it/s]Loading weights:  47%|████▋     | 102/218 [00:02<00:02, 56.29it/s]Loading weights:  51%|█████     | 111/218 [00:02<00:01, 57.96it/s]Loading weights:  55%|█████▌    | 120/218 [00:02<00:01, 54.36it/s]Loading weights:  59%|█████▉    | 129/218 [00:02<00:01, 57.70it/s]Loading weights:  63%|██████▎   | 138/218 [00:02<00:01, 59.39it/s]Loading weights:  67%|██████▋   | 147/218 [00:02<00:01, 60.33it/s]Loading weights:  72%|███████▏  | 156/218 [00:02<00:01, 58.61it/s]Loading weights:  76%|███████▌  | 165/218 [00:03<00:00, 60.94it/s]Loading weights:  80%|███████▉  | 174/218 [00:03<00:00, 59.77it/s]Loading weights:  84%|████████▍ | 183/218 [00:03<00:00, 61.55it/s]Loading weights:  88%|████████▊ | 192/218 [00:03<00:00, 63.16it/s]Loading weights:  92%|█████████▏| 201/218 [00:03<00:00, 59.34it/s]Loading weights:  96%|█████████▋| 210/218 [00:03<00:00, 59.36it/s]Loading weights: 100%|██████████| 218/218 [00:03<00:00, 56.83it/s]
+Finetune model initialized
+Trainable Parameters:  1713670144
+param group: 169 tensors, weight_decay=0.1, lr=2e-05
+param group: 49 tensors, weight_decay=0.0, lr=2e-05
+step 0 | val/loss 1.987 | val/next_token_loss 1.987 | val/ppl 7.292 | tokens_seen 0
+step 10 | loss 2.278 | next_token_loss 2.278 | ppl 9.759 | lr 2e-05 | grad_norm 1.903 | grad_norm_max 2.335 | clip_frac 1 | tokens_per_sec 5477 | steps_per_sec 1.337 | tokens_seen 40960 | peak_mem_gb 31.94
+step 20 | loss 2.409 | next_token_loss 2.409 | ppl 11.12 | lr 2e-05 | grad_norm 1.987 | grad_norm_max 2.099 | clip_frac 1 | tokens_per_sec 6814 | steps_per_sec 1.663 | tokens_seen 81920 | peak_mem_gb 31.94
+step 30 | loss 2.289 | next_token_loss 2.289 | ppl 9.866 | lr 2e-05 | grad_norm 2.004 | grad_norm_max 2.406 | clip_frac 1 | tokens_per_sec 6811 | steps_per_sec 1.663 | tokens_seen 122880 | peak_mem_gb 31.94
+step 30 | final | val/loss 1.994 | val/next_token_loss 1.994 | val/ppl 7.347 | tokens_seen 122880
+finished at Wed Oct 28 21:58:12 UTC 2026
