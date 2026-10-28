@@ -6,3 +6,4 @@ docs/revised_proposal.txt
 .gitignore
 .gitignore
 nextlora/eval/speculative.py
+.ipynb_checkpoints/

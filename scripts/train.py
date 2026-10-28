@@ -241,8 +241,10 @@ model.train()
 
 for batch in datamodule.train_dataloader():
     if step % trainer_cfg.val_interval == 0 and step > 0:
+        val_start = time.perf_counter()
         val_metrics = validate()
         log({**val_metrics, "tokens_seen": step * tokens_per_step}, step=step)
+        window_start += time.perf_counter() - val_start  # keep validation time out of tokens/s
 
     batch_loss = 0.0
     for sub in micro_batches(batch["input_ids"]):
