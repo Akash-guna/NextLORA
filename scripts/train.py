@@ -60,7 +60,8 @@ experiment_name = trainer_cfg.get("experiment_name", Path(sys.argv[1]).stem)
 run_name = f"{experiment_name}-seed{config.seed}-{job_id}"
 run_info = {
     "git_commit": git("rev-parse", "--short", "HEAD"),
-    "git_dirty": git("status", "--porcelain") != "",
+    # modified tracked files only; untracked files (e.g. uncommitted run logs) don't change the code
+    "git_dirty": git("status", "--porcelain", "--untracked-files=no") != "",
     "slurm_job_id": job_id,
     "hostname": socket.gethostname(),
     "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else "cpu",
