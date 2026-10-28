@@ -38,6 +38,8 @@ trap 'cp "$LOG_FILE" "$ARTIFACT_LOG" && echo "log copied to $ARTIFACT_LOG"' EXIT
 if [ -d "/scratch/$USER" ]; then
     export HF_HOME="/scratch/$USER/hf_cache"
 fi
+# uv's default install location; don't rely on shell rc files in batch jobs
+export PATH="$HOME/.local/bin:$PATH"
 export TOKENIZERS_PARALLELISM=false
 export TRANSFORMERS_VERBOSITY=error
 
