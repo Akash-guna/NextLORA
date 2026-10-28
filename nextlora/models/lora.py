@@ -31,14 +31,15 @@ def document_attention_mask(batch):
     return torch.tril(same_doc).unsqueeze(1)  # (B, 1, T, T)
 
 class LoRAModel(ModelBase):
-    def __init__(self, base_model, r = 32, alpha = 64,dropout =0, target_modules="all-linear", base_dtype=torch.bfloat16, verbose = False):
+    def __init__(self, base_model, r = 32, alpha = 64,dropout =0, target_modules="all-linear", base_dtype=torch.float32, verbose = False):
         super().__init__()
         self.tokenizer = AutoTokenizer.from_pretrained(base_model)
         assert self.tokenizer.eos_token_id == 50256, f"unexpected EOS id {self.tokenizer.eos_token_id}"
 
         self.verbose = verbose
-        # Frozen base can be bf16: PEFT keeps the trainable LoRA weights in float32
-        # (autocast_adapter_dtype=True). Use float32 if the base weights are trained (full FT).
+        # Base weights are kept in float32 everywhere (training, saving, analysis); compute is
+        # bf16 via Fabric's bf16-mixed autocast. A bf16 base (~4GB less, ~5% faster in run 13342,
+        # same losses) is possible but we avoid bf16 weights to keep W0 exact.
         self.model = AutoModelForCausalLM.from_pretrained(
             base_model,
             dtype=base_dtype,

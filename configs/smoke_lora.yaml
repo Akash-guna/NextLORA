@@ -8,7 +8,7 @@ model:
   lora_r: 4
   lora_alpha: 8
   target_modules: all-linear
-  base_dtype: float32  # CPU has no fast bf16 kernels; GPU configs use bfloat16
+  base_dtype: float32  # float32 weights everywhere
 
 trainer:
   train_batches: 100

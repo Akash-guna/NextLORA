@@ -9,7 +9,7 @@ model:
   lora_r: 32
   lora_alpha: 64
   target_modules: all-linear
-  base_dtype: bfloat16  # frozen base; LoRA weights stay float32
+  base_dtype: float32  # float32 weights everywhere; compute is bf16 via precision: bf16-mixed
 
 trainer:
   train_batches: 60
