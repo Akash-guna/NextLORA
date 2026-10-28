@@ -2,3 +2,7 @@
 __pycache__/
 /output/
 /logs/
+docs/revised_proposal.txt
+.gitignore
+.gitignore
+nextlora/eval/speculative.py
