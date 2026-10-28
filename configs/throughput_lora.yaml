@@ -19,7 +19,19 @@ trainer:
   log_interval: 10
   grad_clip: 1.0
   out_dir: output/throughput-lora
+  # Logging (NextLat: WandbLogger + CSVLogger)
   log_to_wandb: false
+  log_to_file: true
+  wandb_project: nextlora
+  wandb_entity: null  # null = your default wandb account
+  experiment_name: throughput-lora
+  wandb_tags: [throughput]
+  # Reference comparison (both optional): cache the starting model's val outputs once, then
+  # report drift (val/kl_from_ref, top1_agree, entropy_delta, ...) at every validation
+  save_reference_outputs: false
+  report_reference_kl: false
+  reference_top_k: 100
+  reference_cache: output/ref_cache/original-val2-bs16.pt
   accelerator: cuda
   precision: bf16-mixed
 

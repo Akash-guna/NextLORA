@@ -34,9 +34,17 @@ ARTIFACT_LOG="artifacts/runs/$(basename "$CONFIG" .yaml)-${SLURM_JOB_ID}.log"
 mkdir -p artifacts/runs
 trap 'cp "$LOG_FILE" "$ARTIFACT_LOG" && echo "log copied to $ARTIFACT_LOG"' EXIT
 
-# Keep model downloads off the small home quota if a scratch dir exists
+# Keep model downloads and wandb files off the small home quota if a scratch dir exists
 if [ -d "/scratch/$USER" ]; then
     export HF_HOME="/scratch/$USER/hf_cache"
+    export WANDB_DIR="/scratch/$USER/wandb"
+    mkdir -p "$WANDB_DIR"
+    # data/ and output/ hold the heavy files (shards, W0 ~7GB, adapters, reference caches)
+    for dir in data output; do
+        if [ ! -L "$dir" ]; then
+            echo "WARNING: $dir/ is not on scratch; run 'bash slurm/setup_scratch.sh' once to move it"
+        fi
+    done
 fi
 # uv's default install location; don't rely on shell rc files in batch jobs
 export PATH="$HOME/.local/bin:$PATH"

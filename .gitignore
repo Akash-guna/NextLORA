@@ -1,6 +1,6 @@
-/data/
+/data
 __pycache__/
-/output/
+/output
 /logs/
 docs/revised_proposal.txt
 .gitignore
