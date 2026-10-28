@@ -2,11 +2,15 @@ from peft import LoraConfig, PeftModel, TaskType, get_peft_model
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
-    Trainer,
-    TrainingArguments,
 )
+from nextlora.models.wrapper import ModelBase
+from lightning.fabric import is_wrapped
 import torch
+import torch.nn.functional as F
+
 EOS_ID = 50256 # tokenizer's <|endoftext|>; config.json's eos_token_id=2 is wrong
+
+#TODO: As moving forward, consider adding support for selective LoRA Depending on theory on where compression happens vs sharpness happens.
 TARGET_MODULES = {
             "attention": ["q_proj", "k_proj", "v_proj", "o_proj"] ,
             "mlp": ["gate_proj", "up_proj", "down_proj"],
@@ -26,15 +30,16 @@ def document_attention_mask(batch):
     same_doc = document_id.unsqueeze(1) == document_id.unsqueeze(2)
     return torch.tril(same_doc).unsqueeze(1)  # (B, 1, T, T)
 
-class LoRAModel:
-    def __init__(self, base_model, dataset, r = 32, alpha = 64,dropout =0, target_modules="all-linear",verbose = False):
+class LoRAModel(ModelBase):
+    def __init__(self, base_model, r = 32, alpha = 64,dropout =0, target_modules="all-linear",verbose = False):
+        super().__init__()
         self.tokenizer = AutoTokenizer.from_pretrained(base_model)
         assert self.tokenizer.eos_token_id == 50256, f"unexpected EOS id {self.tokenizer.eos_token_id}"
         
         self.verbose = verbose
         self.model = AutoModelForCausalLM.from_pretrained(
             base_model,
-            torch_dtype=torch.bfloat16,
+            dtype=torch.float32,
             attn_implementation = "sdpa")
         
         assert alpha/r ==2, "Alpha must be twice the value of r" # As per LoRA vs Finetuning Paper
@@ -51,7 +56,6 @@ class LoRAModel:
             print("LoRA model initialized with config:", self.config)
             print("Trainable Parameters")
             self.model.print_trainable_parameters()
-        self.dataset = dataset
     def forward(self, input_ids):
         position_ids = document_position_ids(input_ids)
         attention_mask = document_attention_mask(input_ids)
@@ -71,5 +75,52 @@ class LoRAModel:
             "token_embeddings": token_embeddings,
             "logits": logits
         }
+    def _optimizer_modules(self):
+        #ModelBase._get_trainable_param_dict reduces this to lora only params.
+        return (self.model,)
     
+    def _get_param_weight_decay_overrides(self, param_dict, weight_decay=None):
+        # No weight decay on LoRA A or B: decay pulls ΔW toward zero and would change
+        # its spectrum (intruder dimensions). fψ keeps the default, as in NextLat.
+        return {name: 0.0 for name in param_dict if "lora_" in name}
 
+    def setup_fabric(self, fabric):
+        self.fabric = fabric
+        #check if already wrapped by fabric 
+        if not is_wrapped(self.model):
+            self.model = fabric.setup_module(self.model)
+        
+        self._setup_optimizer_with_fabric(fabric)
+
+    #TODO: implement no_sync when doing multiple GPUs    
+    def compute_loss(self, batch, backpropagate, no_sync=False, loss_div=1, **kwargs):
+        """
+        Next-token loss on a packed batch, matching NextLat: logits at t predict token t+1,
+        with no masking (EOS is predicted, and the token after EOS starts the next document).
+        Returns detached losses; runs backward (scaled by 1/loss_div) if backpropagate.
+        """
+        self._assert_fabric_is_setup()
+        with self.fabric.autocast():
+            outputs = self.forward(batch)
+            logits = outputs["logits"][:, :-1]
+            targets = batch[:, 1:]
+            ntp_loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), targets.reshape(-1))
+            loss = ntp_loss / loss_div
+
+        if backpropagate:
+            self.fabric.backward(loss)
+
+        return {"loss": loss.detach(), 
+                "next_token_loss": loss.detach() #no next lat
+                }
+    def train(self):
+        """
+        Set the model to training mode
+        """
+        self.model.train()
+    def eval(self):
+        """
+        Set the model to evaluation mode
+        """
+        self.model.eval()
+    
