@@ -48,6 +48,6 @@ echo "config: $CONFIG $*"
 echo "commit: $(git rev-parse --short HEAD) $(git diff --quiet || echo '(uncommitted changes)')"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 
-uv run python scripts/train_lora_base.py "$CONFIG" "$@"
+uv run python scripts/train.py "$CONFIG" "$@"
 
 echo "finished at $(date)"

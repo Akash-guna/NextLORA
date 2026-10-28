@@ -8,6 +8,7 @@ model:
   block_size: 1024
   lora_r: 32
   lora_alpha: 64
+  use_lora: true
   target_modules: all-linear
   base_dtype: float32  # float32 weights everywhere; compute is bf16 via precision: bf16-mixed
 

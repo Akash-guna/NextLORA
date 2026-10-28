@@ -1,0 +1,53 @@
+# W0: full fine-tuning with the next-token loss on Part A (200M tokens), float32 weights.
+#
+# Before the full run:
+#   1. set data.gradient_accum_steps from the memory test (micro_batch = 128 / accum)
+#   2. learning-rate sweep on ~10M tokens (76 steps), no warmdown, e.g.
+#        sbatch --time=02:00:00 slurm/train.sbatch configs/w0.yaml optimizer.learning_rate=1e-5 \
+#            trainer.train_batches=76 lr_scheduler.warmup_iters=8 lr_scheduler.warmdown_iters=0 \
+#            trainer.save_final=false trainer.val_interval=25
+#      (repeat with 2e-5 and 3e-5; pick the highest whose val loss doesn't rise above the start)
+#   3. set optimizer.learning_rate below, then submit with --time from the measured tokens/s
+#
+# The saved model (~7GB) is large: point trainer.out_dir at /scratch, e.g.
+#   trainer.out_dir=/scratch/$USER/nextlora/w0
+seed: 1234
+
+model:
+  base_model: HuggingFaceFW/ablation-model-fineweb-edu
+  block_size: 1024
+  use_lora: false
+  base_dtype: float32  # float32 master weights (trained); compute is bf16 via bf16-mixed
+
+trainer:
+  # 200M tokens / (128 rows * 1024 tokens) = 1525.9 steps
+  train_batches: 1525
+  val_batches: 4
+  val_interval: 100
+  log_interval: 10
+  grad_clip: 1.0
+  gradient_checkpointing: true
+  save_final: true
+  out_dir: output/w0
+  log_to_wandb: false
+  accelerator: cuda
+  precision: bf16-mixed
+
+data:
+  fineweb_data_path: data/fineweb/part_a
+  num_train_files: 1000
+  num_workers: 0
+  # 128 rows * 1024 tokens = ~131k tokens per optimizer step
+  effective_batch_size: 128
+  gradient_accum_steps: 64  # micro-batch 2; adjust after the memory test
+
+optimizer:
+  learning_rate: 2e-5  # placeholder until the sweep
+  weight_decay: 0.1    # NextLat default: 2D weights (incl. tied embedding) decayed, 1D not
+  beta1: 0.9
+  beta2: 0.95
+
+lr_scheduler:
+  schedule: wsd
+  warmup_iters: 76     # ~5%
+  warmdown_iters: 305  # ~20%

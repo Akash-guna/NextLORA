@@ -148,7 +148,7 @@ def test_tiny_batch_rows_are_independent():
 
 @pytest.mark.skipif(os.environ.get("RUN_REAL_MODEL") != "1", reason="set RUN_REAL_MODEL=1")
 def test_real_model_packed_matches_alone():
-    lora = LoRAModel("HuggingFaceFW/ablation-model-fineweb-edu", dataset=None)
+    lora = LoRAModel("HuggingFaceFW/ablation-model-fineweb-edu")
     device = "cuda" if torch.cuda.is_available() else "cpu"
     lora.model = lora.model.float().to(device).eval()
 

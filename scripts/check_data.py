@@ -13,7 +13,7 @@ from omegaconf import OmegaConf
 from transformers import AutoTokenizer
 
 from nextlora.data.fineweb import FineWebDataModule
-from nextlora.models.lora import EOS_ID, document_position_ids
+from nextlora.models.finetune import EOS_ID, document_position_ids
 
 BASE_MODEL = "HuggingFaceFW/ablation-model-fineweb-edu"
 VOCAB_SIZE = 50272

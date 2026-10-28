@@ -1,9 +1,10 @@
 """
-Train a LoRA adapter with the next-token loss only (the Stage 1 control arm).
+Train with the next-token loss only: full fine-tuning (W0, model.use_lora: false) or a LoRA
+adapter (Stage 1 control arm, model.use_lora: true).
 Mirrors NextLat's training loop (NextLat/core_train.py: _train_loop, _validation_loop).
 
 Run from the repo root:
-    uv run python scripts/train_lora_base.py configs/smoke_lora.yaml [key=value overrides]
+    uv run python scripts/train.py configs/smoke_lora.yaml [key=value overrides]
 """
 
 import math
@@ -15,6 +16,7 @@ import torch
 from omegaconf import OmegaConf
 
 from nextlora.data.fineweb import FineWebDataModule
+from nextlora.models.finetune import FinetuneModel
 from nextlora.models.lora import LoRAModel
 
 # Allow TF32 for any remaining float32 matmuls on Ampere+ GPUs
@@ -42,14 +44,21 @@ L.seed_everything(config.seed)
 datamodule = FineWebDataModule(fabric, config)
 
 # 4. Model + optimizer, in NextLat's order (core_train.py:215-237)
-model = LoRAModel(
-    config.model.base_model,
-    r=config.model.lora_r,
-    alpha=config.model.lora_alpha,
-    target_modules=config.model.target_modules,
+model_kwargs = dict(
     base_dtype=getattr(torch, config.model.base_dtype),
+    gradient_checkpointing=config.trainer.get("gradient_checkpointing", False),
     verbose=True,
 )
+if config.model.use_lora:
+    model = LoRAModel(
+        config.model.base_model,
+        r=config.model.lora_r,
+        alpha=config.model.lora_alpha,
+        target_modules=config.model.target_modules,
+        **model_kwargs,
+    )
+else:
+    model = FinetuneModel(config.model.base_model, **model_kwargs)
 model.setup_fabric(fabric)  # wrap model, move to device
 model.configure_optimizers(
     weight_decay=config.optimizer.weight_decay,
@@ -163,5 +172,9 @@ if step < config.trainer.train_batches:
     fabric.print(f"WARNING: data ran out after {step} of {config.trainer.train_batches} steps")
 
 fabric.print(f"step {step} | final | {validate()}")
-model.model.save_pretrained(config.trainer.out_dir)
-fabric.print(f"saved LoRA adapter to {config.trainer.out_dir}")
+# LoRA: adapter only (float32). Full fine-tune: the whole float32 model plus tokenizer, so the
+# output dir can be used directly as model.base_model for Stage 1.
+if config.trainer.get("save_final", True):
+    model.model.save_pretrained(config.trainer.out_dir)
+    model.tokenizer.save_pretrained(config.trainer.out_dir)
+    fabric.print(f"saved {'LoRA adapter' if config.model.use_lora else 'full model'} to {config.trainer.out_dir}")
