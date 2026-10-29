@@ -1,0 +1,40 @@
+job 14055 on b-19-25 at Wed Oct 28 23:06:31 UTC 2026
+config: configs/w0.yaml optimizer.learning_rate=3e-5 trainer.experiment_name=w0-lr-sweep trainer.train_batches=76 lr_scheduler.warmup_iters=8 lr_scheduler.warmdown_iters=0 trainer.save_final=false trainer.val_interval=25
+commit: 5ce8822 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+wandb: WARNING This integration is tested and supported for lightning Fabric 2.1.3.
+wandb: WARNING         Please report any issues to https://github.com/wandb/wandb/issues with the tag `lightning-fabric`.
+Using bfloat16 Automatic Mixed Precision (AMP)
+[rank: 0] Seed set to 1234
+run w0-lr-sweep-seed1234-14055 | {'git_commit': '5ce8822', 'git_dirty': False, 'slurm_job_id': '14055', 'hostname': 'b-19-25', 'gpu': 'NVIDIA A100-SXM4-40GB', 'tokens_per_step': 131072}
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<02:57,  1.22it/s]Loading weights:  14%|█▍        | 31/218 [00:00<00:04, 44.62it/s]Loading weights:  22%|██▏       | 47/218 [00:01<00:03, 54.34it/s]Loading weights:  27%|██▋       | 59/218 [00:01<00:03, 48.28it/s]Loading weights:  31%|███       | 68/218 [00:01<00:03, 48.87it/s]Loading weights:  35%|███▍      | 76/218 [00:01<00:02, 48.94it/s]Loading weights:  39%|███▊      | 84/218 [00:01<00:02, 50.82it/s]Loading weights:  43%|████▎     | 93/218 [00:02<00:02, 52.22it/s]Loading weights:  47%|████▋     | 102/218 [00:02<00:02, 50.33it/s]Loading weights:  51%|█████     | 111/218 [00:02<00:02, 50.71it/s]Loading weights:  55%|█████▌    | 120/218 [00:02<00:01, 51.66it/s]Loading weights:  59%|█████▉    | 129/218 [00:02<00:01, 53.60it/s]Loading weights:  63%|██████▎   | 138/218 [00:02<00:01, 51.99it/s]Loading weights:  67%|██████▋   | 147/218 [00:03<00:01, 52.34it/s]Loading weights:  72%|███████▏  | 156/218 [00:03<00:01, 53.75it/s]Loading weights:  76%|███████▌  | 165/218 [00:03<00:01, 50.58it/s]Loading weights:  80%|███████▉  | 174/218 [00:03<00:00, 51.97it/s]Loading weights:  84%|████████▍ | 183/218 [00:03<00:00, 53.08it/s]Loading weights:  88%|████████▊ | 192/218 [00:03<00:00, 53.60it/s]Loading weights:  92%|█████████▏| 201/218 [00:04<00:00, 50.38it/s]Loading weights:  96%|█████████▋| 210/218 [00:04<00:00, 51.50it/s]Loading weights: 100%|██████████| 218/218 [00:04<00:00, 49.88it/s]
+wandb: WARNING The anonymous setting has no effect and will be removed in a future version.
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from /home/ar9799/.netrc.
+wandb: Currently logged in as: ar9799 (ar9799-new-york-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.31.0
+wandb: Run data is saved locally in /scratch/ar9799/wandb/wandb/run-20261028_230841-uzp2cl37
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run w0-lr-sweep-seed1234-14055
+wandb: ⭐️ View project at https://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora
+wandb: 🚀 View run at https://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora/runs/uzp2cl37
+Finetune model initialized
+Trainable Parameters:  1713670144
+param group: 169 tensors, weight_decay=0.1, lr=3e-05
+param group: 49 tensors, weight_decay=0.0, lr=3e-05
+step 0 | val/loss 2.301 | val/next_token_loss 2.301 | val/ppl 9.987 | val/kl_from_ref 0 | val/top1_agree 1 | val/entropy_delta 0 | val/frac_tokens_worse 0 | val/dloss_p90 0 | tokens_seen 0
+step 10 | loss 2.311 | next_token_loss 2.311 | ppl 10.08 | lr 3e-05 | grad_norm 0.3887 | grad_norm_max 0.3887 | clip_frac 0 | tokens_per_sec 8843 | steps_per_sec 0.06747 | tokens_seen 1310720 | peak_mem_gb 34.44
+step 20 | loss 2.316 | next_token_loss 2.316 | ppl 10.14 | lr 3e-05 | grad_norm 0.379 | grad_norm_max 0.387 | clip_frac 0 | tokens_per_sec 8895 | steps_per_sec 0.06786 | tokens_seen 2621440 | peak_mem_gb 34.44
+step 25 | val/loss 2.304 | val/next_token_loss 2.304 | val/ppl 10.02 | val/kl_from_ref 0.008997 | val/top1_agree 0.9434 | val/entropy_delta 0.001184 | val/frac_tokens_worse 0.5166 | val/dloss_p90 0.1598 | tokens_seen 3276800
+step 30 | loss 2.311 | next_token_loss 2.311 | ppl 10.08 | lr 3e-05 | grad_norm 0.3844 | grad_norm_max 0.3933 | clip_frac 0 | tokens_per_sec 7352 | steps_per_sec 0.05609 | tokens_seen 3932160 | peak_mem_gb 34.44
+step 40 | loss 2.315 | next_token_loss 2.315 | ppl 10.13 | lr 3e-05 | grad_norm 0.3726 | grad_norm_max 0.3962 | clip_frac 0 | tokens_per_sec 8889 | steps_per_sec 0.06782 | tokens_seen 5242880 | peak_mem_gb 34.44
+step 50 | loss 2.316 | next_token_loss 2.316 | ppl 10.13 | lr 3e-05 | grad_norm 0.3937 | grad_norm_max 0.3937 | clip_frac 0 | tokens_per_sec 8904 | steps_per_sec 0.06793 | tokens_seen 6553600 | peak_mem_gb 34.44
+step 50 | val/loss 2.305 | val/next_token_loss 2.305 | val/ppl 10.03 | val/kl_from_ref 0.01223 | val/top1_agree 0.9346 | val/entropy_delta 0.00304 | val/frac_tokens_worse 0.5213 | val/dloss_p90 0.1844 | tokens_seen 6553600
+step 60 | loss 2.326 | next_token_loss 2.326 | ppl 10.24 | lr 3e-05 | grad_norm 0.3656 | grad_norm_max 0.3849 | clip_frac 0 | tokens_per_sec 7356 | steps_per_sec 0.05612 | tokens_seen 7864320 | peak_mem_gb 34.44
+step 70 | loss 2.31 | next_token_loss 2.31 | ppl 10.07 | lr 3e-05 | grad_norm 0.3848 | grad_norm_max 0.3897 | clip_frac 0 | tokens_per_sec 8902 | steps_per_sec 0.06792 | tokens_seen 9175040 | peak_mem_gb 34.44
+step 75 | val/loss 2.306 | val/next_token_loss 2.306 | val/ppl 10.03 | val/kl_from_ref 0.01428 | val/top1_agree 0.9305 | val/entropy_delta 0.0007717 | val/frac_tokens_worse 0.5178 | val/dloss_p90 0.1975 | tokens_seen 9830400
+step 76 | final | val/loss 2.306 | val/next_token_loss 2.306 | val/ppl 10.03 | val/kl_from_ref 0.01443 | val/top1_agree 0.9301 | val/entropy_delta -0.002242 | val/frac_tokens_worse 0.5145 | val/dloss_p90 0.1992 | tokens_seen 9961472
+[1;34mwandb[0m: 
+[1;34mwandb[0m: 🚀 View run [33mw0-lr-sweep-seed1234-14055[0m at: [34mhttps://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora/runs/uzp2cl37[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../scratch/ar9799/wandb/wandb/run-20261028_230841-uzp2cl37/logs[0m
+finished at Wed Oct 28 23:29:32 UTC 2026
