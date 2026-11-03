@@ -33,6 +33,11 @@ model:
     # Warm start for the nextlat arm: f_psi trained on W0 by the frozen arm (null: random f_psi, as
     # in NextLat). A random f_psi cost +0.4 nats next-token loss within 20 steps in the pilot.
     init_dynamics: null  # e.g. output/stage1/pilot-frozen-seed1234/dynamics.pt
+    # Gradient ramp for the nextlat arm: f_psi's gradient into the model is 0 for grad_ramp_hold
+    # steps, then rises linearly to 1 over grad_ramp_steps (0 and 0: full from the start, as in
+    # NextLat). f_psi's own losses train at full strength throughout. Logged as nextlat_grad_scale.
+    grad_ramp_hold: 0
+    grad_ramp_steps: 0
 
 trainer:
   # 300M tokens / (128 rows * 1024 tokens) = 2288.8 steps

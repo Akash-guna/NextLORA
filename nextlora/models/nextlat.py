@@ -68,12 +68,23 @@ class NextLatDynamicsModel(nn.Module):
         return self.mlp(x) + current_states  # residual connection
 
 
-def nextlat_losses(hidden, token_embeds, targets, curr_token_is_eos, lm_head, dynamics, horizon=1, detach_input=False):
+def scale_grad(x: torch.Tensor, scale: float) -> torch.Tensor:
+    """Same value as x; the gradient flowing back through it is multiplied by scale."""
+    if scale == 1.0:
+        return x
+    if scale == 0.0:
+        return x.detach()
+    return x.detach() + scale * (x - x.detach())
+
+
+def nextlat_losses(hidden, token_embeds, targets, curr_token_is_eos, lm_head, dynamics, horizon=1, input_grad_scale=1.0):
     """
     Next-token loss and NextLat losses from the final hidden states, following
     NextLat/models/model_nextlat.py:_nextlat_compute_losses and _nextlat_loss_function.
     hidden, token_embeds: (B, T, d); targets: (B, T-1); curr_token_is_eos: (B, T).
-    detach_input: stop f_psi's gradient into hidden/token_embeds (the control arm's shadow f_psi).
+    input_grad_scale: factor on f_psi's gradient into hidden/token_embeds, the only path from the
+    NextLat losses into the model. 1 is NextLat; 0 is the control arm's shadow f_psi (no effect on
+    the model); values in between are the nextlat arm's gradient ramp.
     Logits are cast to float32 for the losses (bf16 cross-entropy is too coarse).
     Returns ntp_loss, mse_loss and kl_loss (summed over the horizon) and per-step f_psi token losses.
     """
@@ -85,8 +96,8 @@ def nextlat_losses(hidden, token_embeds, targets, curr_token_is_eos, lm_head, dy
     teacher_logits = lm_head(hidden[:, :-1])
     ntp_loss = F.cross_entropy(teacher_logits.float().reshape(-1, vocab), targets.reshape(-1))
 
-    pred_next_states = hidden.detach() if detach_input else hidden
-    next_tokens = token_embeds.detach() if detach_input else token_embeds
+    pred_next_states = scale_grad(hidden, input_grad_scale)
+    next_tokens = scale_grad(token_embeds, input_grad_scale)
     next_states = hidden
     mse_total = hidden.new_zeros((), dtype=torch.float32)
     kl_total = hidden.new_zeros((), dtype=torch.float32)
@@ -133,10 +144,21 @@ class NextLatMixin:
     """Adds f_psi and the NextLat loss to FinetuneModel / LoRAModel (see the classes below)."""
 
     def _init_nextlat(
-        self, mode, proj_factor=1.6, lambda_mse=1.0, lambda_kl=1.0, horizon=1, dynamics_lr=None, init_dynamics=None, seed=0
+        self,
+        mode,
+        proj_factor=1.6,
+        lambda_mse=1.0,
+        lambda_kl=1.0,
+        horizon=1,
+        dynamics_lr=None,
+        init_dynamics=None,
+        grad_ramp_hold=0,
+        grad_ramp_steps=0,
+        seed=0,
     ):
         assert mode in MODES, f"mode must be one of {MODES}, got {mode}"
         self.mode = mode
+        self.grad_ramp_hold, self.grad_ramp_steps = grad_ramp_hold, grad_ramp_steps
         self.lambda_mse, self.lambda_kl, self.horizon = lambda_mse, lambda_kl, horizon
         self.dynamics_lr = dynamics_lr
         self.last_grad_norms = {}
@@ -152,6 +174,20 @@ class NextLatMixin:
             self.dynamics.load_state_dict(torch.load(init_dynamics, map_location="cpu", weights_only=True))
         if self.verbose:
             print(f"NextLat mode={mode}, f_psi parameters: {sum(p.numel() for p in self.dynamics.parameters()):,}")
+
+    def input_grad_scale(self) -> float:
+        """
+        How much of f_psi's gradient reaches the model at the current optimizer step.
+        nextlat arm: 0 for grad_ramp_hold steps, then linear to 1 over grad_ramp_steps (both 0: 1 from
+        the start, as in NextLat). Phasing the NextLat pressure in lets the model adjust gradually
+        instead of being pushed all at once. Shadow (control): always 0.
+        """
+        if self.mode != "nextlat":
+            return 0.0
+        step = self.training_steps - self.grad_ramp_hold
+        if step < 0:
+            return 0.0
+        return min(1.0, step / self.grad_ramp_steps) if self.grad_ramp_steps > 0 else 1.0
 
     def setup_fabric(self, fabric):
         self.fabric = fabric
@@ -202,7 +238,7 @@ class NextLatMixin:
                 self.model.get_output_embeddings(),
                 self.dynamics,
                 horizon=self.horizon,
-                detach_input=self.mode == "shadow",
+                input_grad_scale=self.input_grad_scale(),
             )
             mse_loss, kl_loss = mse_loss / self.horizon, kl_loss / self.horizon
             loss = (ntp_loss + self.lambda_mse * mse_loss + self.lambda_kl * kl_loss) / loss_div
@@ -224,6 +260,9 @@ class NextLatMixin:
             "kl_loss": kl_loss.detach() / loss_div,
         }
         result.update({f"loss_token_{i + 1}": t.detach() / loss_div for i, t in enumerate(token_losses)})
+        if self.mode == "nextlat":
+            # divided like the losses, so the per-step logging sums it back to its value
+            result["nextlat_grad_scale"] = torch.tensor(self.input_grad_scale() / loss_div)
         return result
 
     def optimizer_step(self, grad_clip=None):
@@ -240,7 +279,8 @@ class NextLatMixin:
         model_norm = norm([p.grad for p in model_params]) if model_params else torch.zeros(())
         dynamics_norm = norm([p.grad for p in dynamics_params])
         if grad_clip is not None:
-            groups = [model_params + dynamics_params] if self.mode == "nextlat" else [model_params, dynamics_params]
+            joint = self.mode == "nextlat" and self.input_grad_scale() > 0  # separate during a ramp's hold
+            groups = [model_params + dynamics_params] if joint else [model_params, dynamics_params]
             for params in groups:
                 if params:
                     torch.nn.utils.clip_grad_norm_(params, grad_clip)
