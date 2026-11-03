@@ -30,6 +30,9 @@ model:
     lambda_kl: 1.0
     horizon: 1
     dynamics_lr: null  # null: f_psi uses optimizer.learning_rate; NextLat trains it from scratch at 4e-4
+    # Warm start for the nextlat arm: f_psi trained on W0 by the frozen arm (null: random f_psi, as
+    # in NextLat). A random f_psi cost +0.4 nats next-token loss within 20 steps in the pilot.
+    init_dynamics: null  # e.g. output/stage1/pilot-frozen-seed1234/dynamics.pt
 
 trainer:
   # 300M tokens / (128 rows * 1024 tokens) = 2288.8 steps

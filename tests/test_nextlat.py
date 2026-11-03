@@ -147,3 +147,15 @@ def test_arms_send_gradients_where_expected(fabric):
     assert all(p.grad is None for p in frozen.model.parameters())
     assert all(p.grad is not None for p in frozen.dynamics.parameters())
     frozen.optimizer_step(grad_clip=1.0)
+
+
+@pytest.mark.skipif(not TINY.exists(), reason="run scripts/make_tiny_model.py first")
+def test_warm_start_loads_frozen_arm_dynamics(tmp_path):
+    # the frozen arm's saved f_psi becomes the nextlat arm's starting f_psi
+    frozen = NextLatFrozenModel(str(TINY), seed=1)
+    frozen.save_dynamics(tmp_path / "dynamics.pt")
+    warm = NextLatLoRAModel(str(TINY), "nextlat", {"init_dynamics": str(tmp_path / "dynamics.pt")}, seed=2, r=4, alpha=8)
+    cold = NextLatLoRAModel(str(TINY), "nextlat", seed=2, r=4, alpha=8)
+    for (n, a), b, c in zip(frozen.dynamics.state_dict().items(), warm.dynamics.state_dict().values(), cold.dynamics.state_dict().values()):
+        assert torch.equal(a, b), n
+    assert any(not torch.equal(a, c) for a, c in zip(frozen.dynamics.state_dict().values(), cold.dynamics.state_dict().values()))

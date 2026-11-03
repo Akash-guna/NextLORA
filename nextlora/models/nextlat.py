@@ -132,7 +132,9 @@ def _unwrap(module: nn.Module) -> nn.Module:
 class NextLatMixin:
     """Adds f_psi and the NextLat loss to FinetuneModel / LoRAModel (see the classes below)."""
 
-    def _init_nextlat(self, mode, proj_factor=1.6, lambda_mse=1.0, lambda_kl=1.0, horizon=1, dynamics_lr=None, seed=0):
+    def _init_nextlat(
+        self, mode, proj_factor=1.6, lambda_mse=1.0, lambda_kl=1.0, horizon=1, dynamics_lr=None, init_dynamics=None, seed=0
+    ):
         assert mode in MODES, f"mode must be one of {MODES}, got {mode}"
         self.mode = mode
         self.lambda_mse, self.lambda_kl, self.horizon = lambda_mse, lambda_kl, horizon
@@ -142,6 +144,12 @@ class NextLatMixin:
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
             self.dynamics = NextLatDynamicsModel(self.model.config.hidden_size, proj_factor)
+        # Warm start: a random f_psi's large early losses push the pretrained model hard before
+        # f_psi has learned anything (pilot: +0.4 nats next-token loss within 20 steps). Starting
+        # from an f_psi already trained on the same model's hidden states (the frozen arm's
+        # dynamics.pt) avoids that. NextLat itself trains everything from scratch together.
+        if init_dynamics is not None:
+            self.dynamics.load_state_dict(torch.load(init_dynamics, map_location="cpu", weights_only=True))
         if self.verbose:
             print(f"NextLat mode={mode}, f_psi parameters: {sum(p.numel() for p in self.dynamics.parameters()):,}")
 
