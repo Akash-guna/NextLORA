@@ -305,8 +305,46 @@ def log(metrics: dict, step: int, prefix: str = "") -> None:
 
 # 8. Training loop (core_train.py:439-520)
 train_start = time.perf_counter()
+def warm_up_dynamics(num_steps: int) -> dict:
+    """
+    Fit f_psi to the starting model before training: num_steps optimizer steps on the first training
+    batches with the model frozen (as in the frozen arm), at the constant base learning rate. A
+    random f_psi's large early losses otherwise push the model hard before f_psi has learned
+    anything (pilot: +0.4 nats next-token loss within 20 steps). Training then starts from the
+    first batch, so the model sees exactly the control's data.
+    """
+    model.dynamics_warmup = True
+    scheduled_lrs = [g["lr"] for g in model.optimizer.param_groups]
+    for g in model.optimizer.param_groups:
+        g["lr"] = g["initial_lr"]
+    sums = defaultdict(float)
+    model.train()
+    for step, batch in enumerate(datamodule.train_dataloader()):
+        if step >= num_steps:
+            break
+        for sub in micro_batches(batch["input_ids"]):
+            for k, v in model.compute_loss(sub, backpropagate=True, loss_div=accum_steps).items():
+                if step >= num_steps - 10:
+                    sums[k] += v.item()
+        model.optimizer_step(trainer_cfg.grad_clip)
+    for g, lr in zip(model.optimizer.param_groups, scheduled_lrs):
+        g["lr"] = lr
+    model.dynamics_warmup = False
+    model.training_steps = 0
+    # f_psi's losses over the last 10 warm-up steps
+    return {f"warmup/{k}": v / min(10, num_steps) for k, v in sums.items() if k != "next_token_loss"}
+
+
+warmup_metrics = {}
+if nextlat_cfg is not None and nextlat_cfg.get("dynamics_warmup_steps", 0) > 0:
+    assert nextlat_cfg.mode == "nextlat", "the f_psi warm-up is for the nextlat arm"
+    warmup_start = time.perf_counter()
+    warmup_metrics = warm_up_dynamics(nextlat_cfg.dynamics_warmup_steps)
+    fabric.print(f"f_psi warm-up: {nextlat_cfg.dynamics_warmup_steps} steps in {time.perf_counter() - warmup_start:.0f}s | {warmup_metrics}")
+
 val_metrics = validate()
 init_metrics = f_psi_input_scales() if nextlat_cfg is not None else {}
+init_metrics.update(warmup_metrics)
 log({**val_metrics, **init_metrics, "tokens_seen": 0}, step=0)
 step = 0
 running, grad_norms, part_norms = defaultdict(float), [], defaultdict(list)

@@ -65,7 +65,7 @@ def test_dynamics_and_losses_match_nextlat():
     assert torch.allclose(h_ref.grad, h_ours.grad, atol=1e-6)
 
 
-def test_input_grad_scale():
+def test_shadow_input_is_detached():
     torch.manual_seed(0)
     n_embd, vocab = 64, 50
     dynamics, lm_head = NextLatDynamicsModel(n_embd), torch.nn.Linear(n_embd, vocab, bias=False)
@@ -73,26 +73,23 @@ def test_input_grad_scale():
     h, x = torch.randn(2, 10, n_embd), torch.randn(2, 10, n_embd)
 
     losses, grads = {}, {}
-    for scale in (0.0, 0.5, 1.0):
+    for detach in (True, False):
         hh = h.clone().requires_grad_()
-        ntp, mse, kl, _ = nextlat_losses(hh, x, tokens[:, 1:], tokens == 0, lm_head, dynamics, input_grad_scale=scale)
+        ntp, mse, kl, _ = nextlat_losses(hh, x, tokens[:, 1:], tokens == 0, lm_head, dynamics, detach_input=detach)
         (mse + kl).backward()
-        losses[scale], grads[scale] = (mse.item(), kl.item()), hh.grad
-    # same losses at every scale; only the gradient into h changes
-    assert losses[0.0] == losses[0.5] == losses[1.0]
-    assert grads[0.0] is None or grads[0.0].abs().max() == 0  # shadow: NextLat losses never reach h
-    assert grads[1.0].abs().max() > 0
-    assert torch.allclose(grads[0.5], 0.5 * grads[1.0], atol=1e-7)
+        losses[detach], grads[detach] = (mse.item(), kl.item()), hh.grad
+    assert losses[True] == losses[False]  # same losses; only the gradient into h differs
+    assert grads[True] is None or grads[True].abs().max() == 0  # shadow: NextLat losses never reach h
+    assert grads[False].abs().max() > 0
 
 
-def test_grad_ramp_schedule():
-    def scale(mode, step, hold, ramp):
-        model = types.SimpleNamespace(mode=mode, training_steps=step, grad_ramp_hold=hold, grad_ramp_steps=ramp)
-        return NextLatMixin.input_grad_scale(model)
+def test_nextlat_reaches_model():
+    def reaches(mode, warmup=False):
+        return NextLatMixin.nextlat_reaches_model(types.SimpleNamespace(mode=mode, dynamics_warmup=warmup))
 
-    assert [scale("nextlat", s, 0, 0) for s in (0, 50)] == [1.0, 1.0]  # no ramp: NextLat
-    assert [scale("nextlat", s, 15, 50) for s in (0, 14, 15, 40, 65, 500)] == [0.0, 0.0, 0.0, 0.5, 1.0, 1.0]
-    assert scale("shadow", 500, 15, 50) == 0.0
+    assert reaches("nextlat")
+    assert not reaches("nextlat", warmup=True)  # f_psi warm-up: model frozen
+    assert not reaches("shadow") and not reaches("frozen")
 
 
 @pytest.fixture
