@@ -10,6 +10,7 @@ from nextlora.models.lora import LoRAModel
 from nextlora.models.nextlat import (
     NextLatDynamicsModel,
     NextLatFrozenModel,
+    NextLatFullModel,
     NextLatLoRAModel,
     NextLatMixin,
     nextlat_losses,
@@ -81,6 +82,40 @@ def test_shadow_input_is_detached():
     assert losses[True] == losses[False]  # same losses; only the gradient into h differs
     assert grads[True] is None or grads[True].abs().max() == 0  # shadow: NextLat losses never reach h
     assert grads[False].abs().max() > 0
+
+
+def test_readout_protection_removes_gradient_in_basis():
+    torch.manual_seed(0)
+    n_embd, vocab = 64, 50
+    dynamics, lm_head = NextLatDynamicsModel(n_embd), torch.nn.Linear(n_embd, vocab, bias=False)
+    tokens = torch.randint(1, vocab, (2, 10))
+    h, x = torch.randn(2, 10, n_embd), torch.randn(2, 10, n_embd)
+    basis = torch.linalg.qr(torch.randn(n_embd, 8)).Q.T  # 8 orthonormal directions
+
+    out = {}
+    for protect in (False, True):
+        hh, stats = h.clone().requires_grad_(), {}
+        _, mse, kl, _ = nextlat_losses(
+            hh, x, tokens[:, 1:], tokens == 0, lm_head, dynamics,
+            readout_basis=basis if protect else None, grad_stats=stats,
+        )
+        (mse + kl).backward()
+        out[protect] = ((mse.item(), kl.item()), hh.grad, stats)
+    (losses, g_full, _), (losses_p, g_prot, stats) = out[False], out[True]
+    assert losses == losses_p  # forward unchanged
+    assert torch.allclose(g_prot, g_full - (g_full @ basis.T) @ basis, atol=1e-6)
+    assert (g_prot @ basis.T).abs().max() < 1e-5  # nothing left along the protected directions
+    assert 0 < stats["readout_grad_frac"] < 1
+
+
+@pytest.mark.skipif(not TINY.exists(), reason="run scripts/make_tiny_model.py first")
+def test_full_finetuning_arm_trains_all_weights(fabric):
+    batch = torch.randint(1, 1000, (2, 32))
+    model = setup(NextLatFullModel(str(TINY), "nextlat", {"readout_protect": 8}), fabric)
+    out = model.compute_loss(batch, backpropagate=True)
+    assert all(p.grad is not None for p in model.model.parameters() if p.requires_grad)
+    assert all(p.grad is not None for p in model.dynamics.parameters())
+    assert 0 < out["readout_grad_frac"] < 1
 
 
 def test_nextlat_reaches_model():

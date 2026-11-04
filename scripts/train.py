@@ -27,7 +27,7 @@ from nextlora.data.fineweb import FineWebDataModule, FineWebIterableDataset
 from nextlora.eval import analysis, reference
 from nextlora.models.finetune import FinetuneModel
 from nextlora.models.lora import LoRAModel
-from nextlora.models.nextlat import NextLatFrozenModel, NextLatLoRAModel
+from nextlora.models.nextlat import NextLatFrozenModel, NextLatFullModel, NextLatLoRAModel
 
 # Allow TF32 for any remaining float32 matmuls on Ampere+ GPUs
 torch.set_float32_matmul_precision("high")
@@ -119,9 +119,10 @@ if nextlat_cfg is not None:
     if nextlat_cfg.mode == "frozen":
         assert not config.model.use_lora, "the frozen arm has no adapter: set model.use_lora=false"
         model = NextLatFrozenModel(config.model.base_model, nextlat_kwargs, seed=config.seed, **model_kwargs)
-    else:
-        assert config.model.use_lora, f"the {nextlat_cfg.mode} arm trains a LoRA adapter: set model.use_lora=true"
+    elif config.model.use_lora:
         model = NextLatLoRAModel(config.model.base_model, nextlat_cfg.mode, nextlat_kwargs, seed=config.seed, **lora_kwargs)
+    else:  # full fine-tuning: the no-low-rank comparison for the LoRA arms
+        model = NextLatFullModel(config.model.base_model, nextlat_cfg.mode, nextlat_kwargs, seed=config.seed, **model_kwargs)
 elif config.model.use_lora:
     model = LoRAModel(config.model.base_model, **lora_kwargs)
 else:

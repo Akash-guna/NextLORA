@@ -68,13 +68,41 @@ class NextLatDynamicsModel(nn.Module):
         return self.mlp(x) + current_states  # residual connection
 
 
-def nextlat_losses(hidden, token_embeds, targets, curr_token_is_eos, lm_head, dynamics, horizon=1, detach_input=False):
+class ProjectOutGrad(torch.autograd.Function):
+    """
+    Identity in the forward pass. In the backward pass, removes the gradient's component in the
+    span of basis (orthonormal rows, (m, d)), and records the removed fraction of its norm in stats.
+    """
+
+    @staticmethod
+    def forward(ctx, x, basis, stats):
+        ctx.save_for_backward(basis)
+        ctx.stats = stats
+        return x.view_as(x)
+
+    @staticmethod
+    def backward(ctx, grad):
+        (basis,) = ctx.saved_tensors
+        g = grad.float()
+        removed = (g @ basis.T) @ basis
+        if ctx.stats is not None:
+            ctx.stats["readout_grad_frac"] = (removed.norm() / g.norm().clamp_min(1e-12)).detach()
+        return (g - removed).to(grad.dtype), None, None
+
+
+def nextlat_losses(
+    hidden, token_embeds, targets, curr_token_is_eos, lm_head, dynamics, horizon=1, detach_input=False,
+    readout_basis=None, grad_stats=None,
+):
     """
     Next-token loss and NextLat losses from the final hidden states, following
     NextLat/models/model_nextlat.py:_nextlat_compute_losses and _nextlat_loss_function.
     hidden, token_embeds: (B, T, d); targets: (B, T-1); curr_token_is_eos: (B, T).
     detach_input: stop f_psi's gradient into hidden/token_embeds, the only path from the NextLat
     losses into the model (the control arm's shadow f_psi, and the nextlat arm's f_psi warm-up).
+    readout_basis: (m, d) orthonormal directions the output head reads most strongly; f_psi's
+    gradient into hidden loses its component in their span, so NextLat can only write history
+    where the head barely reads (the capacity-competition test). grad_stats receives the removed fraction.
     Logits are cast to float32 for the losses (bf16 cross-entropy is too coarse).
     Returns ntp_loss, mse_loss and kl_loss (summed over the horizon) and per-step f_psi token losses.
     """
@@ -86,7 +114,12 @@ def nextlat_losses(hidden, token_embeds, targets, curr_token_is_eos, lm_head, dy
     teacher_logits = lm_head(hidden[:, :-1])
     ntp_loss = F.cross_entropy(teacher_logits.float().reshape(-1, vocab), targets.reshape(-1))
 
-    pred_next_states = hidden.detach() if detach_input else hidden
+    if detach_input:
+        pred_next_states = hidden.detach()
+    elif readout_basis is not None:
+        pred_next_states = ProjectOutGrad.apply(hidden, readout_basis, grad_stats)
+    else:
+        pred_next_states = hidden
     next_tokens = token_embeds.detach() if detach_input else token_embeds
     next_states = hidden
     mse_total = hidden.new_zeros((), dtype=torch.float32)
@@ -143,10 +176,17 @@ class NextLatMixin:
         dynamics_lr=None,
         init_dynamics=None,
         dynamics_warmup_steps=0,  # read by scripts/train.py
+        readout_protect=0,
         seed=0,
     ):
         assert mode in MODES, f"mode must be one of {MODES}, got {mode}"
         self.mode = mode
+        # Readout protection: remove f_psi's gradient into h along the output head's top
+        # readout_protect directions (right singular vectors of the output embedding, which LoRA
+        # does not change). Basis computed on first use, on the training device.
+        self.readout_protect = readout_protect
+        self.readout_basis = None
+        self.grad_stats = {}
         # f_psi warm-up before training (scripts/train.py): model frozen, only f_psi trains
         self.dynamics_warmup_steps = dynamics_warmup_steps
         self.dynamics_warmup = False
@@ -165,6 +205,17 @@ class NextLatMixin:
             self.dynamics.load_state_dict(torch.load(init_dynamics, map_location="cpu", weights_only=True))
         if self.verbose:
             print(f"NextLat mode={mode}, f_psi parameters: {sum(p.numel() for p in self.dynamics.parameters()):,}")
+
+    @torch.no_grad()
+    def _readout_basis(self, device):
+        if self.readout_protect and self.readout_basis is None:
+            embedding = self.model.get_output_embeddings().weight.detach().to(device, torch.float32)
+            _, s, vh = torch.linalg.svd(embedding, full_matrices=False)
+            self.readout_basis = vh[: self.readout_protect].contiguous()
+            if self.verbose:
+                share = (s[: self.readout_protect] ** 2).sum() / (s**2).sum()
+                print(f"readout protection: top {self.readout_protect} directions, {share:.1%} of the head's energy")
+        return self.readout_basis
 
     def nextlat_reaches_model(self) -> bool:
         """True when f_psi's gradient flows into the model: the nextlat arm, outside the f_psi warm-up."""
@@ -220,6 +271,8 @@ class NextLatMixin:
                 self.dynamics,
                 horizon=self.horizon,
                 detach_input=not self.nextlat_reaches_model(),
+                readout_basis=self._readout_basis(batch.device),
+                grad_stats=self.grad_stats,
             )
             mse_loss, kl_loss = mse_loss / self.horizon, kl_loss / self.horizon
             loss = (ntp_loss + self.lambda_mse * mse_loss + self.lambda_kl * kl_loss) / loss_div
@@ -241,6 +294,9 @@ class NextLatMixin:
             "kl_loss": kl_loss.detach() / loss_div,
         }
         result.update({f"loss_token_{i + 1}": t.detach() / loss_div for i, t in enumerate(token_losses)})
+        if "readout_grad_frac" in self.grad_stats:
+            # share of f_psi's gradient into h removed by readout protection (set in backward)
+            result["readout_grad_frac"] = self.grad_stats.pop("readout_grad_frac") / loss_div
         return result
 
     def optimizer_step(self, grad_clip=None):
@@ -278,6 +334,19 @@ class NextLatLoRAModel(NextLatMixin, LoRAModel):
     def __init__(self, base_model, mode, nextlat_kwargs=None, seed=0, **lora_kwargs):
         assert mode in ("nextlat", "shadow"), "a LoRA model is the nextlat or the shadow (control) arm"
         super().__init__(base_model, **lora_kwargs)
+        self._init_nextlat(mode, seed=seed, **(nextlat_kwargs or {}))
+
+
+class NextLatFullModel(NextLatMixin, FinetuneModel):
+    """
+    Full fine-tuning plus f_psi (mode="nextlat" or "shadow"). No low-rank constraint, so full
+    fine-tuning creates essentially no intruders (W0 had none): the comparison for whether the
+    LoRA arms' cost depends on the adapter's limited rank.
+    """
+
+    def __init__(self, base_model, mode, nextlat_kwargs=None, seed=0, **model_kwargs):
+        assert mode in ("nextlat", "shadow"), "a fully fine-tuned model is the nextlat or the shadow (control) arm"
+        super().__init__(base_model, **model_kwargs)
         self._init_nextlat(mode, seed=seed, **(nextlat_kwargs or {}))
 
 
