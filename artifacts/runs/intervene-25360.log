@@ -1,0 +1,32 @@
+job 25360 on b-19-32 at Fri Nov  6 19:32:57 UTC 2026
+args: --tuned output/stage1/stage1-nextlat-seed1234/step-001832 --name stage1-nextlat-cold-1832 --eps 0.5 0.6 0.7 0.8
+commit: 2189ee5 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  14%|█▍        | 31/218 [00:00<00:00, 304.98it/s]Loading weights:  30%|██▉       | 65/218 [00:00<00:00, 302.81it/s]Loading weights:  44%|████▍     | 96/218 [00:00<00:01, 121.86it/s]Loading weights:  54%|█████▍    | 118/218 [00:00<00:00, 138.83it/s]Loading weights:  68%|██████▊   | 149/218 [00:00<00:00, 171.07it/s]Loading weights:  84%|████████▍ | 183/218 [00:00<00:00, 207.32it/s]Loading weights: 100%|██████████| 218/218 [00:01<00:00, 204.71it/s]
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 7758.40it/s]
+loaded models and SVDs (188s)
+intruders removed (eps 0.5, n=4) done (242s)
+random top-k removed (eps 0.5, n=4) done (261s)
+intruders removed (eps 0.6, n=10) done (280s)
+random top-k removed (eps 0.6, n=10) done (299s)
+intruders removed (eps 0.7, n=28) done (319s)
+random top-k removed (eps 0.7, n=28) done (338s)
+intruders removed (eps 0.8, n=76) done (357s)
+random top-k removed (eps 0.8, n=72) done (376s)
+
+condition                                    loss    cost    entropy  kl_ref  f_psi_mse f_psi_kl  rank   loss@1   loss@512+
+starting model                               2.3232 +0.0000 2.3303  0.0000  0.5996    1.6987  1647.5 5.0739  2.2338
+fine-tuned                                   2.4489 +0.1257 2.6330  0.1290  0.2816    0.6679  1423.9 5.1535  2.3729
+intruders removed (eps 0.5, n=4)             2.4481 +0.1249 2.6310  0.1283  0.2825    0.6703  1424.8 5.1544  2.3720
+random top-k removed (eps 0.5, n=4)          2.4438 +0.1206 2.5950  0.1245  0.2989    0.6971  1441.9 5.1501  2.3674
+intruders removed (eps 0.6, n=10)            2.4829 +0.1597 2.7876  0.1623  0.3018    0.7452  1439.7 5.2694  2.4087
+random top-k removed (eps 0.6, n=10)         2.4939 +0.1707 2.4825  0.1749  0.3027    0.7016  1436.7 12.8453  2.4021
+intruders removed (eps 0.7, n=28)            2.4916 +0.1684 2.8782  0.1705  0.3134    0.7396  1466.5 5.5813  2.4206
+random top-k removed (eps 0.7, n=28)         2.4747 +0.1515 2.6362  0.1559  0.3031    0.7243  1447.1 5.5122  2.3965
+intruders removed (eps 0.8, n=76)            2.5479 +0.2246 2.8449  0.2269  0.3540    0.8058  1500.2 5.7701  2.4770
+random top-k removed (eps 0.8, n=72)         2.8861 +0.5629 3.1278  0.5613  0.2959    0.7600  1402.4 11.2817  2.8771
+update halved                                2.3536 +0.0304 2.4314  0.0329  0.3979    0.9672  1535.5 5.0996  2.2675
+
+wrote artifacts/analysis/stage1-nextlat-cold-1832-intervene.json (395s)
+finished at Fri Nov  6 19:41:35 UTC 2026
