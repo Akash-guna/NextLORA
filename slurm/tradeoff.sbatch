@@ -32,6 +32,7 @@ export PATH="$HOME/.local/bin:$PATH"
 export TOKENIZERS_PARALLELISM=false
 export TRANSFORMERS_VERBOSITY=error
 export PYTHONUNBUFFERED=1
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True  # less fragmentation for the f_psi re-fit
 
 echo "job $SLURM_JOB_ID on $(hostname) at $(date)"
 echo "args: $*"
