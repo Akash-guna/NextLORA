@@ -47,7 +47,7 @@ def parse_args():
 @torch.no_grad()
 def score(model, temps: torch.Tensor, args, autocast, device) -> dict:
     """Per temperature: summed loss and entropy over fit (even) and eval (odd) rows, and token counts."""
-    sums = {half: {"loss": torch.zeros_like(temps, dtype=torch.float64), "entropy": torch.zeros_like(temps, dtype=torch.float64)}
+    sums = {half: {k: torch.zeros(len(temps), dtype=torch.float64, device=device) for k in ("loss", "entropy")}
             for half in ("fit", "eval")}
     tokens = {"fit": 0, "eval": 0}
     row = 0
