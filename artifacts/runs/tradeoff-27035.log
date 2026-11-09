@@ -1,0 +1,33 @@
+job 27035 on b-19-18 at Mon Nov  9 16:46:00 UTC 2026
+args: --tuned output/stage1/stage1-nextlat-warm-seed1234 --name nextlat-warm --refit-steps 0
+commit: 9324c3c 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  10%|█         | 22/218 [00:00<00:00, 205.54it/s]Loading weights:  24%|██▍       | 53/218 [00:00<00:00, 248.87it/s]Loading weights:  37%|███▋      | 81/218 [00:00<00:00, 252.55it/s]Loading weights:  49%|████▉     | 107/218 [00:00<00:00, 239.24it/s]Loading weights:  60%|██████    | 131/218 [00:00<00:00, 232.95it/s]Loading weights:  74%|███████▍  | 161/218 [00:00<00:00, 238.77it/s]Loading weights:  86%|████████▌ | 187/218 [00:00<00:00, 241.56it/s]Loading weights:  97%|█████████▋| 212/218 [00:00<00:00, 242.94it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 246.25it/s]
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 7215.01it/s]
+loaded, SVDs done; 22 intruder directions in 12 matrices at eps 0.7 (190s)
+[W1109 16:51:19.320304235 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 822083584 bytes (free: 619446272, total: 42430300160).
+uniform alpha 0.0 done (212s)
+uniform alpha 0.25 done (231s)
+uniform alpha 0.5 done (250s)
+uniform alpha 0.75 done (269s)
+uniform alpha 1.0 done (288s)
+intruder-preserving alpha 0.0 done (307s)
+intruder-preserving alpha 0.25 done (326s)
+intruder-preserving alpha 0.5 done (346s)
+intruder-preserving alpha 0.75 done (365s)
+
+f_psi: the run own; intruders at eps 0.7
+family                alpha   cost     cost%   compression%  f_psi_mse  entropy  rank    kl_ref
+uniform                0.00  +0.0000     0.0          0.0   0.5332     2.3303  1647.5  0.0000
+uniform                0.25  +0.0045     4.7         32.0   0.4565     2.3434  1611.8  0.0064
+uniform                0.50  +0.0214    22.6         61.1   0.3867     2.3791  1574.1  0.0248
+uniform                0.75  +0.0513    54.1         83.7   0.3325     2.4398  1536.2  0.0557
+uniform                1.00  +0.0948   100.0        100.0   0.2933     2.5280  1499.0  0.0999
+intruder-preserving    0.00  +0.0002     0.2          1.2   0.5302     2.3212  1646.0  0.0005
+intruder-preserving    0.25  +0.0048     5.1         32.8   0.4544     2.3375  1610.5  0.0068
+intruder-preserving    0.50  +0.0217    22.9         61.5   0.3856     2.3758  1573.3  0.0251
+intruder-preserving    0.75  +0.0516    54.4         83.8   0.3321     2.4384  1535.8  0.0559
+
+wrote artifacts/analysis/nextlat-warm-tradeoff.json (365s)
+finished at Mon Nov  9 16:54:16 UTC 2026
