@@ -1,0 +1,26 @@
+job 27084 on b-19-64 at Mon Nov  9 18:18:30 UTC 2026
+args: --models control=output/stage1/stage1-control-seed1234 nextlat=output/stage1/stage1-nextlat-warm-seed1234 nextlat-half=output/stage1/stage1-nextlat-warm-seed1234@0.5 nextlat-cold-1832=output/stage1/stage1-nextlat-seed1234/step-001832 --name stage1
+commit: 502a146 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 48/218 [00:00<00:00, 470.65it/s]Loading weights:  44%|████▍     | 96/218 [00:00<00:00, 441.60it/s]Loading weights:  65%|██████▍   | 141/218 [00:00<00:00, 396.94it/s]Loading weights:  83%|████████▎ | 182/218 [00:00<00:00, 380.33it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 404.59it/s]
+starting model done (88s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6951.81it/s]
+control done (133s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6302.49it/s]
+nextlat done (179s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 7168.79it/s]
+nextlat-half done (222s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6971.59it/s]
+nextlat-cold-1832 done (268s)
+
+held-out rows; cost relative to the starting model at T = 1 (2.3282) and at its own T* (2.3282)
+model              alpha   T*     cost@T=1  cost@T*  recovered  entropy@1  entropy@T*
+starting model      1.00  1.000  +0.0000   +0.0000      nan%   2.3366     2.3366
+control             1.00  1.000  +0.0008   +0.0008      0.0%   2.3371     2.3371
+nextlat             1.00  0.980  +0.0954   +0.0941      1.4%   2.5365     2.4388
+nextlat-half        0.50  0.990  +0.0216   +0.0215      0.7%   2.3862     2.3418
+nextlat-cold-1832   1.00  0.960  +0.1261   +0.1226      2.8%   2.6428     2.4368
+
+wrote artifacts/analysis/stage1-temperature.json (268s)
+finished at Mon Nov  9 18:23:56 UTC 2026
