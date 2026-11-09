@@ -1,0 +1,32 @@
+job 27045 on b-19-27 at Mon Nov  9 17:16:01 UTC 2026
+args: --tuned output/stage1/stage1-nextlat-warm-seed1234 --name nextlat-warm --refit-steps 300
+commit: 4c3fa94 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  19%|█▉        | 42/218 [00:00<00:00, 375.87it/s]Loading weights:  44%|████▎     | 95/218 [00:00<00:00, 448.24it/s]Loading weights:  64%|██████▍   | 140/218 [00:00<00:00, 409.00it/s]Loading weights:  84%|████████▍ | 183/218 [00:00<00:00, 414.30it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 430.17it/s]
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6916.79it/s]
+loaded, SVDs done; 22 intruder directions in 12 matrices at eps 0.7 (179s)
+uniform alpha 0.0 done (258s)
+uniform alpha 0.25 done (333s)
+uniform alpha 0.5 done (408s)
+uniform alpha 0.75 done (483s)
+uniform alpha 1.0 done (558s)
+intruder-preserving alpha 0.0 done (633s)
+intruder-preserving alpha 0.25 done (708s)
+intruder-preserving alpha 0.5 done (783s)
+intruder-preserving alpha 0.75 done (858s)
+
+f_psi: re-fitted, 300 steps; intruders at eps 0.7
+family                alpha   cost     cost%   compression%  f_psi_mse  entropy  rank    kl_ref
+uniform                0.00  +0.0000     0.0          0.0   0.5605     2.3303  1647.5  0.0000
+uniform                0.25  +0.0045     4.7         30.5   0.4856     2.3434  1611.8  0.0064
+uniform                0.50  +0.0214    22.6         58.8   0.4161     2.3791  1574.1  0.0248
+uniform                0.75  +0.0513    54.1         81.9   0.3591     2.4398  1536.2  0.0557
+uniform                1.00  +0.0948   100.0        100.0   0.3147     2.5280  1499.0  0.0999
+intruder-preserving    0.00  +0.0002     0.2          1.0   0.5580     2.3212  1646.0  0.0005
+intruder-preserving    0.25  +0.0048     5.1         31.2   0.4838     2.3375  1610.5  0.0068
+intruder-preserving    0.50  +0.0217    22.9         59.2   0.4150     2.3758  1573.3  0.0251
+intruder-preserving    0.75  +0.0516    54.4         82.1   0.3587     2.4384  1535.8  0.0559
+
+wrote artifacts/analysis/nextlat-warm-tradeoff-refit300.json (860s)
+finished at Mon Nov  9 17:31:19 UTC 2026
