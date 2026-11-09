@@ -47,6 +47,8 @@ def parse_args():
     parser.add_argument("--eps", type=float, nargs="+", default=[0.7, 0.8])
     parser.add_argument("--proj-factor", type=float, default=1.6)
     parser.add_argument("--seed", type=int, default=0, help="for the random-direction control")
+    parser.add_argument("--per-direction-eps", type=float, default=None,
+                        help="instead of the group conditions: remove each intruder below this eps on its own")
     parser.add_argument("--output-dir", default="artifacts/analysis")
     parser.add_argument("--device", default=None)
     return parser.parse_args()
@@ -154,6 +156,47 @@ def evaluate(model, original, dynamics, args, autocast, device) -> dict:
     }
 
 
+@torch.no_grad()
+def per_direction(original, tuned, dynamics, info, args, autocast, device) -> dict:
+    """
+    Remove each intruder below args.per_direction_eps on its own and score the model, recording the
+    intruder's singular value, its share from the update (|u^T dW v|), its best |cos| with W0, and,
+    for matrices writing into the residual stream (o_proj, down_proj), its readout gain: ||E u||
+    relative to the head's average gain ||E||_F / sqrt(d).
+    """
+    embedding = tuned.get_output_embeddings().weight.float()
+    mean_gain = (embedding.norm() / embedding.shape[1] ** 0.5).item()
+    ref, params = dict(original.named_parameters()), dict(tuned.named_parameters())
+    base = evaluate(tuned, original, dynamics, args, autocast, device)
+    intruders = [(n, j) for n, d in info.items() for j in range(args.k) if d["cos"][j] < args.per_direction_eps]
+    print(f"{len(intruders)} intruders below eps {args.per_direction_eps}")
+    rows = []
+    for i, (name, j) in enumerate(intruders):
+        d = info[name]
+        u, v = d["u"][:, j], d["v"][j]
+        delta = params[name] - ref[name]
+        writes_residual = name.endswith(("o_proj.weight", "down_proj.weight"))
+        saved = scale_directions(tuned, info, [(name, j)], 0.0)
+        r = evaluate(tuned, original, dynamics, args, autocast, device)
+        restore(tuned, saved)
+        rows.append({
+            "matrix": name,
+            "j": j,
+            "sigma": d["s"][j].item(),
+            "from_update": (u @ delta @ v).item(),
+            "best_cos": d["cos"][j].item(),
+            "readout_gain": (embedding @ u).norm().item() / mean_gain if writes_residual else None,
+            "d_cost": r["loss"] - base["loss"],
+            "d_f_psi_mse": r["f_psi_mse"] - base["f_psi_mse"],
+            "d_f_psi_kl": r["f_psi_kl"] - base["f_psi_kl"],
+            "d_entropy": r["entropy"] - base["entropy"],
+            "d_rank": r["hidden_effective_rank"] - base["hidden_effective_rank"],
+            "d_loss_512": r["loss_by_position"].get("512-1023", float("nan")) - base["loss_by_position"].get("512-1023", float("nan")),
+        })
+        print(f"[{i + 1}/{len(intruders)}] {name} j={j} done")
+    return {"base": base, "intruders": rows}
+
+
 def main() -> None:
     args = parse_args()
     device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -167,6 +210,22 @@ def main() -> None:
     dynamics = dynamics.to(device).eval()
     info = top_directions(original, tuned, args.k, device)
     print(f"loaded models and SVDs ({time.perf_counter() - start:.0f}s)")
+
+    if args.per_direction_eps is not None:
+        report = per_direction(original, tuned, dynamics, info, args, autocast, device)
+        rows = sorted(report["intruders"], key=lambda r: r["d_cost"])
+        print("\nmatrix                          j  best_cos  sigma   from_dW  readout   d_cost    d_mse     d_entropy")
+        for r in rows:
+            gain = f"{r['readout_gain']:7.2f}" if r["readout_gain"] is not None else "      -"
+            print(f"{r['matrix'].replace('model.layers.', 'L').replace('.weight', ''):30s} {r['j']:2d}  {r['best_cos']:.3f}  "
+                  f"{r['sigma']:7.3f} {r['from_update']:+7.3f} {gain}  {r['d_cost']:+.4f}  {r['d_f_psi_mse']:+.4f}  {r['d_entropy']:+.4f}")
+        total = sum(r["d_cost"] for r in rows)
+        print(f"\nsum of individual cost changes {total:+.4f} (compare with removing all at once in the group run)")
+        out = Path(args.output_dir) / f"{args.name}-perdir-eps{args.per_direction_eps}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({"meta": vars(args), **report}, indent=1))
+        print(f"wrote {out} ({time.perf_counter() - start:.0f}s)")
+        return
 
     results = {"starting model": evaluate(original, original, dynamics, args, autocast, device)}
     results["fine-tuned"] = evaluate(tuned, original, dynamics, args, autocast, device)
