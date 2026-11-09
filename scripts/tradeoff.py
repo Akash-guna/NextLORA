@@ -75,7 +75,7 @@ def set_weights(tuned, original, tuned_weights: dict, alpha: float, parts: dict 
     """W = W0 + alpha * dW, or W0 + dW_I + alpha * (dW - dW_I) where parts has dW_I."""
     ref, params = dict(original.named_parameters()), dict(tuned.named_parameters())
     for name, wt in tuned_weights.items():
-        delta = wt - ref[name]
+        delta = wt.to(ref[name].device) - ref[name]
         if parts is not None and name in parts:
             new = ref[name] + parts[name] + alpha * (delta - parts[name])
         else:
@@ -125,7 +125,9 @@ def main() -> None:
 
     info = top_directions(original, tuned, args.k, device)
     parts = intruder_parts(original, tuned, info, args.eps)
-    tuned_weights = {n: p.detach().clone() for n, p in tuned.named_parameters() if p.ndim == 2 and "layers" in n}
+    # fine-tuned layer weights, kept on the CPU (a GPU copy plus two models and the f_psi re-fit
+    # exceeds 40 GB)
+    tuned_weights = {n: p.detach().to("cpu", copy=True) for n, p in tuned.named_parameters() if p.ndim == 2 and "layers" in n}
     n_intruders = sum(int((d["cos"] < args.eps).sum()) for d in info.values())
     print(f"loaded, SVDs done; {n_intruders} intruder directions in {len(parts)} matrices at eps {args.eps} "
           f"({time.perf_counter() - start:.0f}s)")
