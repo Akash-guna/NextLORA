@@ -1,0 +1,32 @@
+job 27104 on b-19-39 at Mon Nov  9 18:41:02 UTC 2026
+args: --tuned output/stage1/pilot-nextlat-warm-seed1234 --name pilot-nextlat-warm --refit-steps 0
+commit: 94f217f 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  24%|██▍       | 52/218 [00:00<00:00, 499.88it/s]Loading weights:  47%|████▋     | 102/218 [00:00<00:00, 446.63it/s]Loading weights:  70%|██████▉   | 152/218 [00:00<00:00, 454.66it/s]Loading weights:  91%|█████████▏| 199/218 [00:00<00:00, 457.69it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 480.78it/s]
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 7044.80it/s]
+loaded, SVDs done; 5 intruder directions in 3 matrices at eps 0.7 (171s)
+uniform alpha 0.0 done (194s)
+uniform alpha 0.25 done (215s)
+uniform alpha 0.5 done (235s)
+uniform alpha 0.75 done (256s)
+uniform alpha 1.0 done (276s)
+intruder-preserving alpha 0.0 done (297s)
+intruder-preserving alpha 0.25 done (317s)
+intruder-preserving alpha 0.5 done (338s)
+intruder-preserving alpha 0.75 done (358s)
+
+f_psi: the run own; intruders at eps 0.7
+family                alpha   cost     cost%   compression%  f_psi_mse  entropy  rank    kl_ref
+uniform                0.00  +0.0000     0.0          0.0   0.6785     2.3303  1647.5  0.0000
+uniform                0.25  +0.0087     6.0         31.6   0.5714     2.3806  1591.2  0.0093
+uniform                0.50  +0.0355    24.4         59.6   0.4765     2.4586  1529.6  0.0357
+uniform                0.75  +0.0806    55.4         82.4   0.3993     2.5694  1466.1  0.0802
+uniform                1.00  +0.1454   100.0        100.0   0.3395     2.7256  1402.6  0.1445
+intruder-preserving    0.00  +0.0001     0.0         -0.0   0.6785     2.3303  1647.5  0.0002
+intruder-preserving    0.25  +0.0087     6.0         31.6   0.5715     2.3805  1591.2  0.0093
+intruder-preserving    0.50  +0.0355    24.4         59.6   0.4765     2.4586  1529.7  0.0357
+intruder-preserving    0.75  +0.0805    55.3         82.4   0.3993     2.5694  1466.2  0.0802
+
+wrote artifacts/analysis/pilot-nextlat-warm-tradeoff.json (360s)
+finished at Mon Nov  9 18:47:58 UTC 2026
