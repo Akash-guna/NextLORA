@@ -47,6 +47,9 @@ def parse_args():
     parser.add_argument("--eps", type=float, nargs="+", default=[0.7, 0.8])
     parser.add_argument("--proj-factor", type=float, default=1.6)
     parser.add_argument("--seed", type=int, default=0, help="for the random-direction control")
+    parser.add_argument("--remove", choices=("direction", "update"), default="direction",
+                        help="direction: delete W_t's whole singular direction (Shuttleworth et al.); "
+                             "update: delete only the adapter's part along it, keeping W0's")
     parser.add_argument("--per-direction-eps", type=float, default=None,
                         help="instead of the group conditions: remove each intruder below this eps on its own")
     parser.add_argument("--output-dir", default="artifacts/analysis")
@@ -80,6 +83,34 @@ def scale_directions(model, info, edits, lam: float) -> dict:
         d = info[name]
         params[name].add_((lam - 1) * d["s"][j] * torch.outer(d["u"][:, j], d["v"][j]))
     return saved
+
+
+@torch.no_grad()
+def remove_update_part(model, original, info, edits) -> dict:
+    """
+    Remove only the update's contribution along the given directions, keeping W0's: per matrix,
+    W = W_t - U U^T dW V V^T with dW = W_t - W0 and U, V the directions' singular vectors of W_t.
+    Returns the original weights for restore().
+    """
+    params, ref = dict(model.named_parameters()), dict(original.named_parameters())
+    by_matrix = {}
+    for name, j in edits:
+        by_matrix.setdefault(name, []).append(j)
+    saved = {}
+    for name, idx in by_matrix.items():
+        saved[name] = params[name].detach().clone()
+        u, v = info[name]["u"][:, idx], info[name]["v"][idx].T
+        delta = params[name] - ref[name]
+        params[name].sub_(u @ (u.T @ delta @ v) @ v.T)
+    return saved
+
+
+def remove(model, original, info, edits, mode: str) -> dict:
+    """mode "direction": delete the whole singular direction of W_t (Shuttleworth et al.'s scaling,
+    lambda = 0), including W0's share. mode "update": delete only the update's part along it."""
+    if mode == "update":
+        return remove_update_part(model, original, info, edits)
+    return scale_directions(model, info, edits, 0.0)
 
 
 @torch.no_grad()
@@ -176,7 +207,7 @@ def per_direction(original, tuned, dynamics, info, args, autocast, device) -> di
         u, v = d["u"][:, j], d["v"][j]
         delta = params[name] - ref[name]
         writes_residual = name.endswith(("o_proj.weight", "down_proj.weight"))
-        saved = scale_directions(tuned, info, [(name, j)], 0.0)
+        saved = remove(tuned, original, info, [(name, j)], args.remove)
         r = evaluate(tuned, original, dynamics, args, autocast, device)
         restore(tuned, saved)
         rows.append({
@@ -208,6 +239,7 @@ def main() -> None:
     dynamics = NextLatDynamicsModel(tuned.config.hidden_size, args.proj_factor)
     dynamics.load_state_dict(torch.load(Path(args.tuned) / "dynamics.pt", map_location="cpu", weights_only=True))
     dynamics = dynamics.to(device).eval()
+    tag = "-update" if args.remove == "update" else ""  # keep the whole-direction results' names
     info = top_directions(original, tuned, args.k, device)
     print(f"loaded models and SVDs ({time.perf_counter() - start:.0f}s)")
 
@@ -221,7 +253,7 @@ def main() -> None:
                   f"{r['sigma']:7.3f} {r['from_update']:+7.3f} {gain}  {r['d_cost']:+.4f}  {r['d_f_psi_mse']:+.4f}  {r['d_entropy']:+.4f}")
         total = sum(r["d_cost"] for r in rows)
         print(f"\nsum of individual cost changes {total:+.4f} (compare with removing all at once in the group run)")
-        out = Path(args.output_dir) / f"{args.name}-perdir-eps{args.per_direction_eps}.json"
+        out = Path(args.output_dir) / f"{args.name}-perdir-eps{args.per_direction_eps}{tag}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps({"meta": vars(args), **report}, indent=1))
         print(f"wrote {out} ({time.perf_counter() - start:.0f}s)")
@@ -242,7 +274,7 @@ def main() -> None:
         edits_by_eps[eps] = {"intruders": intruders, "random": controls}
         for label, edits in ((f"intruders removed (eps {eps}, n={len(intruders)})", intruders),
                              (f"random top-k removed (eps {eps}, n={len(controls)})", controls)):
-            saved = scale_directions(tuned, info, edits, 0.0)
+            saved = remove(tuned, original, info, edits, args.remove)
             results[label] = evaluate(tuned, original, dynamics, args, autocast, device)
             restore(tuned, saved)
             print(f"{label} done ({time.perf_counter() - start:.0f}s)")
@@ -262,7 +294,7 @@ def main() -> None:
         "results": results,
         "edits": {str(eps): {k: [[n, j, round(info[n]["cos"][j].item(), 4)] for n, j in v] for k, v in e.items()} for eps, e in edits_by_eps.items()},
     }
-    out = Path(args.output_dir) / f"{args.name}-intervene.json"
+    out = Path(args.output_dir) / f"{args.name}-intervene{tag}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1))
     print(f"\nwrote {out} ({time.perf_counter() - start:.0f}s)")
