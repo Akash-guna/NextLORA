@@ -34,6 +34,7 @@ import torch
 
 from analyze import load_model
 from intervene import run, scale_update
+from tradeoff import refit_dynamics
 from nextlora.data.fineweb import _load_data_shard
 from nextlora.models.finetune import EOS_ID
 from nextlora.models.nextlat import NextLatDynamicsModel
@@ -50,6 +51,12 @@ def parse_args():
     parser.add_argument("--new-tokens", type=int, default=256)
     parser.add_argument("--gamma", type=int, default=6, help="drafted tokens per round (NextLat: 6)")
     parser.add_argument("--check-exact", type=int, default=2, help="prompts compared with plain greedy decoding")
+    parser.add_argument("--refit-steps", type=int, default=0,
+                        help="for scaled adapters (alpha != 1): fit f_psi to the scaled model first, model frozen")
+    parser.add_argument("--refit-rows", type=int, default=4)
+    parser.add_argument("--refit-lr", type=float, default=5e-5)
+    parser.add_argument("--train", default="data/fineweb/part_b/fineweb_train_000001.bin", help="rows for the f_psi re-fit")
+    parser.add_argument("--block-size", type=int, default=1024)
     parser.add_argument("--proj-factor", type=float, default=1.6)
     parser.add_argument("--output-dir", default="artifacts/analysis")
     parser.add_argument("--device", default=None)
@@ -131,9 +138,14 @@ def main() -> None:
                 scale_update(model, original, alpha)
         else:
             model = original  # frozen arm: W0 with its own f_psi
-        dynamics = NextLatDynamicsModel(model.config.hidden_size, args.proj_factor)
-        dynamics.load_state_dict(torch.load(Path(path) / "dynamics.pt", map_location="cpu", weights_only=True))
-        dynamics = dynamics.to(device).eval()
+        state = torch.load(Path(path) / "dynamics.pt", map_location="cpu", weights_only=True)
+        if alpha != 1.0 and args.refit_steps > 0:
+            # the run's f_psi was trained on the alpha = 1 model's states; fit it to the scaled model
+            dynamics = refit_dynamics(model, state, args, autocast, device)
+        else:
+            dynamics = NextLatDynamicsModel(model.config.hidden_size, args.proj_factor)
+            dynamics.load_state_dict(state)
+            dynamics = dynamics.to(device).eval()
 
         stats = {"proposed_by_pos": [0] * args.gamma, "accepted_by_pos": [0] * args.gamma, "rounds": 0}
         exact, t0 = [], time.perf_counter()
@@ -147,6 +159,7 @@ def main() -> None:
         generated = len(prompts) * args.new_tokens
         results[name] = {
             "path": path, "alpha": alpha,
+            "f_psi_refit_steps": args.refit_steps if alpha != 1.0 else 0,
             "acceptance_rate": accepted2 / max(proposed2, 1),
             "avg_accepted_tokens_per_step": accepted2 / max(stats["rounds"], 1),
             "tokens_per_verification": generated / max(stats["rounds"], 1),
