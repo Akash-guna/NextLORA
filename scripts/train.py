@@ -264,8 +264,13 @@ def f_psi_input_scales() -> dict:
     """
     sub = next(micro_batches(next(iter(val_batches()))))
     with torch.no_grad(), fabric.autocast():
-        out = model.forward(sub, return_logits=False)
-    hidden_rms = out["hidden_states"].float().pow(2).mean().sqrt().item()
+        if getattr(model, "latent_layer", None) is None:
+            out, states = model.forward(sub, return_logits=False), None
+        else:  # NextLat at an intermediate layer: f_psi's input is that layer's output
+            out, layer_inputs = model._forward_capturing(sub)
+            states = layer_inputs[0]
+    hidden = out["hidden_states"] if states is None else states
+    hidden_rms = hidden.float().pow(2).mean().sqrt().item()
     embed_rms = out["token_embeddings"].float().pow(2).mean().sqrt().item()
     return {"init/hidden_rms": hidden_rms, "init/embed_rms": embed_rms, "init/hidden_to_embed_rms": hidden_rms / embed_rms}
 

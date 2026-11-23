@@ -40,6 +40,11 @@ model:
     # readout_protect directions, so NextLat can only write history where the head reads weakly.
     # 0: off (NextLat). Logged as readout_grad_frac, the share of that gradient removed.
     readout_protect: 0
+    # NextLat at an intermediate layer (1-indexed decoder layer, 1..24): f_psi predicts that layer's
+    # output, and its predictions reach the output head through the layers above it (weights
+    # detached; each prediction attends to the real states before it), where the KL is taken.
+    # null: the final layer, as in NextLat. Horizon 1 only.
+    layer: null
 
 trainer:
   # 300M tokens / (128 rows * 1024 tokens) = 2288.8 steps

@@ -11,12 +11,17 @@ The three Stage 1 arms share this code through `mode`:
   - "frozen":  no adapter, base model frozen; only f_psi is trained
 """
 
+from functools import partial
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from lightning.fabric import is_wrapped
 
-from nextlora.models.finetune import EOS_ID, FinetuneModel
+from torch.utils.checkpoint import checkpoint
+from transformers.models.llama.modeling_llama import apply_rotary_pos_emb, repeat_kv
+
+from nextlora.models.finetune import EOS_ID, FinetuneModel, document_attention_mask, document_position_ids
 from nextlora.models.lora import LoRAModel
 
 MODES = ("nextlat", "shadow", "frozen")
@@ -92,7 +97,7 @@ class ProjectOutGrad(torch.autograd.Function):
 
 def nextlat_losses(
     hidden, token_embeds, targets, curr_token_is_eos, lm_head, dynamics, horizon=1, detach_input=False,
-    readout_basis=None, grad_stats=None,
+    readout_basis=None, grad_stats=None, latent=None, readout=None,
 ):
     """
     Next-token loss and NextLat losses from the final hidden states, following
@@ -104,9 +109,15 @@ def nextlat_losses(
     gradient into hidden loses its component in their span, so NextLat can only write history
     where the head barely reads (the capacity-competition test). grad_stats receives the removed fraction.
     Logits are cast to float32 for the losses (bf16 cross-entropy is too coarse).
+    latent, readout: NextLat at an intermediate layer. f_psi predicts latent (B, T, d), the output
+    of that layer, instead of the final hidden states; readout maps f_psi's predicted states for
+    positions 1..T-1 to final hidden states (the layers above, the final norm), so the KL and token
+    losses still go through the output head. None: NextLat's final-layer version.
     Returns ntp_loss, mse_loss and kl_loss (summed over the horizon) and per-step f_psi token losses.
     """
     vocab = lm_head.weight.shape[0]
+    assert readout is None or horizon == 1, "the intermediate-layer readout is implemented for horizon 1"
+    states = hidden if latent is None else latent
     # positions where x_{t+1} is EOS: next-next-token prediction would cross documents
     token_pred_mask = ~curr_token_is_eos[:, :-1]
 
@@ -115,13 +126,13 @@ def nextlat_losses(
     ntp_loss = F.cross_entropy(teacher_logits.float().reshape(-1, vocab), targets.reshape(-1))
 
     if detach_input:
-        pred_next_states = hidden.detach()
+        pred_next_states = states.detach()
     elif readout_basis is not None:
-        pred_next_states = ProjectOutGrad.apply(hidden, readout_basis, grad_stats)
+        pred_next_states = ProjectOutGrad.apply(states, readout_basis, grad_stats)
     else:
-        pred_next_states = hidden
+        pred_next_states = states
     next_tokens = token_embeds.detach() if detach_input else token_embeds
-    next_states = hidden
+    next_states = states
     mse_total = hidden.new_zeros((), dtype=torch.float32)
     kl_total = hidden.new_zeros((), dtype=torch.float32)
     token_losses = []
@@ -143,8 +154,9 @@ def nextlat_losses(
         mse_total = mse_total + (mse_elem * w).sum() / w.expand_as(mse_elem).sum().clamp_min(1.0)
 
         # f_psi's next-next-token distribution through a detached lm_head, so these losses
-        # never update the head
-        student_logits = F.linear(pred_next_states[:, :-1], lm_head.weight.detach()).float()
+        # never update the head (intermediate layer: through the detached layers above first)
+        student_states = pred_next_states if readout is None else readout(pred_next_states)
+        student_logits = F.linear(student_states[:, :-1], lm_head.weight.detach()).float()
         masked_targets = targets.masked_fill(~token_pred_mask, -100)
         token_losses.append(
             F.cross_entropy(student_logits.reshape(-1, vocab), masked_targets.reshape(-1), ignore_index=-100)
@@ -157,6 +169,56 @@ def nextlat_losses(
         kl_total = kl_total + (kl_per_token * mask).sum() / mask.sum().clamp_min(1.0)
 
     return ntp_loss, mse_total, kl_total, torch.stack(token_losses)
+
+
+class _ReadoutLayer(nn.Module):
+    """
+    One Llama decoder layer applied to f_psi's predicted states. The predicted state for position j
+    attends to the real states before j in its document and to itself, as a drafted token does in
+    speculative decoding (the real prefix is in the KV cache). Real keys and values are computed
+    without gradient: like NextLat's detached teacher, the real context is a fixed target.
+    """
+
+    def __init__(self, layer: nn.Module):
+        super().__init__()
+        self.layer = layer
+
+    def forward(self, x, real, cos, sin, mask):
+        attn = self.layer.self_attn
+
+        def heads(proj, h):
+            return proj(h).view(*h.shape[:-1], -1, attn.head_dim).transpose(1, 2)
+
+        with torch.no_grad():
+            real_normed = self.layer.input_layernorm(real)
+            k_real, v_real = heads(attn.k_proj, real_normed), heads(attn.v_proj, real_normed)
+            k_real = apply_rotary_pos_emb(k_real, k_real, cos, sin)[0]
+        normed = self.layer.input_layernorm(x)
+        q, k, v = heads(attn.q_proj, normed), heads(attn.k_proj, normed), heads(attn.v_proj, normed)
+        q, k = apply_rotary_pos_emb(q, k, cos[:, 1:], sin[:, 1:])
+        k = repeat_kv(torch.cat((k_real, k), dim=2), attn.num_key_value_groups)
+        v = repeat_kv(torch.cat((v_real, v), dim=2), attn.num_key_value_groups)
+        out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, scale=attn.scaling)
+        x = x + attn.o_proj(out.transpose(1, 2).reshape(*x.shape[:-1], -1))
+        return x + self.layer.mlp(self.layer.post_attention_layernorm(x))
+
+
+def readout_mask(batch: torch.Tensor) -> torch.Tensor:
+    """
+    (B, 1, T-1, 2T-1) attention mask for _ReadoutLayer, True = attend: the predicted state for
+    position j (rows, j = 1..T-1) sees the real positions k < j of its document, then itself.
+    """
+    T = batch.shape[1]
+    same_doc_causal = document_attention_mask(batch)[:, :, 1:, :]  # rows j = 1..T-1, keys k <= j
+    before = torch.ones(T - 1, T, dtype=torch.bool, device=batch.device).tril()  # k < j
+    self_only = torch.eye(T - 1, dtype=torch.bool, device=batch.device)
+    return torch.cat((same_doc_causal & before, self_only.expand(batch.shape[0], 1, -1, -1)), dim=-1)
+
+
+def _frozen_call(module: nn.Module, *args):
+    """module(*args) with its parameters detached: gradients reach the inputs, never the weights."""
+    params = {name: p.detach() for name, p in module.named_parameters()}
+    return torch.func.functional_call(module, params, args)
 
 
 def _unwrap(module: nn.Module) -> nn.Module:
@@ -177,10 +239,21 @@ class NextLatMixin:
         init_dynamics=None,
         dynamics_warmup_steps=0,  # read by scripts/train.py
         readout_protect=0,
+        layer=None,
         seed=0,
     ):
         assert mode in MODES, f"mode must be one of {MODES}, got {mode}"
         self.mode = mode
+        # NextLat at an intermediate layer: f_psi predicts the output of decoder layer `layer`
+        # (1-indexed); its predictions reach the output head through the layers above (detached,
+        # see _readout). None or the last layer: NextLat's final-layer version.
+        num_layers = self.model.config.num_hidden_layers
+        assert layer is None or 1 <= layer <= num_layers, f"layer must be in 1..{num_layers}, got {layer}"
+        self.latent_layer = None if layer is None or layer == num_layers else layer
+        if self.latent_layer is not None:
+            assert self.model.config.model_type == "llama", "the readout layers mirror Llama's decoder layer"
+            assert horizon == 1, "the intermediate-layer readout is implemented for horizon 1"
+            assert not readout_protect, "readout protection is defined for the final layer only"
         # Readout protection: remove f_psi's gradient into h along the output head's top
         # readout_protect directions (right singular vectors of the output embedding, which LoRA
         # does not change). Basis computed on first use, on the training device.
@@ -216,6 +289,51 @@ class NextLatMixin:
                 share = (s[: self.readout_protect] ** 2).sum() / (s**2).sum()
                 print(f"readout protection: top {self.readout_protect} directions, {share:.1%} of the head's energy")
         return self.readout_basis
+
+    def _forward_capturing(self, batch):
+        """
+        self.forward, plus the outputs of decoder layers latent_layer..N-1 (1-indexed): the latent
+        states (first, still attached to the graph) and the real inputs of the layers above it.
+        The hooks are removed before backward, so gradient-checkpoint recomputation skips them.
+        """
+        layers = self.model.get_decoder().layers
+        captured = {}
+
+        def capture(index, module, args, output):
+            captured[index] = output
+
+        first, last = self.latent_layer - 1, self.model.config.num_hidden_layers - 1
+        hooks = [layers[i].register_forward_hook(partial(capture, i)) for i in range(first, last)]
+        try:
+            out = self.forward(batch, return_logits=False)
+        finally:
+            for hook in hooks:
+                hook.remove()
+        return out, [captured[i] for i in range(first, last)]
+
+    def _readout(self, batch, layer_inputs):
+        """
+        Maps f_psi's predicted latent states for positions 1..T-1 to final hidden states: decoder
+        layers latent_layer+1..N (each prediction attends to the real states before it, see
+        _ReadoutLayer), then the final norm. Their weights are detached, as NextLat detaches the
+        output head for the student, so the NextLat losses update only f_psi and the layers up to
+        latent_layer (option B: the KL is taken through the real readout).
+        """
+        decoder = self.model.get_decoder()
+        upper = decoder.layers[self.latent_layer :]
+        mask = readout_mask(batch)
+        cos, sin = decoder.rotary_emb(layer_inputs[0], position_ids=document_position_ids(batch))
+        reals = [h.detach() for h in layer_inputs]
+        use_checkpoint = torch.is_grad_enabled() and getattr(self.model, "is_gradient_checkpointing", False)
+
+        def readout(pred):
+            x = pred
+            for layer, real in zip(upper, reals):
+                run = partial(_frozen_call, _ReadoutLayer(layer))
+                x = checkpoint(run, x, real, cos, sin, mask, use_reentrant=False) if use_checkpoint else run(x, real, cos, sin, mask)
+            return _frozen_call(decoder.norm, x)
+
+        return readout
 
     def nextlat_reaches_model(self) -> bool:
         """True when f_psi's gradient flows into the model: the nextlat arm, outside the f_psi warm-up."""
@@ -256,10 +374,18 @@ class NextLatMixin:
 
         trunk_trainable = not self.dynamics_warmup and any(p.requires_grad for p in self.model.parameters())
         with torch.set_grad_enabled(torch.is_grad_enabled() and trunk_trainable), self.fabric.autocast():
-            out = self.forward(batch, return_logits=False)
+            if self.latent_layer is None:
+                out, layer_inputs = self.forward(batch, return_logits=False), None
+            else:
+                out, layer_inputs = self._forward_capturing(batch)
         hidden, embeds = out["hidden_states"], out["token_embeddings"]
         hidden_det = hidden.detach().requires_grad_()
         embeds_det = embeds.detach().requires_grad_()
+        latent, latent_det, readout = None, None, None
+        if layer_inputs is not None:
+            latent = layer_inputs[0]
+            latent_det = latent.detach().requires_grad_()
+            readout = self._readout(batch, layer_inputs)
 
         with self.fabric.autocast():
             ntp_loss, mse_loss, kl_loss, token_losses = nextlat_losses(
@@ -273,6 +399,8 @@ class NextLatMixin:
                 detach_input=not self.nextlat_reaches_model(),
                 readout_basis=self._readout_basis(batch.device),
                 grad_stats=self.grad_stats,
+                latent=latent_det,
+                readout=readout,
             )
             mse_loss, kl_loss = mse_loss / self.horizon, kl_loss / self.horizon
             loss = (ntp_loss + self.lambda_mse * mse_loss + self.lambda_kl * kl_loss) / loss_div
@@ -280,8 +408,8 @@ class NextLatMixin:
         if backpropagate:
             self.fabric.backward(loss)
             outputs, grads = [], []
-            for tensor, det in ((hidden, hidden_det), (embeds, embeds_det)):
-                if tensor.requires_grad and det.grad is not None:
+            for tensor, det in ((hidden, hidden_det), (embeds, embeds_det), (latent, latent_det)):
+                if tensor is not None and tensor.requires_grad and det.grad is not None:
                     outputs.append(tensor)
                     grads.append(det.grad)
             if outputs:
