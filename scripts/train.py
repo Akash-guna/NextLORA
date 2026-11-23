@@ -264,15 +264,14 @@ def f_psi_input_scales() -> dict:
     """
     sub = next(micro_batches(next(iter(val_batches()))))
     with torch.no_grad(), fabric.autocast():
-        if getattr(model, "latent_layer", None) is None:
-            out, states = model.forward(sub, return_logits=False), None
-        else:  # NextLat at an intermediate layer: f_psi's input is that layer's output
-            out, layer_inputs = model._forward_capturing(sub)
-            states = layer_inputs[0]
-    hidden = out["hidden_states"] if states is None else states
-    hidden_rms = hidden.float().pow(2).mean().sqrt().item()
+        out, states = model.latent_states(sub)  # f_psi's input at each NextLat layer
+    rms = {layer: h.float().pow(2).mean().sqrt().item() for layer, h in states.items()}
     embed_rms = out["token_embeddings"].float().pow(2).mean().sqrt().item()
-    return {"init/hidden_rms": hidden_rms, "init/embed_rms": embed_rms, "init/hidden_to_embed_rms": hidden_rms / embed_rms}
+    hidden_rms = next(iter(rms.values()))
+    metrics = {"init/hidden_rms": hidden_rms, "init/embed_rms": embed_rms, "init/hidden_to_embed_rms": hidden_rms / embed_rms}
+    if len(rms) > 1:
+        metrics.update({f"init/hidden_rms_layer{layer}": v for layer, v in rms.items()})
+    return metrics
 
 
 def validate() -> dict:

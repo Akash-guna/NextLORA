@@ -97,7 +97,7 @@ class ProjectOutGrad(torch.autograd.Function):
 
 def nextlat_losses(
     hidden, token_embeds, targets, curr_token_is_eos, lm_head, dynamics, horizon=1, detach_input=False,
-    readout_basis=None, grad_stats=None, latent=None, readout=None,
+    readout_basis=None, grad_stats=None, latent=None, readout=None, compute_ntp=True,
 ):
     """
     Next-token loss and NextLat losses from the final hidden states, following
@@ -113,6 +113,8 @@ def nextlat_losses(
     of that layer, instead of the final hidden states; readout maps f_psi's predicted states for
     positions 1..T-1 to final hidden states (the layers above, the final norm), so the KL and token
     losses still go through the output head. None: NextLat's final-layer version.
+    compute_ntp: False skips the next-token loss (returned as None), for the second and later
+    layers of a multi-layer run, which share the first layer's.
     Returns ntp_loss, mse_loss and kl_loss (summed over the horizon) and per-step f_psi token losses.
     """
     vocab = lm_head.weight.shape[0]
@@ -123,7 +125,11 @@ def nextlat_losses(
 
     # Standard next-token prediction loss (explicit logits are also the KL teacher)
     teacher_logits = lm_head(hidden[:, :-1])
-    ntp_loss = F.cross_entropy(teacher_logits.float().reshape(-1, vocab), targets.reshape(-1))
+    ntp_loss = None
+    if compute_ntp:
+        ntp_loss = F.cross_entropy(teacher_logits.float().reshape(-1, vocab), targets.reshape(-1))
+    else:
+        teacher_logits = teacher_logits.detach()  # only the KL's (detached) teacher
 
     if detach_input:
         pred_next_states = states.detach()
@@ -244,13 +250,18 @@ class NextLatMixin:
     ):
         assert mode in MODES, f"mode must be one of {MODES}, got {mode}"
         self.mode = mode
-        # NextLat at an intermediate layer: f_psi predicts the output of decoder layer `layer`
+        # NextLat at intermediate layers: f_psi predicts the output of decoder layer `layer`
         # (1-indexed); its predictions reach the output head through the layers above (detached,
-        # see _readout). None or the last layer: NextLat's final-layer version.
+        # see _readout). A list of layers gives each its own f_psi, and the NextLat losses are
+        # averaged over them (total weight stays lambda). None or the last layer: NextLat's
+        # final-layer version.
         num_layers = self.model.config.num_hidden_layers
-        assert layer is None or 1 <= layer <= num_layers, f"layer must be in 1..{num_layers}, got {layer}"
-        self.latent_layer = None if layer is None or layer == num_layers else layer
-        if self.latent_layer is not None:
+        layers = [num_layers] if layer is None else [layer] if isinstance(layer, int) else list(layer)
+        assert layers and all(1 <= l <= num_layers for l in layers), f"layers must be in 1..{num_layers}, got {layer}"
+        assert len(set(layers)) == len(layers), f"repeated layer in {layer}"
+        self.nextlat_layers = sorted(layers)
+        self.num_layers = num_layers
+        if self.nextlat_layers != [num_layers]:
             assert self.model.config.model_type == "llama", "the readout layers mirror Llama's decoder layer"
             assert horizon == 1, "the intermediate-layer readout is implemented for horizon 1"
             assert not readout_protect, "readout protection is defined for the final layer only"
@@ -267,9 +278,11 @@ class NextLatMixin:
         self.dynamics_lr = dynamics_lr
         self.last_grad_norms = {}
         # Same f_psi initialization in every arm, whatever the adapter consumed from the RNG
+        # (several layers: one f_psi per layer, in nextlat_layers order, as an nn.ModuleList)
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
-            self.dynamics = NextLatDynamicsModel(self.model.config.hidden_size, proj_factor)
+            fs = [NextLatDynamicsModel(self.model.config.hidden_size, proj_factor) for _ in self.nextlat_layers]
+            self.dynamics = fs[0] if len(fs) == 1 else nn.ModuleList(fs)
         # Warm start: a random f_psi's large early losses push the pretrained model hard before
         # f_psi has learned anything (pilot: +0.4 nats next-token loss within 20 steps). Starting
         # from an f_psi already trained on the same model's hidden states (the frozen arm's
@@ -277,7 +290,26 @@ class NextLatMixin:
         if init_dynamics is not None:
             self.dynamics.load_state_dict(torch.load(init_dynamics, map_location="cpu", weights_only=True))
         if self.verbose:
-            print(f"NextLat mode={mode}, f_psi parameters: {sum(p.numel() for p in self.dynamics.parameters()):,}")
+            print(f"NextLat mode={mode}, layers {self.nextlat_layers}, "
+                  f"f_psi parameters: {sum(p.numel() for p in self.dynamics.parameters()):,}")
+
+    @property
+    def latent_layer(self):
+        """The single intermediate NextLat layer, or None (final layer, or several layers)."""
+        layers = self.nextlat_layers
+        return layers[0] if len(layers) == 1 and layers[0] != self.num_layers else None
+
+    def _dynamics(self, i):
+        """f_psi for the i-th layer of nextlat_layers."""
+        return self.dynamics if len(self.nextlat_layers) == 1 else _unwrap(self.dynamics)[i]
+
+    def latent_states(self, batch):
+        """(forward outputs, {layer: f_psi's input states}) for each NextLat layer."""
+        if self.nextlat_layers == [self.num_layers]:
+            out, captured = self.forward(batch, return_logits=False), {}
+        else:
+            out, captured = self._forward_capturing(batch)
+        return out, {l: out["hidden_states"] if l == self.num_layers else captured[l - 1] for l in self.nextlat_layers}
 
     @torch.no_grad()
     def _readout_basis(self, device):
@@ -292,9 +324,10 @@ class NextLatMixin:
 
     def _forward_capturing(self, batch):
         """
-        self.forward, plus the outputs of decoder layers latent_layer..N-1 (1-indexed): the latent
-        states (first, still attached to the graph) and the real inputs of the layers above it.
-        The hooks are removed before backward, so gradient-checkpoint recomputation skips them.
+        self.forward, plus {i: output of decoder layer i (0-indexed)} for every layer from the
+        lowest NextLat layer up to N-1: the latent states (still attached to the graph) and the
+        real inputs of the layers above them. The hooks are removed before backward, so
+        gradient-checkpoint recomputation skips them.
         """
         layers = self.model.get_decoder().layers
         captured = {}
@@ -302,26 +335,27 @@ class NextLatMixin:
         def capture(index, module, args, output):
             captured[index] = output
 
-        first, last = self.latent_layer - 1, self.model.config.num_hidden_layers - 1
+        first, last = self.nextlat_layers[0] - 1, self.num_layers - 1
         hooks = [layers[i].register_forward_hook(partial(capture, i)) for i in range(first, last)]
         try:
             out = self.forward(batch, return_logits=False)
         finally:
             for hook in hooks:
                 hook.remove()
-        return out, [captured[i] for i in range(first, last)]
+        return out, captured
 
-    def _readout(self, batch, layer_inputs):
+    def _readout(self, batch, layer, captured, mask=None):
         """
-        Maps f_psi's predicted latent states for positions 1..T-1 to final hidden states: decoder
-        layers latent_layer+1..N (each prediction attends to the real states before it, see
+        Maps f_psi's predicted states at `layer` for positions 1..T-1 to final hidden states:
+        decoder layers layer+1..N (each prediction attends to the real states before it, see
         _ReadoutLayer), then the final norm. Their weights are detached, as NextLat detaches the
         output head for the student, so the NextLat losses update only f_psi and the layers up to
-        latent_layer (option B: the KL is taken through the real readout).
+        `layer` (option B: the KL is taken through the real readout).
         """
         decoder = self.model.get_decoder()
-        upper = decoder.layers[self.latent_layer :]
-        mask = readout_mask(batch)
+        upper = decoder.layers[layer:]
+        layer_inputs = [captured[i] for i in range(layer - 1, self.num_layers - 1)]
+        mask = readout_mask(batch) if mask is None else mask
         cos, sin = decoder.rotary_emb(layer_inputs[0], position_ids=document_position_ids(batch))
         reals = [h.detach() for h in layer_inputs]
         use_checkpoint = torch.is_grad_enabled() and getattr(self.model, "is_gradient_checkpointing", False)
@@ -374,42 +408,65 @@ class NextLatMixin:
 
         trunk_trainable = not self.dynamics_warmup and any(p.requires_grad for p in self.model.parameters())
         with torch.set_grad_enabled(torch.is_grad_enabled() and trunk_trainable), self.fabric.autocast():
-            if self.latent_layer is None:
-                out, layer_inputs = self.forward(batch, return_logits=False), None
+            if self.nextlat_layers == [self.num_layers]:
+                out, captured = self.forward(batch, return_logits=False), {}
             else:
-                out, layer_inputs = self._forward_capturing(batch)
+                out, captured = self._forward_capturing(batch)
         hidden, embeds = out["hidden_states"], out["token_embeddings"]
         hidden_det = hidden.detach().requires_grad_()
         embeds_det = embeds.detach().requires_grad_()
-        latent, latent_det, readout = None, None, None
-        if layer_inputs is not None:
-            latent = layer_inputs[0]
-            latent_det = latent.detach().requires_grad_()
-            readout = self._readout(batch, layer_inputs)
+        attached = [(hidden, hidden_det), (embeds, embeds_det)]
+        mask = readout_mask(batch) if captured else None
 
+        # One NextLat loss per layer (its own f_psi); the next-token loss once, from the first
+        mses, kls, token_losses, per_layer = [], [], [], {}
+        multi = len(self.nextlat_layers) > 1
         with self.fabric.autocast():
-            ntp_loss, mse_loss, kl_loss, token_losses = nextlat_losses(
-                hidden_det,
-                embeds_det,
-                targets,
-                curr_token_is_eos,
-                self.model.get_output_embeddings(),
-                self.dynamics,
-                horizon=self.horizon,
-                detach_input=not self.nextlat_reaches_model(),
-                readout_basis=self._readout_basis(batch.device),
-                grad_stats=self.grad_stats,
-                latent=latent_det,
-                readout=readout,
-            )
-            mse_loss, kl_loss = mse_loss / self.horizon, kl_loss / self.horizon
+            for i, layer in enumerate(self.nextlat_layers):
+                latent_det, readout = None, None
+                if layer != self.num_layers:
+                    latent_det = captured[layer - 1].detach().requires_grad_()
+                    attached.append((captured[layer - 1], latent_det))
+                    readout = self._readout(batch, layer, captured, mask)
+                ntp, mse, kl, tokens = nextlat_losses(
+                    hidden_det,
+                    embeds_det,
+                    targets,
+                    curr_token_is_eos,
+                    self.model.get_output_embeddings(),
+                    self._dynamics(i),
+                    horizon=self.horizon,
+                    detach_input=not self.nextlat_reaches_model(),
+                    readout_basis=self._readout_basis(batch.device) if layer == self.num_layers else None,
+                    grad_stats=self.grad_stats,
+                    latent=latent_det,
+                    readout=readout,
+                    compute_ntp=i == 0,
+                )
+                if i == 0:
+                    ntp_loss = ntp
+                mse, kl = mse / self.horizon, kl / self.horizon
+                if multi and backpropagate:
+                    # backpropagate each layer's NextLat loss (into the detached states and its
+                    # f_psi) right away, so its full-vocabulary logits are freed before the next
+                    nextlat = (self.lambda_mse * mse + self.lambda_kl * kl) / len(self.nextlat_layers)
+                    self.fabric.backward(nextlat / loss_div)
+                    mse, kl, tokens = mse.detach(), kl.detach(), tokens.detach()
+                mses.append(mse)
+                kls.append(kl)
+                token_losses.append(tokens)
+                per_layer[layer] = (mse, kl, tokens)
+            # mean over layers, so the NextLat weight is lambda whatever the number of layers
+            mse_loss, kl_loss = sum(mses) / len(mses), sum(kls) / len(kls)
+            token_losses = sum(token_losses) / len(token_losses)
             loss = (ntp_loss + self.lambda_mse * mse_loss + self.lambda_kl * kl_loss) / loss_div
 
         if backpropagate:
-            self.fabric.backward(loss)
+            # several layers: their NextLat losses were backpropagated above; the next-token loss is left
+            self.fabric.backward(ntp_loss / loss_div if multi else loss)
             outputs, grads = [], []
-            for tensor, det in ((hidden, hidden_det), (embeds, embeds_det), (latent, latent_det)):
-                if tensor is not None and tensor.requires_grad and det.grad is not None:
+            for tensor, det in attached:
+                if tensor.requires_grad and det.grad is not None:
                     outputs.append(tensor)
                     grads.append(det.grad)
             if outputs:
@@ -422,6 +479,11 @@ class NextLatMixin:
             "kl_loss": kl_loss.detach() / loss_div,
         }
         result.update({f"loss_token_{i + 1}": t.detach() / loss_div for i, t in enumerate(token_losses)})
+        if len(per_layer) > 1:
+            for layer, (mse, kl, tokens) in per_layer.items():
+                result[f"mse_loss_layer{layer}"] = mse.detach() / loss_div
+                result[f"kl_loss_layer{layer}"] = kl.detach() / loss_div
+                result[f"loss_token_1_layer{layer}"] = tokens[0].detach() / loss_div
         if "readout_grad_frac" in self.grad_stats:
             # share of f_psi's gradient into h removed by readout protection (set in backward)
             result["readout_grad_frac"] = self.grad_stats.pop("readout_grad_frac") / loss_div

@@ -43,7 +43,9 @@ model:
     # NextLat at an intermediate layer (1-indexed decoder layer, 1..24): f_psi predicts that layer's
     # output, and its predictions reach the output head through the layers above it (weights
     # detached; each prediction attends to the real states before it), where the KL is taken.
-    # null: the final layer, as in NextLat. Horizon 1 only.
+    # A list (e.g. [6,12,18,24]) gives each layer its own f_psi; the NextLat losses are averaged
+    # over the layers, so their total weight stays lambda. null: the final layer, as in NextLat.
+    # Horizon 1 only.
     layer: null
 
 trainer:
