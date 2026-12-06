@@ -69,7 +69,8 @@ run_info = {
     "tokens_per_step": tokens_per_step,
 }
 
-# 2. Loggers + Fabric + seed (seed sets model init only; data order comes from the datamodule's epoch)
+# 2. Loggers + Fabric + seed (seed sets model init only; data order comes from the datamodule's
+#    epoch and data.order_seed)
 loggers = []
 if trainer_cfg.get("log_to_file", True):
     loggers.append(

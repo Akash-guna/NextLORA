@@ -86,6 +86,10 @@ data:
   # micro-batch 4: the NextLat losses materialize several (rows, 1024, 50272) float32 tensors;
   # all arms use the same micro-batch. Check peak memory in the pilot and raise it if there is room.
   gradient_accum_steps: 32
+  # Training data order. 0: NextLat's order, seeded by the epoch alone, so it is the same for every
+  # seed (a new seed then changes only the initialization). Another value shuffles the same data
+  # differently (extension): pass seed=<n> data.order_seed=<n> for a seed replicate. Val is unaffected.
+  order_seed: 0
 
 optimizer:
   learning_rate: 2e-4  # placeholder: tune on the control in the pilot, then fix for every arm
