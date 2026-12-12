@@ -114,14 +114,19 @@ def remove(model, original, info, edits, mode: str) -> dict:
 
 
 @torch.no_grad()
-def scale_update(model, original, factor: float) -> dict:
-    """W = W0 + factor * (W_t - W0) for every layer matrix."""
+def scale_update(model, original, factor: float | dict) -> dict:
+    """W = W0 + factor * (W_t - W0) for every layer matrix; a dict gives each matrix its own factor
+    (keyed by parameter name, as scripts/learn_alpha.py writes them)."""
     params, ref = dict(model.named_parameters()), dict(original.named_parameters())
+    if isinstance(factor, dict):
+        layer = {n for n, w in params.items() if w.ndim == 2 and "layers" in n}
+        assert set(factor) == layer, f"factors for {len(factor)} matrices, the model has {len(layer)} layer matrices"
     saved = {}
     for name, w in params.items():
         if w.ndim == 2 and "layers" in name:
             saved[name] = w.detach().clone()
-            w.copy_(ref[name] + factor * (w - ref[name]))
+            f = factor[name] if isinstance(factor, dict) else factor
+            w.copy_(ref[name] + f * (w - ref[name]))
     return saved
 
 
