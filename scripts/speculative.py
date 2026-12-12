@@ -16,6 +16,12 @@ the longest prefix that matches the model's greedy tokens is kept, plus the mode
 
 Models: a directory with dynamics.pt and either a LoRA adapter (merged into --original in float32;
 "dir@alpha" scales the update, W = W0 + alpha * dW) or no adapter (the frozen arm: W0 itself).
+"target+drafter_dir" drafts with drafter_dir's dynamics.pt instead of the target's own, e.g. an
+EAGLE head trained on the NextLat model by the frozen arm. A target with config.json is a full model.
+The drafter is f_psi or EAGLE's head (nextlora/models/eagle.py), told apart by dynamics.pt's keys.
+EAGLE's head attends over the earlier (h, x) pairs, so each draft step re-reads them all (the
+target's states for the verified prefix, its own predictions for the drafts), without a KV cache,
+as the target itself is re-run.
 Prompts: the first --prompt-tokens tokens of val documents, starting with EOS as in training.
 Reports, as NextLat does, acceptance excluding position 1: acceptance_rate (accepted / drafted at
 positions 2+) and avg_accepted_tokens_per_step (accepted drafts at positions 2+ per round), plus
@@ -36,8 +42,8 @@ from analyze import load_model
 from intervene import run, scale_update
 from tradeoff import refit_dynamics
 from nextlora.data.fineweb import _load_data_shard
+from nextlora.models.eagle import load_drafter
 from nextlora.models.finetune import EOS_ID
-from nextlora.models.nextlat import NextLatDynamicsModel
 
 
 def parse_args():
@@ -78,16 +84,28 @@ def collect_prompts(path: str, n: int, length: int) -> list[torch.Tensor]:
 
 @torch.no_grad()
 def propose(model, dynamics, seq, steps: int, autocast):
-    """Position 1: the model's own next token; positions 2+: f_psi rolled forward on predicted states."""
+    """Position 1: the model's own next token; positions 2+: the drafter rolled forward on predicted states."""
     hidden, _, logits = run(model, seq, autocast)
-    state, tok = hidden[:, -1], logits[:, -1].argmax(-1, keepdim=True)
+    tok = logits[:, -1].argmax(-1, keepdim=True)
     drafts = [tok]
     embed, head = model.get_input_embeddings(), model.get_output_embeddings()
     with autocast():
-        for _ in range(steps - 1):
-            state = dynamics(state, embed(tok).squeeze(1))
-            tok = head(state).argmax(-1, keepdim=True)
-            drafts.append(tok)
+        if getattr(dynamics, "attends", False):
+            # EAGLE: pairs (h_i, x_{i+1}) for every position; each step appends its predicted state
+            states, next_tokens = hidden, torch.cat((seq[:, 1:], tok), dim=1)
+            for _ in range(steps - 1):
+                tokens = torch.cat((seq, *drafts), dim=1)[:, : states.shape[1]]  # x_i at each pair position
+                state = dynamics(states, embed(next_tokens), tokens == EOS_ID)[:, -1:]
+                tok = head(state).argmax(-1)
+                drafts.append(tok)
+                states = torch.cat((states, state.to(states.dtype)), dim=1)
+                next_tokens = torch.cat((next_tokens, tok), dim=1)
+        else:
+            state = hidden[:, -1]
+            for _ in range(steps - 1):
+                state = dynamics(state, embed(tok).squeeze(1))
+                tok = head(state).argmax(-1, keepdim=True)
+                drafts.append(tok)
     return torch.cat(drafts, dim=1)
 
 
@@ -131,21 +149,26 @@ def main() -> None:
     results = {}
     for spec in args.models:
         name, path = spec.split("=", 1)
+        path, drafter_path = path.split("+", 1) if "+" in path else (path, None)
         path, alpha = (path.rsplit("@", 1)[0], float(path.rsplit("@", 1)[1])) if "@" in path else (path, 1.0)
+        drafter_path = drafter_path or path
         if (Path(path) / "adapter_config.json").exists():
             model = load_model(path, args.original, device)
             if alpha != 1.0:
                 scale_update(model, original, alpha)
+        elif (Path(path) / "config.json").exists() and Path(path).resolve() != Path(args.original).resolve():
+            assert alpha == 1.0, f"{spec}: alpha scales an adapter"
+            model = load_model(path, args.original, device)  # a full model, e.g. a merged adapter
         else:
             model = original  # frozen arm: W0 with its own f_psi
-        state = torch.load(Path(path) / "dynamics.pt", map_location="cpu", weights_only=True)
+        state = torch.load(Path(drafter_path) / "dynamics.pt", map_location="cpu", weights_only=True)
+        eagle = "fc.weight" in state
         if alpha != 1.0 and args.refit_steps > 0:
             # the run's f_psi was trained on the alpha = 1 model's states; fit it to the scaled model
+            assert not eagle, "re-fitting is implemented for f_psi"
             dynamics = refit_dynamics(model, state, args, autocast, device)
         else:
-            dynamics = NextLatDynamicsModel(model.config.hidden_size, args.proj_factor)
-            dynamics.load_state_dict(state)
-            dynamics = dynamics.to(device).eval()
+            dynamics = load_drafter(state, model.config, args.proj_factor).to(device).eval()
 
         stats = {"proposed_by_pos": [0] * args.gamma, "accepted_by_pos": [0] * args.gamma, "rounds": 0}
         exact, t0 = [], time.perf_counter()
@@ -159,6 +182,7 @@ def main() -> None:
         generated = len(prompts) * args.new_tokens
         results[name] = {
             "path": path, "alpha": alpha,
+            "drafter": "eagle" if eagle else "f_psi", "drafter_path": drafter_path,
             "f_psi_refit_steps": args.refit_steps if alpha != 1.0 else 0,
             "acceptance_rate": accepted2 / max(proposed2, 1),
             "avg_accepted_tokens_per_step": accepted2 / max(stats["rounds"], 1),
