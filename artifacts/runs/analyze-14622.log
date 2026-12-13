@@ -1,0 +1,72 @@
+job 14622 on b-19-75 at Thu Oct 29 16:46:10 UTC 2026
+args: --tuned output/w0 --name w0.
+commit: fbdbd38 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<02:27,  1.47it/s]Loading weights:  14%|█▍        | 31/218 [00:00<00:03, 53.11it/s]Loading weights:  22%|██▏       | 49/218 [00:01<00:03, 55.99it/s]Loading weights:  28%|██▊       | 62/218 [00:01<00:02, 61.17it/s]Loading weights:  33%|███▎      | 73/218 [00:01<00:02, 63.63it/s]Loading weights:  38%|███▊      | 83/218 [00:01<00:02, 63.34it/s]Loading weights:  42%|████▏     | 92/218 [00:01<00:01, 64.19it/s]Loading weights:  46%|████▌     | 100/218 [00:01<00:01, 63.26it/s]Loading weights:  50%|████▉     | 108/218 [00:01<00:01, 61.08it/s]Loading weights:  53%|█████▎    | 115/218 [00:02<00:01, 57.67it/s]Loading weights:  56%|█████▌    | 122/218 [00:02<00:01, 53.50it/s]Loading weights:  59%|█████▉    | 129/218 [00:02<00:01, 52.62it/s]Loading weights:  63%|██████▎   | 138/218 [00:02<00:01, 57.60it/s]Loading weights:  67%|██████▋   | 147/218 [00:02<00:01, 60.40it/s]Loading weights:  72%|███████▏  | 156/218 [00:02<00:01, 60.14it/s]Loading weights:  76%|███████▌  | 165/218 [00:02<00:00, 61.25it/s]Loading weights:  80%|███████▉  | 174/218 [00:03<00:00, 61.57it/s]Loading weights:  84%|████████▍ | 183/218 [00:03<00:00, 64.14it/s]Loading weights:  88%|████████▊ | 192/218 [00:03<00:00, 59.99it/s]Loading weights:  92%|█████████▏| 201/218 [00:03<00:00, 62.32it/s]Loading weights:  96%|█████████▋| 210/218 [00:03<00:00, 63.19it/s]Loading weights: 100%|██████████| 218/218 [00:03<00:00, 58.69it/s]
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 34/218 [00:00<00:00, 328.97it/s]Loading weights:  35%|███▌      | 77/218 [00:00<00:00, 364.51it/s]Loading weights:  57%|█████▋    | 124/218 [00:00<00:00, 404.26it/s]Loading weights:  76%|███████▌  | 166/218 [00:00<00:00, 385.26it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 416.87it/s]
+loaded HuggingFaceFW/ablation-model-fineweb-edu and output/w0 (50s)
+weights done (223s)
+hidden states done (258s)
+
+=== weights (intruders: top-k singular vectors with max |cos| < eps)
+  all: {'matrices': 169, 'intruders_left': 0, 'intruders_right': 0, 'mean_rel_change': 0.012476947574639284}
+  embed_tokens   intruders L/R    0/   0  mean rel change 1.510e-02
+  q_proj         intruders L/R    0/   0  mean rel change 9.346e-03
+  k_proj         intruders L/R    0/   0  mean rel change 9.384e-03
+  v_proj         intruders L/R    0/   0  mean rel change 1.484e-02
+  o_proj         intruders L/R    0/   0  mean rel change 1.574e-02
+  gate_proj      intruders L/R    0/   0  mean rel change 1.238e-02
+  up_proj        intruders L/R    0/   0  mean rel change 1.274e-02
+  down_proj      intruders L/R    0/   0  mean rel change 1.281e-02
+
+=== hidden states (tuned vs ref, per layer)
+  layer  cka      erank_ref  erank_tuned  r2_tuned->ref  r2_ref->tuned
+      0  0.99999     1786.3       1785.9        0.99992        0.99992
+      1  0.99973     1639.8       1640.0        0.99922        0.99924
+      2  0.99894     1530.4       1532.4        0.99900        0.99900
+      3  0.99889     1646.0       1648.1        0.99852        0.99852
+      4  0.99816     1692.3       1693.9        0.99751        0.99748
+      5  0.98657     1311.7       1303.3        0.98665        0.98635
+      6  0.98657     1405.6       1398.6        0.98681        0.98654
+      7  0.99017     1269.5       1270.2        0.99152        0.99116
+      8  0.99026     1356.0       1356.6        0.99169        0.99134
+      9  0.99027     1437.4       1438.2        0.99174        0.99141
+     10  0.99050     1492.6       1493.1        0.99192        0.99160
+     11  0.99187     1528.6       1529.5        0.99264        0.99234
+     12  0.99247     1579.5       1580.2        0.99288        0.99260
+     13  0.99705     1584.9       1584.0        0.99497        0.99475
+     14  0.99728     1624.8       1623.1        0.99497        0.99477
+     15  0.99721     1658.7       1656.8        0.99476        0.99458
+     16  0.99725     1701.1       1699.7        0.99451        0.99435
+     17  0.99729     1732.1       1731.2        0.99422        0.99408
+     18  0.99732     1754.5       1754.0        0.99394        0.99382
+     19  0.99733     1778.1       1777.6        0.99358        0.99349
+     20  0.99734     1796.5       1796.0        0.99328        0.99321
+     21  0.99731     1812.6       1812.0        0.99292        0.99288
+     22  0.99711     1819.3       1818.4        0.99261        0.99259
+     23  0.99650     1813.0       1812.1        0.99224        0.99223
+     24  0.99573     1810.9       1808.9        0.99033        0.99033
+
+=== outputs on the first split
+  tokens=2.6189e+05  loss_ref=2.3305  loss_tuned=2.3232  entropy_ref=2.3376  entropy_tuned=2.3303  kl_ref_to_tuned=0.015365  top1_agree=0.93405  frac_tokens_worse=0.47769
+  positions   tokens    loss_ref  loss_tuned  ent_ref  ent_tuned  kl
+          0      240     6.4817      6.4309   6.4465     6.3335  0.05059
+          1      496     5.1146      5.0739   5.2187     5.2061  0.06414
+        2-3      992     4.1696      4.1551   4.2074     4.1544  0.02744
+        4-7     1982     3.4977      3.4694   3.4725     3.4435  0.03012
+       8-15     3940     2.9885      2.9739   2.9890     2.9597  0.02434
+      16-31     7782     2.5992      2.5823   2.6256     2.6017  0.02147
+      32-63    15174     2.4721      2.4624   2.4592     2.4448  0.01703
+     64-127    28850     2.3507      2.3448   2.3512     2.3432  0.01546
+    128-255    50346     2.2814      2.2745   2.2954     2.2901  0.01453
+    256-511    73818     2.2708      2.2649   2.2779     2.2746  0.01406
+   512-1023    78268     2.2403      2.2338   2.2479     2.2414  0.01477
+
+=== loss by split
+  val      ref 2.3305  tuned 2.3232  delta -0.0073
+  part_a   ref 2.3227  tuned 2.2548  delta -0.0678
+  part_b   ref 2.3234  tuned 2.3169  delta -0.0065
+
+wrote artifacts/analysis/w0..json and output/analysis/w0.-readout.pt (293s)
+finished at Thu Oct 29 16:53:06 UTC 2026

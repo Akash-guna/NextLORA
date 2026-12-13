@@ -1,0 +1,26 @@
+job 33299 on b-19-47 at Sun Nov 15 21:23:27 UTC 2026
+args: --models frozen=output/stage1/stage1-frozen-seed1234 control=output/stage1/stage1-control-seed1234 nextlat=output/stage1/stage1-nextlat-warm-seed1234 nextlat-half=output/stage1/stage1-nextlat-warm-seed1234@0.5 nextlat-quarter=output/stage1/stage1-nextlat-warm-seed1234@0.25 --name stage1
+commit: 96047f6 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+64 prompts of 512 tokens; 256 new tokens; gamma 6
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  10%|█         | 22/218 [00:00<00:01, 195.24it/s]Loading weights:  21%|██        | 46/218 [00:00<00:00, 215.43it/s]Loading weights:  31%|███       | 68/218 [00:00<00:00, 178.09it/s]Loading weights:  43%|████▎     | 94/218 [00:00<00:00, 197.92it/s]Loading weights:  55%|█████▍    | 119/218 [00:00<00:00, 207.32it/s]Loading weights:  66%|██████▌   | 144/218 [00:00<00:00, 214.15it/s]Loading weights:  76%|███████▌  | 166/218 [00:00<00:00, 200.30it/s]Loading weights:  86%|████████▌ | 187/218 [00:00<00:00, 199.59it/s]Loading weights:  95%|█████████▌| 208/218 [00:01<00:00, 200.11it/s]Loading weights: 100%|██████████| 218/218 [00:01<00:00, 209.11it/s]
+frozen: acceptance (pos 2+) 0.235, accepted per step 1.161, tokens per pass 3.151, by pos [1.0, 0.675, 0.305, 0.119, 0.047, 0.023], exact [1.0, 1.0] (427s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6942.79it/s]
+control: acceptance (pos 2+) 0.231, accepted per step 1.141, tokens per pass 3.131, by pos [1.0, 0.656, 0.298, 0.122, 0.05, 0.021], exact [1.0, 1.0] (795s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6717.05it/s]
+nextlat: acceptance (pos 2+) 0.436, accepted per step 2.156, tokens per pass 4.144, by pos [1.0, 0.869, 0.656, 0.375, 0.187, 0.083], exact [1.0, 1.0] (1078s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6496.70it/s]
+nextlat-half: acceptance (pos 2+) 0.352, accepted per step 1.739, tokens per pass 3.727, by pos [1.0, 0.797, 0.507, 0.264, 0.125, 0.059], exact [1.0, 1.0] (1387s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 7015.12it/s]
+nextlat-quarter: acceptance (pos 2+) 0.287, accepted per step 1.418, tokens per pass 3.408, by pos [1.0, 0.732, 0.387, 0.186, 0.088, 0.034], exact [1.0, 1.0] (1722s)
+
+model              alpha   acceptance(pos2+)  accepted/step  tokens/pass
+frozen              1.00   0.235              1.161          3.151
+control             1.00   0.231              1.141          3.131
+nextlat             1.00   0.436              2.156          4.144
+nextlat-half        0.50   0.352              1.739          3.727
+nextlat-quarter     0.25   0.287              1.418          3.408
+
+wrote artifacts/analysis/stage1-speculative.json (1722s)
+finished at Sun Nov 15 21:54:58 UTC 2026

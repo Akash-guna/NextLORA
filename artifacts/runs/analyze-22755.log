@@ -1,0 +1,72 @@
+job 22755 on b-19-53 at Wed Nov  4 17:50:26 UTC 2026
+args: --original output/w0 --tuned output/stage1/stage1-nextlat-seed1234/step-000458 --name stage1-nextlat-cold-458
+commit: 78f16be 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  23%|██▎       | 51/218 [00:00<00:00, 491.91it/s]Loading weights:  46%|████▋     | 101/218 [00:00<00:00, 433.37it/s]Loading weights:  67%|██████▋   | 145/218 [00:00<00:00, 423.40it/s]Loading weights:  86%|████████▌ | 188/218 [00:00<00:00, 401.77it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 450.17it/s]
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6938.05it/s]
+loaded output/w0 and output/stage1/stage1-nextlat-seed1234/step-000458 (60s)
+weights done (311s)
+hidden states done (346s)
+
+=== weights (intruders: top-k singular vectors with max |cos| < eps)
+  all: {'matrices': 169, 'intruders_left': 1, 'intruders_right': 1, 'mean_rel_change': 0.036913581346795406}
+  embed_tokens   intruders L/R    0/   0  mean rel change 0.000e+00
+  q_proj         intruders L/R    0/   0  mean rel change 4.068e-02
+  k_proj         intruders L/R    0/   0  mean rel change 3.334e-02
+  v_proj         intruders L/R    0/   0  mean rel change 3.313e-02
+  o_proj         intruders L/R    1/   1  mean rel change 4.141e-02
+  gate_proj      intruders L/R    0/   0  mean rel change 4.189e-02
+  up_proj        intruders L/R    0/   0  mean rel change 4.050e-02
+  down_proj      intruders L/R    0/   0  mean rel change 2.898e-02
+
+=== hidden states (tuned vs ref, per layer)
+  layer  cka      erank_ref  erank_tuned  r2_tuned->ref  r2_ref->tuned
+      0  1.00000     1785.9       1785.9        1.00000        1.00000
+      1  0.99891     1640.0       1635.7        0.99847        0.99845
+      2  0.95761     1532.4       1550.8        0.97393        0.99706
+      3  0.93872     1648.1       1664.3        0.96422        0.99565
+      4  0.86457     1693.9       1724.1        0.93210        0.99391
+      5  0.09928     1303.3       1693.5        0.53538        0.96093
+      6  0.10323     1398.6       1737.6        0.52912        0.96008
+      7  0.55514     1270.2       1492.5        0.68820        0.98798
+      8  0.55477     1356.6       1553.3        0.69636        0.98639
+      9  0.55579     1438.2       1612.1        0.69974        0.98470
+     10  0.57003     1493.1       1647.3        0.70814        0.98425
+     11  0.64452     1529.5       1662.4        0.73559        0.98451
+     12  0.67050     1580.2       1694.4        0.74804        0.98337
+     13  0.85446     1584.0       1674.9        0.82205        0.99139
+     14  0.85641     1623.1       1702.9        0.83008        0.98965
+     15  0.84266     1656.8       1723.8        0.83211        0.98687
+     16  0.84409     1699.7       1753.3        0.84048        0.98305
+     17  0.84637     1731.2       1775.4        0.84795        0.97828
+     18  0.84801     1754.0       1784.9        0.85741        0.96990
+     19  0.84890     1777.6       1796.0        0.86722        0.95599
+     20  0.85077     1796.0       1800.1        0.86862        0.93045
+     21  0.85360     1812.0       1797.3        0.86357        0.90324
+     22  0.85481     1818.4       1784.3        0.85030        0.87407
+     23  0.83393     1812.1       1742.4        0.83770        0.85661
+     24  0.81431     1808.9       1606.5        0.80923        0.84710
+
+=== outputs on the first split
+  tokens=2.6189e+05  loss_ref=2.3232  loss_tuned=2.4913  entropy_ref=2.3303  entropy_tuned=2.7753  kl_ref_to_tuned=0.16764  top1_agree=0.83637  frac_tokens_worse=0.66929
+  positions   tokens    loss_ref  loss_tuned  ent_ref  ent_tuned  kl
+          0      240     6.4309      6.4404   6.3335     6.3508  0.01111
+          1      496     5.0739      5.1801   5.2061     5.5848  0.10429
+        2-3      992     4.1551      4.2732   4.1544     4.5918  0.12654
+        4-7     1982     3.4694      3.6054   3.4435     3.8753  0.14069
+       8-15     3940     2.9739      3.1099   2.9597     3.3979  0.14961
+      16-31     7782     2.5823      2.7464   2.6017     3.0519  0.15889
+      32-63    15174     2.4624      2.6223   2.4448     2.8839  0.15757
+     64-127    28850     2.3448      2.5079   2.3432     2.7826  0.16067
+    128-255    50346     2.2745      2.4380   2.2901     2.7323  0.16465
+    256-511    73818     2.2649      2.4295   2.2746     2.7120  0.16510
+   512-1023    78268     2.2338      2.4159   2.2414     2.7005  0.18035
+
+=== loss by split
+  val      ref 2.3232  tuned 2.4913  delta +0.1681
+  part_a   ref 2.2548  tuned 2.4394  delta +0.1846
+  part_b   ref 2.3169  tuned 2.4819  delta +0.1650
+
+wrote artifacts/analysis/stage1-nextlat-cold-458.json and output/analysis/stage1-nextlat-cold-458-readout.pt (381s)
+finished at Wed Nov  4 17:57:47 UTC 2026

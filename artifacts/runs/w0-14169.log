@@ -1,0 +1,205 @@
+job 14169 on b-19-75 at Thu Oct 29 01:34:05 UTC 2026
+config: configs/w0.yaml 
+commit: 8d9c573 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+wandb: WARNING This integration is tested and supported for lightning Fabric 2.1.3.
+wandb: WARNING         Please report any issues to https://github.com/wandb/wandb/issues with the tag `lightning-fabric`.
+Using bfloat16 Automatic Mixed Precision (AMP)
+[rank: 0] Seed set to 1234
+run w0-seed1234-14169 | {'git_commit': '8d9c573', 'git_dirty': False, 'slurm_job_id': '14169', 'hostname': 'b-19-75', 'gpu': 'NVIDIA A100-SXM4-40GB', 'tokens_per_step': 131072}
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<02:24,  1.50it/s]Loading weights:  17%|█▋        | 37/218 [00:00<00:02, 64.48it/s]Loading weights:  27%|██▋       | 58/218 [00:01<00:02, 57.55it/s]Loading weights:  33%|███▎      | 72/218 [00:01<00:02, 63.15it/s]Loading weights:  39%|███▊      | 84/218 [00:01<00:02, 59.56it/s]Loading weights:  43%|████▎     | 94/218 [00:01<00:02, 60.47it/s]Loading weights:  47%|████▋     | 103/218 [00:01<00:01, 61.80it/s]Loading weights:  51%|█████     | 111/218 [00:02<00:01, 61.57it/s]Loading weights:  55%|█████▌    | 120/218 [00:02<00:01, 62.86it/s]Loading weights:  59%|█████▉    | 129/218 [00:02<00:01, 60.97it/s]Loading weights:  63%|██████▎   | 138/218 [00:02<00:01, 61.35it/s]Loading weights:  67%|██████▋   | 147/218 [00:02<00:01, 63.44it/s]Loading weights:  72%|███████▏  | 156/218 [00:02<00:00, 62.90it/s]Loading weights:  76%|███████▌  | 165/218 [00:02<00:00, 64.72it/s]Loading weights:  80%|███████▉  | 174/218 [00:03<00:00, 62.28it/s]Loading weights:  84%|████████▍ | 183/218 [00:03<00:00, 62.52it/s]Loading weights:  88%|████████▊ | 192/218 [00:03<00:00, 62.96it/s]Loading weights:  92%|█████████▏| 201/218 [00:03<00:00, 64.59it/s]Loading weights:  96%|█████████▋| 210/218 [00:03<00:00, 64.71it/s]Loading weights: 100%|██████████| 218/218 [00:03<00:00, 60.67it/s]
+wandb: WARNING The anonymous setting has no effect and will be removed in a future version.
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from /home/ar9799/.netrc.
+wandb: Currently logged in as: ar9799 (ar9799-new-york-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: setting up run 77f0fq8z
+wandb: Tracking run with wandb version 0.31.0
+wandb: Run data is saved locally in /scratch/ar9799/wandb/wandb/run-20261029_013557-77f0fq8z
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run w0-seed1234-14169
+wandb: ⭐️ View project at https://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora
+wandb: 🚀 View run at https://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora/runs/77f0fq8z
+wandb: 500 encountered ({"error":"mysql query exceeded guard deadline: context deadline exceeded"}), retrying request
+wandb: 500 encountered ({"error":"An internal error occurred. Please contact support."}), retrying request
+wandb: 500 encountered ({"error":"An internal error occurred. Please contact support."}), retrying request
+wandb: 500 encountered ({"error":"An internal error occurred. Please contact support."}), retrying request
+wandb: 500 encountered ({"error":"An internal error occurred. Please contact support."}), retrying request
+Finetune model initialized
+Trainable Parameters:  1713670144
+param group: 169 tensors, weight_decay=0.1, lr=1e-05
+param group: 49 tensors, weight_decay=0.0, lr=1e-05
+step 0 | val/loss 2.301 | val/next_token_loss 2.301 | val/ppl 9.987 | val/kl_from_ref 0 | val/top1_agree 1 | val/entropy_delta 0 | val/frac_tokens_worse 0 | val/dloss_p90 0 | tokens_seen 0
+step 10 | loss 2.311 | next_token_loss 2.311 | ppl 10.08 | lr 1.184e-06 | grad_norm 0.382 | grad_norm_max 0.382 | clip_frac 0 | tokens_per_sec 8835 | steps_per_sec 0.0674 | tokens_seen 1310720 | peak_mem_gb 34.44
+step 20 | loss 2.315 | next_token_loss 2.315 | ppl 10.12 | lr 2.5e-06 | grad_norm 0.3727 | grad_norm_max 0.3779 | clip_frac 0 | tokens_per_sec 8905 | steps_per_sec 0.06794 | tokens_seen 2621440 | peak_mem_gb 34.44
+step 30 | loss 2.307 | next_token_loss 2.307 | ppl 10.05 | lr 3.816e-06 | grad_norm 0.3694 | grad_norm_max 0.3904 | clip_frac 0 | tokens_per_sec 8895 | steps_per_sec 0.06786 | tokens_seen 3932160 | peak_mem_gb 34.44
+step 40 | loss 2.311 | next_token_loss 2.311 | ppl 10.09 | lr 5.132e-06 | grad_norm 0.3654 | grad_norm_max 0.3872 | clip_frac 0 | tokens_per_sec 8896 | steps_per_sec 0.06787 | tokens_seen 5242880 | peak_mem_gb 34.44
+step 50 | loss 2.312 | next_token_loss 2.312 | ppl 10.09 | lr 6.447e-06 | grad_norm 0.3723 | grad_norm_max 0.3723 | clip_frac 0 | tokens_per_sec 8890 | steps_per_sec 0.06782 | tokens_seen 6553600 | peak_mem_gb 34.44
+step 60 | loss 2.321 | next_token_loss 2.321 | ppl 10.19 | lr 7.763e-06 | grad_norm 0.3565 | grad_norm_max 0.376 | clip_frac 0 | tokens_per_sec 8904 | steps_per_sec 0.06793 | tokens_seen 7864320 | peak_mem_gb 34.44
+step 70 | loss 2.304 | next_token_loss 2.304 | ppl 10.01 | lr 9.079e-06 | grad_norm 0.3621 | grad_norm_max 0.3712 | clip_frac 0 | tokens_per_sec 8904 | steps_per_sec 0.06793 | tokens_seen 9175040 | peak_mem_gb 34.44
+step 80 | loss 2.314 | next_token_loss 2.314 | ppl 10.11 | lr 1e-05 | grad_norm 0.3679 | grad_norm_max 0.38 | clip_frac 0 | tokens_per_sec 8895 | steps_per_sec 0.06786 | tokens_seen 10485760 | peak_mem_gb 34.44
+step 90 | loss 2.303 | next_token_loss 2.303 | ppl 10 | lr 1e-05 | grad_norm 0.3622 | grad_norm_max 0.3881 | clip_frac 0 | tokens_per_sec 8896 | steps_per_sec 0.06787 | tokens_seen 11796480 | peak_mem_gb 34.44
+step 100 | loss 2.308 | next_token_loss 2.308 | ppl 10.05 | lr 1e-05 | grad_norm 0.3654 | grad_norm_max 0.3776 | clip_frac 0 | tokens_per_sec 8888 | steps_per_sec 0.06781 | tokens_seen 13107200 | peak_mem_gb 34.44
+step 100 | val/loss 2.299 | val/next_token_loss 2.299 | val/ppl 9.963 | val/kl_from_ref 0.003572 | val/top1_agree 0.9642 | val/entropy_delta -0.004733 | val/frac_tokens_worse 0.4922 | val/dloss_p90 0.0943 | tokens_seen 13107200
+step 110 | loss 2.333 | next_token_loss 2.333 | ppl 10.31 | lr 1e-05 | grad_norm 0.3621 | grad_norm_max 0.3724 | clip_frac 0 | tokens_per_sec 8902 | steps_per_sec 0.06792 | tokens_seen 14417920 | peak_mem_gb 34.44
+step 120 | loss 2.326 | next_token_loss 2.326 | ppl 10.23 | lr 1e-05 | grad_norm 0.3687 | grad_norm_max 0.373 | clip_frac 0 | tokens_per_sec 8894 | steps_per_sec 0.06786 | tokens_seen 15728640 | peak_mem_gb 34.44
+step 130 | loss 2.313 | next_token_loss 2.313 | ppl 10.11 | lr 1e-05 | grad_norm 0.3675 | grad_norm_max 0.3766 | clip_frac 0 | tokens_per_sec 8899 | steps_per_sec 0.06789 | tokens_seen 17039360 | peak_mem_gb 34.44
+step 140 | loss 2.334 | next_token_loss 2.334 | ppl 10.32 | lr 1e-05 | grad_norm 0.3608 | grad_norm_max 0.3722 | clip_frac 0 | tokens_per_sec 8892 | steps_per_sec 0.06784 | tokens_seen 18350080 | peak_mem_gb 34.44
+step 150 | loss 2.331 | next_token_loss 2.331 | ppl 10.29 | lr 1e-05 | grad_norm 0.3721 | grad_norm_max 0.3721 | clip_frac 0 | tokens_per_sec 8903 | steps_per_sec 0.06793 | tokens_seen 19660800 | peak_mem_gb 34.44
+step 160 | loss 2.328 | next_token_loss 2.328 | ppl 10.25 | lr 1e-05 | grad_norm 0.3633 | grad_norm_max 0.3721 | clip_frac 0 | tokens_per_sec 8893 | steps_per_sec 0.06785 | tokens_seen 20971520 | peak_mem_gb 34.44
+step 170 | loss 2.293 | next_token_loss 2.293 | ppl 9.907 | lr 1e-05 | grad_norm 0.3646 | grad_norm_max 0.3798 | clip_frac 0 | tokens_per_sec 8898 | steps_per_sec 0.06789 | tokens_seen 22282240 | peak_mem_gb 34.44
+step 180 | loss 2.315 | next_token_loss 2.315 | ppl 10.12 | lr 1e-05 | grad_norm 0.3676 | grad_norm_max 0.3748 | clip_frac 0 | tokens_per_sec 8899 | steps_per_sec 0.06789 | tokens_seen 23592960 | peak_mem_gb 34.44
+step 190 | loss 2.319 | next_token_loss 2.319 | ppl 10.16 | lr 1e-05 | grad_norm 0.3589 | grad_norm_max 0.368 | clip_frac 0 | tokens_per_sec 8917 | steps_per_sec 0.06803 | tokens_seen 24903680 | peak_mem_gb 34.44
+step 200 | loss 2.306 | next_token_loss 2.306 | ppl 10.03 | lr 1e-05 | grad_norm 0.3722 | grad_norm_max 0.3722 | clip_frac 0 | tokens_per_sec 8910 | steps_per_sec 0.06797 | tokens_seen 26214400 | peak_mem_gb 34.44
+step 200 | val/loss 2.298 | val/next_token_loss 2.298 | val/ppl 9.955 | val/kl_from_ref 0.006182 | val/top1_agree 0.9533 | val/entropy_delta -0.009069 | val/frac_tokens_worse 0.4844 | val/dloss_p90 0.1222 | tokens_seen 26214400
+step 210 | loss 2.292 | next_token_loss 2.292 | ppl 9.899 | lr 1e-05 | grad_norm 0.388 | grad_norm_max 0.388 | clip_frac 0 | tokens_per_sec 8913 | steps_per_sec 0.068 | tokens_seen 27525120 | peak_mem_gb 34.44
+step 220 | loss 2.3 | next_token_loss 2.3 | ppl 9.972 | lr 1e-05 | grad_norm 0.3894 | grad_norm_max 0.3904 | clip_frac 0 | tokens_per_sec 8907 | steps_per_sec 0.06795 | tokens_seen 28835840 | peak_mem_gb 34.44
+step 230 | loss 2.299 | next_token_loss 2.299 | ppl 9.968 | lr 1e-05 | grad_norm 0.3696 | grad_norm_max 0.3739 | clip_frac 0 | tokens_per_sec 8918 | steps_per_sec 0.06804 | tokens_seen 30146560 | peak_mem_gb 34.44
+step 240 | loss 2.32 | next_token_loss 2.32 | ppl 10.18 | lr 1e-05 | grad_norm 0.3676 | grad_norm_max 0.3929 | clip_frac 0 | tokens_per_sec 8909 | steps_per_sec 0.06797 | tokens_seen 31457280 | peak_mem_gb 34.44
+step 250 | loss 2.321 | next_token_loss 2.321 | ppl 10.18 | lr 1e-05 | grad_norm 0.3578 | grad_norm_max 0.3653 | clip_frac 0 | tokens_per_sec 8919 | steps_per_sec 0.06804 | tokens_seen 32768000 | peak_mem_gb 34.44
+step 260 | loss 2.305 | next_token_loss 2.305 | ppl 10.02 | lr 1e-05 | grad_norm 0.3627 | grad_norm_max 0.3798 | clip_frac 0 | tokens_per_sec 8901 | steps_per_sec 0.06791 | tokens_seen 34078720 | peak_mem_gb 34.44
+step 270 | loss 2.309 | next_token_loss 2.309 | ppl 10.06 | lr 1e-05 | grad_norm 0.367 | grad_norm_max 0.3853 | clip_frac 0 | tokens_per_sec 8902 | steps_per_sec 0.06792 | tokens_seen 35389440 | peak_mem_gb 34.44
+step 280 | loss 2.299 | next_token_loss 2.299 | ppl 9.963 | lr 1e-05 | grad_norm 0.36 | grad_norm_max 0.3924 | clip_frac 0 | tokens_per_sec 8903 | steps_per_sec 0.06792 | tokens_seen 36700160 | peak_mem_gb 34.44
+step 290 | loss 2.312 | next_token_loss 2.312 | ppl 10.09 | lr 1e-05 | grad_norm 0.3711 | grad_norm_max 0.392 | clip_frac 0 | tokens_per_sec 8892 | steps_per_sec 0.06784 | tokens_seen 38010880 | peak_mem_gb 34.44
+step 300 | loss 2.313 | next_token_loss 2.313 | ppl 10.1 | lr 1e-05 | grad_norm 0.3581 | grad_norm_max 0.3822 | clip_frac 0 | tokens_per_sec 8897 | steps_per_sec 0.06788 | tokens_seen 39321600 | peak_mem_gb 34.44
+step 300 | val/loss 2.298 | val/next_token_loss 2.298 | val/ppl 9.954 | val/kl_from_ref 0.007902 | val/top1_agree 0.9481 | val/entropy_delta -0.007905 | val/frac_tokens_worse 0.4887 | val/dloss_p90 0.1382 | tokens_seen 39321600
+step 310 | loss 2.296 | next_token_loss 2.296 | ppl 9.936 | lr 1e-05 | grad_norm 0.3713 | grad_norm_max 0.3765 | clip_frac 0 | tokens_per_sec 8890 | steps_per_sec 0.06783 | tokens_seen 40632320 | peak_mem_gb 34.44
+step 320 | loss 2.301 | next_token_loss 2.301 | ppl 9.98 | lr 1e-05 | grad_norm 0.365 | grad_norm_max 0.3799 | clip_frac 0 | tokens_per_sec 8902 | steps_per_sec 0.06792 | tokens_seen 41943040 | peak_mem_gb 34.44
+step 330 | loss 2.309 | next_token_loss 2.309 | ppl 10.06 | lr 1e-05 | grad_norm 0.3603 | grad_norm_max 0.3763 | clip_frac 0 | tokens_per_sec 8894 | steps_per_sec 0.06785 | tokens_seen 43253760 | peak_mem_gb 34.44
+step 340 | loss 2.304 | next_token_loss 2.304 | ppl 10.01 | lr 1e-05 | grad_norm 0.3609 | grad_norm_max 0.3755 | clip_frac 0 | tokens_per_sec 8899 | steps_per_sec 0.06789 | tokens_seen 44564480 | peak_mem_gb 34.44
+step 350 | loss 2.314 | next_token_loss 2.314 | ppl 10.11 | lr 1e-05 | grad_norm 0.3548 | grad_norm_max 0.3811 | clip_frac 0 | tokens_per_sec 8892 | steps_per_sec 0.06784 | tokens_seen 45875200 | peak_mem_gb 34.44
+step 360 | loss 2.287 | next_token_loss 2.287 | ppl 9.85 | lr 1e-05 | grad_norm 0.3691 | grad_norm_max 0.377 | clip_frac 0 | tokens_per_sec 8902 | steps_per_sec 0.06791 | tokens_seen 47185920 | peak_mem_gb 34.44
+step 370 | loss 2.288 | next_token_loss 2.288 | ppl 9.858 | lr 1e-05 | grad_norm 0.363 | grad_norm_max 0.3868 | clip_frac 0 | tokens_per_sec 8898 | steps_per_sec 0.06789 | tokens_seen 48496640 | peak_mem_gb 34.44
+step 380 | loss 2.3 | next_token_loss 2.3 | ppl 9.978 | lr 1e-05 | grad_norm 0.3677 | grad_norm_max 0.3807 | clip_frac 0 | tokens_per_sec 8914 | steps_per_sec 0.06801 | tokens_seen 49807360 | peak_mem_gb 34.44
+step 390 | loss 2.277 | next_token_loss 2.277 | ppl 9.746 | lr 1e-05 | grad_norm 0.3669 | grad_norm_max 0.4252 | clip_frac 0 | tokens_per_sec 8905 | steps_per_sec 0.06794 | tokens_seen 51118080 | peak_mem_gb 34.44
+step 400 | loss 2.308 | next_token_loss 2.308 | ppl 10.06 | lr 1e-05 | grad_norm 0.3702 | grad_norm_max 0.3744 | clip_frac 0 | tokens_per_sec 8919 | steps_per_sec 0.06804 | tokens_seen 52428800 | peak_mem_gb 34.44
+step 400 | val/loss 2.298 | val/next_token_loss 2.298 | val/ppl 9.952 | val/kl_from_ref 0.009158 | val/top1_agree 0.9441 | val/entropy_delta -0.0003574 | val/frac_tokens_worse 0.4988 | val/dloss_p90 0.1474 | tokens_seen 52428800
+step 410 | loss 2.308 | next_token_loss 2.308 | ppl 10.05 | lr 1e-05 | grad_norm 0.3636 | grad_norm_max 0.3733 | clip_frac 0 | tokens_per_sec 8910 | steps_per_sec 0.06797 | tokens_seen 53739520 | peak_mem_gb 34.44
+step 420 | loss 2.318 | next_token_loss 2.318 | ppl 10.15 | lr 1e-05 | grad_norm 0.3703 | grad_norm_max 0.3924 | clip_frac 0 | tokens_per_sec 8903 | steps_per_sec 0.06793 | tokens_seen 55050240 | peak_mem_gb 34.44
+step 430 | loss 2.301 | next_token_loss 2.301 | ppl 9.986 | lr 1e-05 | grad_norm 0.4056 | grad_norm_max 0.4056 | clip_frac 0 | tokens_per_sec 8886 | steps_per_sec 0.0678 | tokens_seen 56360960 | peak_mem_gb 34.44
+step 440 | loss 2.304 | next_token_loss 2.304 | ppl 10.02 | lr 1e-05 | grad_norm 0.3749 | grad_norm_max 0.3878 | clip_frac 0 | tokens_per_sec 8903 | steps_per_sec 0.06793 | tokens_seen 57671680 | peak_mem_gb 34.44
+step 450 | loss 2.309 | next_token_loss 2.309 | ppl 10.06 | lr 1e-05 | grad_norm 0.3662 | grad_norm_max 0.3781 | clip_frac 0 | tokens_per_sec 8903 | steps_per_sec 0.06792 | tokens_seen 58982400 | peak_mem_gb 34.44
+step 460 | loss 2.304 | next_token_loss 2.304 | ppl 10.01 | lr 1e-05 | grad_norm 0.362 | grad_norm_max 0.4431 | clip_frac 0 | tokens_per_sec 8894 | steps_per_sec 0.06785 | tokens_seen 60293120 | peak_mem_gb 34.44
+step 470 | loss 2.307 | next_token_loss 2.307 | ppl 10.05 | lr 1e-05 | grad_norm 0.3749 | grad_norm_max 0.3749 | clip_frac 0 | tokens_per_sec 8896 | steps_per_sec 0.06787 | tokens_seen 61603840 | peak_mem_gb 34.44
+step 480 | loss 2.329 | next_token_loss 2.329 | ppl 10.26 | lr 1e-05 | grad_norm 0.359 | grad_norm_max 0.3859 | clip_frac 0 | tokens_per_sec 8890 | steps_per_sec 0.06783 | tokens_seen 62914560 | peak_mem_gb 34.44
+step 490 | loss 2.285 | next_token_loss 2.285 | ppl 9.83 | lr 1e-05 | grad_norm 0.3652 | grad_norm_max 0.3762 | clip_frac 0 | tokens_per_sec 8902 | steps_per_sec 0.06792 | tokens_seen 64225280 | peak_mem_gb 34.44
+step 500 | loss 2.302 | next_token_loss 2.302 | ppl 9.991 | lr 1e-05 | grad_norm 0.3639 | grad_norm_max 0.3754 | clip_frac 0 | tokens_per_sec 8895 | steps_per_sec 0.06786 | tokens_seen 65536000 | peak_mem_gb 34.44
+step 500 | val/loss 2.297 | val/next_token_loss 2.297 | val/ppl 9.948 | val/kl_from_ref 0.01007 | val/top1_agree 0.9416 | val/entropy_delta -0.01067 | val/frac_tokens_worse 0.4831 | val/dloss_p90 0.1544 | tokens_seen 65536000
+step 510 | loss 2.315 | next_token_loss 2.315 | ppl 10.13 | lr 1e-05 | grad_norm 0.3686 | grad_norm_max 0.3798 | clip_frac 0 | tokens_per_sec 8900 | steps_per_sec 0.0679 | tokens_seen 66846720 | peak_mem_gb 34.44
+step 520 | loss 2.305 | next_token_loss 2.305 | ppl 10.03 | lr 1e-05 | grad_norm 0.3659 | grad_norm_max 0.374 | clip_frac 0 | tokens_per_sec 8895 | steps_per_sec 0.06786 | tokens_seen 68157440 | peak_mem_gb 34.44
+step 530 | loss 2.309 | next_token_loss 2.309 | ppl 10.07 | lr 1e-05 | grad_norm 0.3631 | grad_norm_max 0.3734 | clip_frac 0 | tokens_per_sec 8907 | steps_per_sec 0.06795 | tokens_seen 69468160 | peak_mem_gb 34.44
+step 540 | loss 2.302 | next_token_loss 2.302 | ppl 9.998 | lr 1e-05 | grad_norm 0.3671 | grad_norm_max 0.3783 | clip_frac 0 | tokens_per_sec 8898 | steps_per_sec 0.06788 | tokens_seen 70778880 | peak_mem_gb 34.44
+step 550 | loss 2.3 | next_token_loss 2.3 | ppl 9.977 | lr 1e-05 | grad_norm 0.3736 | grad_norm_max 0.3836 | clip_frac 0 | tokens_per_sec 8901 | steps_per_sec 0.06791 | tokens_seen 72089600 | peak_mem_gb 34.44
+step 560 | loss 2.315 | next_token_loss 2.315 | ppl 10.13 | lr 1e-05 | grad_norm 0.3657 | grad_norm_max 0.3751 | clip_frac 0 | tokens_per_sec 8894 | steps_per_sec 0.06786 | tokens_seen 73400320 | peak_mem_gb 34.44
+step 570 | loss 2.3 | next_token_loss 2.3 | ppl 9.975 | lr 1e-05 | grad_norm 0.3717 | grad_norm_max 0.3809 | clip_frac 0 | tokens_per_sec 8905 | steps_per_sec 0.06794 | tokens_seen 74711040 | peak_mem_gb 34.44
+step 580 | loss 2.275 | next_token_loss 2.275 | ppl 9.732 | lr 1e-05 | grad_norm 0.3667 | grad_norm_max 0.3807 | clip_frac 0 | tokens_per_sec 8899 | steps_per_sec 0.06789 | tokens_seen 76021760 | peak_mem_gb 34.44
+step 590 | loss 2.281 | next_token_loss 2.281 | ppl 9.789 | lr 1e-05 | grad_norm 0.3606 | grad_norm_max 0.3735 | clip_frac 0 | tokens_per_sec 8902 | steps_per_sec 0.06792 | tokens_seen 77332480 | peak_mem_gb 34.44
+step 600 | loss 2.305 | next_token_loss 2.305 | ppl 10.03 | lr 1e-05 | grad_norm 0.3542 | grad_norm_max 0.3812 | clip_frac 0 | tokens_per_sec 8894 | steps_per_sec 0.06786 | tokens_seen 78643200 | peak_mem_gb 34.44
+step 600 | val/loss 2.297 | val/next_token_loss 2.297 | val/ppl 9.945 | val/kl_from_ref 0.01082 | val/top1_agree 0.9395 | val/entropy_delta -0.004401 | val/frac_tokens_worse 0.4914 | val/dloss_p90 0.159 | tokens_seen 78643200
+step 610 | loss 2.316 | next_token_loss 2.316 | ppl 10.13 | lr 1e-05 | grad_norm 0.3729 | grad_norm_max 0.3763 | clip_frac 0 | tokens_per_sec 8906 | steps_per_sec 0.06795 | tokens_seen 79953920 | peak_mem_gb 34.44
+step 620 | loss 2.301 | next_token_loss 2.301 | ppl 9.983 | lr 1e-05 | grad_norm 0.3633 | grad_norm_max 0.4529 | clip_frac 0 | tokens_per_sec 8905 | steps_per_sec 0.06794 | tokens_seen 81264640 | peak_mem_gb 34.44
+step 630 | loss 2.317 | next_token_loss 2.317 | ppl 10.15 | lr 1e-05 | grad_norm 0.382 | grad_norm_max 0.382 | clip_frac 0 | tokens_per_sec 8897 | steps_per_sec 0.06788 | tokens_seen 82575360 | peak_mem_gb 34.44
+step 640 | loss 2.278 | next_token_loss 2.278 | ppl 9.76 | lr 1e-05 | grad_norm 0.3647 | grad_norm_max 0.3696 | clip_frac 0 | tokens_per_sec 8901 | steps_per_sec 0.06791 | tokens_seen 83886080 | peak_mem_gb 34.44
+step 650 | loss 2.319 | next_token_loss 2.319 | ppl 10.16 | lr 1e-05 | grad_norm 0.3672 | grad_norm_max 0.382 | clip_frac 0 | tokens_per_sec 8895 | steps_per_sec 0.06787 | tokens_seen 85196800 | peak_mem_gb 34.44
+step 660 | loss 2.288 | next_token_loss 2.288 | ppl 9.852 | lr 1e-05 | grad_norm 0.3595 | grad_norm_max 0.3842 | clip_frac 0 | tokens_per_sec 8906 | steps_per_sec 0.06794 | tokens_seen 86507520 | peak_mem_gb 34.44
+step 670 | loss 2.292 | next_token_loss 2.292 | ppl 9.896 | lr 1e-05 | grad_norm 0.3645 | grad_norm_max 0.3912 | clip_frac 0 | tokens_per_sec 8899 | steps_per_sec 0.06789 | tokens_seen 87818240 | peak_mem_gb 34.44
+step 680 | loss 2.309 | next_token_loss 2.309 | ppl 10.07 | lr 1e-05 | grad_norm 0.361 | grad_norm_max 0.3887 | clip_frac 0 | tokens_per_sec 8899 | steps_per_sec 0.06789 | tokens_seen 89128960 | peak_mem_gb 34.44
+step 690 | loss 2.306 | next_token_loss 2.306 | ppl 10.03 | lr 1e-05 | grad_norm 0.3688 | grad_norm_max 0.3725 | clip_frac 0 | tokens_per_sec 8896 | steps_per_sec 0.06787 | tokens_seen 90439680 | peak_mem_gb 34.44
+step 700 | loss 2.327 | next_token_loss 2.327 | ppl 10.25 | lr 1e-05 | grad_norm 0.3611 | grad_norm_max 0.3728 | clip_frac 0 | tokens_per_sec 8907 | steps_per_sec 0.06795 | tokens_seen 91750400 | peak_mem_gb 34.44
+step 700 | val/loss 2.297 | val/next_token_loss 2.297 | val/ppl 9.946 | val/kl_from_ref 0.01155 | val/top1_agree 0.9382 | val/entropy_delta -0.00619 | val/frac_tokens_worse 0.4881 | val/dloss_p90 0.165 | tokens_seen 91750400
+step 710 | loss 2.303 | next_token_loss 2.303 | ppl 10 | lr 1e-05 | grad_norm 0.3627 | grad_norm_max 0.3792 | clip_frac 0 | tokens_per_sec 8897 | steps_per_sec 0.06788 | tokens_seen 93061120 | peak_mem_gb 34.44
+step 720 | loss 2.303 | next_token_loss 2.303 | ppl 10 | lr 1e-05 | grad_norm 0.3503 | grad_norm_max 0.3945 | clip_frac 0 | tokens_per_sec 8901 | steps_per_sec 0.06791 | tokens_seen 94371840 | peak_mem_gb 34.44
+step 730 | loss 2.301 | next_token_loss 2.301 | ppl 9.985 | lr 1e-05 | grad_norm 0.3677 | grad_norm_max 0.3677 | clip_frac 0 | tokens_per_sec 8896 | steps_per_sec 0.06787 | tokens_seen 95682560 | peak_mem_gb 34.44
+step 740 | loss 2.315 | next_token_loss 2.315 | ppl 10.13 | lr 1e-05 | grad_norm 0.3688 | grad_norm_max 0.3788 | clip_frac 0 | tokens_per_sec 8908 | steps_per_sec 0.06796 | tokens_seen 96993280 | peak_mem_gb 34.44
+step 750 | loss 2.293 | next_token_loss 2.293 | ppl 9.907 | lr 1e-05 | grad_norm 0.368 | grad_norm_max 0.3723 | clip_frac 0 | tokens_per_sec 8903 | steps_per_sec 0.06792 | tokens_seen 98304000 | peak_mem_gb 34.44
+step 760 | loss 2.311 | next_token_loss 2.311 | ppl 10.09 | lr 1e-05 | grad_norm 0.366 | grad_norm_max 0.3739 | clip_frac 0 | tokens_per_sec 8918 | steps_per_sec 0.06804 | tokens_seen 99614720 | peak_mem_gb 34.44
+step 770 | loss 2.305 | next_token_loss 2.305 | ppl 10.02 | lr 1e-05 | grad_norm 0.3606 | grad_norm_max 0.371 | clip_frac 0 | tokens_per_sec 8839 | steps_per_sec 0.06744 | tokens_seen 100925440 | peak_mem_gb 34.44
+step 780 | loss 2.292 | next_token_loss 2.292 | ppl 9.899 | lr 1e-05 | grad_norm 0.3628 | grad_norm_max 0.372 | clip_frac 0 | tokens_per_sec 8905 | steps_per_sec 0.06794 | tokens_seen 102236160 | peak_mem_gb 34.44
+step 790 | loss 2.318 | next_token_loss 2.318 | ppl 10.15 | lr 1e-05 | grad_norm 0.3744 | grad_norm_max 0.4058 | clip_frac 0 | tokens_per_sec 8900 | steps_per_sec 0.0679 | tokens_seen 103546880 | peak_mem_gb 34.44
+step 800 | loss 2.307 | next_token_loss 2.307 | ppl 10.05 | lr 1e-05 | grad_norm 0.3684 | grad_norm_max 0.4266 | clip_frac 0 | tokens_per_sec 8922 | steps_per_sec 0.06807 | tokens_seen 104857600 | peak_mem_gb 34.44
+step 800 | val/loss 2.296 | val/next_token_loss 2.296 | val/ppl 9.939 | val/kl_from_ref 0.01216 | val/top1_agree 0.9365 | val/entropy_delta -0.006106 | val/frac_tokens_worse 0.4903 | val/dloss_p90 0.1678 | tokens_seen 104857600
+step 810 | loss 2.285 | next_token_loss 2.285 | ppl 9.83 | lr 1e-05 | grad_norm 0.3666 | grad_norm_max 0.3801 | clip_frac 0 | tokens_per_sec 8904 | steps_per_sec 0.06793 | tokens_seen 106168320 | peak_mem_gb 34.44
+step 820 | loss 2.306 | next_token_loss 2.306 | ppl 10.03 | lr 1e-05 | grad_norm 0.3717 | grad_norm_max 0.3843 | clip_frac 0 | tokens_per_sec 8921 | steps_per_sec 0.06807 | tokens_seen 107479040 | peak_mem_gb 34.44
+step 830 | loss 2.302 | next_token_loss 2.302 | ppl 9.99 | lr 1e-05 | grad_norm 0.3674 | grad_norm_max 0.3738 | clip_frac 0 | tokens_per_sec 8922 | steps_per_sec 0.06807 | tokens_seen 108789760 | peak_mem_gb 34.44
+step 840 | loss 2.323 | next_token_loss 2.323 | ppl 10.2 | lr 1e-05 | grad_norm 0.3682 | grad_norm_max 0.3734 | clip_frac 0 | tokens_per_sec 8913 | steps_per_sec 0.068 | tokens_seen 110100480 | peak_mem_gb 34.44
+step 850 | loss 2.315 | next_token_loss 2.315 | ppl 10.12 | lr 1e-05 | grad_norm 0.3631 | grad_norm_max 0.3702 | clip_frac 0 | tokens_per_sec 8916 | steps_per_sec 0.06803 | tokens_seen 111411200 | peak_mem_gb 34.44
+step 860 | loss 2.294 | next_token_loss 2.294 | ppl 9.91 | lr 1e-05 | grad_norm 0.3592 | grad_norm_max 0.3869 | clip_frac 0 | tokens_per_sec 8909 | steps_per_sec 0.06797 | tokens_seen 112721920 | peak_mem_gb 34.44
+step 870 | loss 2.31 | next_token_loss 2.31 | ppl 10.07 | lr 1e-05 | grad_norm 0.3695 | grad_norm_max 0.3838 | clip_frac 0 | tokens_per_sec 8919 | steps_per_sec 0.06805 | tokens_seen 114032640 | peak_mem_gb 34.44
+step 880 | loss 2.299 | next_token_loss 2.299 | ppl 9.966 | lr 1e-05 | grad_norm 0.3618 | grad_norm_max 0.3744 | clip_frac 0 | tokens_per_sec 8913 | steps_per_sec 0.068 | tokens_seen 115343360 | peak_mem_gb 34.44
+step 890 | loss 2.323 | next_token_loss 2.323 | ppl 10.2 | lr 1e-05 | grad_norm 0.3542 | grad_norm_max 0.379 | clip_frac 0 | tokens_per_sec 8918 | steps_per_sec 0.06804 | tokens_seen 116654080 | peak_mem_gb 34.44
+step 900 | loss 2.292 | next_token_loss 2.292 | ppl 9.898 | lr 1e-05 | grad_norm 0.362 | grad_norm_max 0.3734 | clip_frac 0 | tokens_per_sec 8909 | steps_per_sec 0.06797 | tokens_seen 117964800 | peak_mem_gb 34.44
+step 900 | val/loss 2.297 | val/next_token_loss 2.297 | val/ppl 9.939 | val/kl_from_ref 0.01269 | val/top1_agree 0.9355 | val/entropy_delta -0.009522 | val/frac_tokens_worse 0.4861 | val/dloss_p90 0.1712 | tokens_seen 117964800
+step 910 | loss 2.296 | next_token_loss 2.296 | ppl 9.936 | lr 1e-05 | grad_norm 0.3609 | grad_norm_max 0.3778 | clip_frac 0 | tokens_per_sec 8920 | steps_per_sec 0.06806 | tokens_seen 119275520 | peak_mem_gb 34.44
+step 920 | loss 2.291 | next_token_loss 2.291 | ppl 9.887 | lr 1e-05 | grad_norm 0.3704 | grad_norm_max 0.3759 | clip_frac 0 | tokens_per_sec 8911 | steps_per_sec 0.06799 | tokens_seen 120586240 | peak_mem_gb 34.44
+step 930 | loss 2.312 | next_token_loss 2.312 | ppl 10.1 | lr 1e-05 | grad_norm 0.3595 | grad_norm_max 0.3779 | clip_frac 0 | tokens_per_sec 8917 | steps_per_sec 0.06803 | tokens_seen 121896960 | peak_mem_gb 34.44
+step 940 | loss 2.332 | next_token_loss 2.332 | ppl 10.29 | lr 1e-05 | grad_norm 0.3944 | grad_norm_max 0.3944 | clip_frac 0 | tokens_per_sec 8903 | steps_per_sec 0.06792 | tokens_seen 123207680 | peak_mem_gb 34.44
+step 950 | loss 2.307 | next_token_loss 2.307 | ppl 10.05 | lr 1e-05 | grad_norm 0.3594 | grad_norm_max 0.3799 | clip_frac 0 | tokens_per_sec 8904 | steps_per_sec 0.06793 | tokens_seen 124518400 | peak_mem_gb 34.44
+step 960 | loss 2.288 | next_token_loss 2.288 | ppl 9.856 | lr 1e-05 | grad_norm 0.3542 | grad_norm_max 0.3896 | clip_frac 0 | tokens_per_sec 8897 | steps_per_sec 0.06788 | tokens_seen 125829120 | peak_mem_gb 34.44
+step 970 | loss 2.318 | next_token_loss 2.318 | ppl 10.16 | lr 1e-05 | grad_norm 0.3636 | grad_norm_max 0.3739 | clip_frac 0 | tokens_per_sec 8905 | steps_per_sec 0.06794 | tokens_seen 127139840 | peak_mem_gb 34.44
+step 980 | loss 2.302 | next_token_loss 2.302 | ppl 9.993 | lr 1e-05 | grad_norm 0.3678 | grad_norm_max 0.3784 | clip_frac 0 | tokens_per_sec 8888 | steps_per_sec 0.06781 | tokens_seen 128450560 | peak_mem_gb 34.44
+step 990 | loss 2.294 | next_token_loss 2.294 | ppl 9.912 | lr 1e-05 | grad_norm 0.3668 | grad_norm_max 0.3748 | clip_frac 0 | tokens_per_sec 8905 | steps_per_sec 0.06794 | tokens_seen 129761280 | peak_mem_gb 34.44
+step 1000 | loss 2.284 | next_token_loss 2.284 | ppl 9.814 | lr 1e-05 | grad_norm 0.3727 | grad_norm_max 0.3781 | clip_frac 0 | tokens_per_sec 8907 | steps_per_sec 0.06795 | tokens_seen 131072000 | peak_mem_gb 34.44
+step 1000 | val/loss 2.296 | val/next_token_loss 2.296 | val/ppl 9.938 | val/kl_from_ref 0.01324 | val/top1_agree 0.9341 | val/entropy_delta -0.006497 | val/frac_tokens_worse 0.4887 | val/dloss_p90 0.1749 | tokens_seen 131072000
+step 1010 | loss 2.304 | next_token_loss 2.304 | ppl 10.02 | lr 1e-05 | grad_norm 0.3612 | grad_norm_max 0.3773 | clip_frac 0 | tokens_per_sec 8900 | steps_per_sec 0.0679 | tokens_seen 132382720 | peak_mem_gb 34.44
+step 1020 | loss 2.311 | next_token_loss 2.311 | ppl 10.09 | lr 1e-05 | grad_norm 0.3695 | grad_norm_max 0.3751 | clip_frac 0 | tokens_per_sec 8901 | steps_per_sec 0.06791 | tokens_seen 133693440 | peak_mem_gb 34.44
+step 1030 | loss 2.294 | next_token_loss 2.294 | ppl 9.916 | lr 1e-05 | grad_norm 0.367 | grad_norm_max 0.3765 | clip_frac 0 | tokens_per_sec 8896 | steps_per_sec 0.06787 | tokens_seen 135004160 | peak_mem_gb 34.44
+step 1040 | loss 2.289 | next_token_loss 2.289 | ppl 9.869 | lr 1e-05 | grad_norm 0.3818 | grad_norm_max 0.3818 | clip_frac 0 | tokens_per_sec 8906 | steps_per_sec 0.06795 | tokens_seen 136314880 | peak_mem_gb 34.44
+step 1050 | loss 2.285 | next_token_loss 2.285 | ppl 9.824 | lr 1e-05 | grad_norm 0.3612 | grad_norm_max 0.3778 | clip_frac 0 | tokens_per_sec 8898 | steps_per_sec 0.06788 | tokens_seen 137625600 | peak_mem_gb 34.44
+step 1060 | loss 2.322 | next_token_loss 2.322 | ppl 10.19 | lr 1e-05 | grad_norm 0.3664 | grad_norm_max 0.3842 | clip_frac 0 | tokens_per_sec 8902 | steps_per_sec 0.06791 | tokens_seen 138936320 | peak_mem_gb 34.44
+step 1070 | loss 2.301 | next_token_loss 2.301 | ppl 9.987 | lr 1e-05 | grad_norm 0.3692 | grad_norm_max 0.3903 | clip_frac 0 | tokens_per_sec 8896 | steps_per_sec 0.06787 | tokens_seen 140247040 | peak_mem_gb 34.44
+step 1080 | loss 2.291 | next_token_loss 2.291 | ppl 9.884 | lr 1e-05 | grad_norm 0.3647 | grad_norm_max 0.3791 | clip_frac 0 | tokens_per_sec 8907 | steps_per_sec 0.06795 | tokens_seen 141557760 | peak_mem_gb 34.44
+step 1090 | loss 2.307 | next_token_loss 2.307 | ppl 10.05 | lr 1e-05 | grad_norm 0.365 | grad_norm_max 0.3835 | clip_frac 0 | tokens_per_sec 8897 | steps_per_sec 0.06788 | tokens_seen 142868480 | peak_mem_gb 34.44
+step 1100 | loss 2.298 | next_token_loss 2.298 | ppl 9.955 | lr 1e-05 | grad_norm 0.3667 | grad_norm_max 0.3792 | clip_frac 0 | tokens_per_sec 8901 | steps_per_sec 0.06791 | tokens_seen 144179200 | peak_mem_gb 34.44
+step 1100 | val/loss 2.296 | val/next_token_loss 2.296 | val/ppl 9.937 | val/kl_from_ref 0.01378 | val/top1_agree 0.9329 | val/entropy_delta -0.009726 | val/frac_tokens_worse 0.4807 | val/dloss_p90 0.1783 | tokens_seen 144179200
+step 1110 | loss 2.309 | next_token_loss 2.309 | ppl 10.06 | lr 1e-05 | grad_norm 0.3698 | grad_norm_max 0.3733 | clip_frac 0 | tokens_per_sec 8893 | steps_per_sec 0.06785 | tokens_seen 145489920 | peak_mem_gb 34.44
+step 1120 | loss 2.296 | next_token_loss 2.296 | ppl 9.937 | lr 1e-05 | grad_norm 0.3674 | grad_norm_max 0.515 | clip_frac 0 | tokens_per_sec 8907 | steps_per_sec 0.06795 | tokens_seen 146800640 | peak_mem_gb 34.44
+step 1130 | loss 2.31 | next_token_loss 2.31 | ppl 10.08 | lr 1e-05 | grad_norm 0.3655 | grad_norm_max 0.4092 | clip_frac 0 | tokens_per_sec 8898 | steps_per_sec 0.06789 | tokens_seen 148111360 | peak_mem_gb 34.44
+step 1140 | loss 2.302 | next_token_loss 2.302 | ppl 9.996 | lr 1e-05 | grad_norm 0.3659 | grad_norm_max 0.3902 | clip_frac 0 | tokens_per_sec 8907 | steps_per_sec 0.06796 | tokens_seen 149422080 | peak_mem_gb 34.44
+step 1150 | loss 2.291 | next_token_loss 2.291 | ppl 9.885 | lr 1e-05 | grad_norm 0.3628 | grad_norm_max 0.3728 | clip_frac 0 | tokens_per_sec 8889 | steps_per_sec 0.06782 | tokens_seen 150732800 | peak_mem_gb 34.44
+step 1160 | loss 2.32 | next_token_loss 2.32 | ppl 10.18 | lr 1e-05 | grad_norm 0.3568 | grad_norm_max 0.3699 | clip_frac 0 | tokens_per_sec 8905 | steps_per_sec 0.06794 | tokens_seen 152043520 | peak_mem_gb 34.44
+step 1170 | loss 2.274 | next_token_loss 2.274 | ppl 9.72 | lr 1e-05 | grad_norm 0.3696 | grad_norm_max 0.3792 | clip_frac 0 | tokens_per_sec 8906 | steps_per_sec 0.06794 | tokens_seen 153354240 | peak_mem_gb 34.44
+step 1180 | loss 2.309 | next_token_loss 2.309 | ppl 10.07 | lr 1e-05 | grad_norm 0.3657 | grad_norm_max 0.3845 | clip_frac 0 | tokens_per_sec 8910 | steps_per_sec 0.06797 | tokens_seen 154664960 | peak_mem_gb 34.44
+step 1190 | loss 2.294 | next_token_loss 2.294 | ppl 9.917 | lr 1e-05 | grad_norm 0.3686 | grad_norm_max 0.3718 | clip_frac 0 | tokens_per_sec 8914 | steps_per_sec 0.06801 | tokens_seen 155975680 | peak_mem_gb 34.44
+step 1200 | loss 2.303 | next_token_loss 2.303 | ppl 10 | lr 1e-05 | grad_norm 0.373 | grad_norm_max 0.3783 | clip_frac 0 | tokens_per_sec 8906 | steps_per_sec 0.06795 | tokens_seen 157286400 | peak_mem_gb 34.44
+step 1200 | val/loss 2.296 | val/next_token_loss 2.296 | val/ppl 9.937 | val/kl_from_ref 0.01425 | val/top1_agree 0.9321 | val/entropy_delta -0.005116 | val/frac_tokens_worse 0.4877 | val/dloss_p90 0.1811 | tokens_seen 157286400
+step 1210 | loss 2.294 | next_token_loss 2.294 | ppl 9.912 | lr 1e-05 | grad_norm 0.3758 | grad_norm_max 0.3817 | clip_frac 0 | tokens_per_sec 8920 | steps_per_sec 0.06805 | tokens_seen 158597120 | peak_mem_gb 34.44
+step 1220 | loss 2.292 | next_token_loss 2.292 | ppl 9.899 | lr 1e-05 | grad_norm 0.3637 | grad_norm_max 0.373 | clip_frac 0 | tokens_per_sec 8912 | steps_per_sec 0.06799 | tokens_seen 159907840 | peak_mem_gb 34.44
+step 1230 | loss 2.301 | next_token_loss 2.301 | ppl 9.985 | lr 9.705e-06 | grad_norm 0.3728 | grad_norm_max 0.382 | clip_frac 0 | tokens_per_sec 8915 | steps_per_sec 0.06802 | tokens_seen 161218560 | peak_mem_gb 34.44
+step 1240 | loss 2.317 | next_token_loss 2.317 | ppl 10.14 | lr 9.377e-06 | grad_norm 0.3726 | grad_norm_max 0.3803 | clip_frac 0 | tokens_per_sec 8899 | steps_per_sec 0.06789 | tokens_seen 162529280 | peak_mem_gb 34.44
+step 1250 | loss 2.299 | next_token_loss 2.299 | ppl 9.965 | lr 9.049e-06 | grad_norm 0.4019 | grad_norm_max 0.4019 | clip_frac 0 | tokens_per_sec 8907 | steps_per_sec 0.06795 | tokens_seen 163840000 | peak_mem_gb 34.44
+step 1260 | loss 2.31 | next_token_loss 2.31 | ppl 10.07 | lr 8.721e-06 | grad_norm 0.3698 | grad_norm_max 0.3788 | clip_frac 0 | tokens_per_sec 8897 | steps_per_sec 0.06788 | tokens_seen 165150720 | peak_mem_gb 34.44
+step 1270 | loss 2.315 | next_token_loss 2.315 | ppl 10.12 | lr 8.393e-06 | grad_norm 0.3584 | grad_norm_max 0.3813 | clip_frac 0 | tokens_per_sec 8900 | steps_per_sec 0.0679 | tokens_seen 166461440 | peak_mem_gb 34.44
+step 1280 | loss 2.301 | next_token_loss 2.301 | ppl 9.989 | lr 8.066e-06 | grad_norm 0.3667 | grad_norm_max 0.3734 | clip_frac 0 | tokens_per_sec 8893 | steps_per_sec 0.06785 | tokens_seen 167772160 | peak_mem_gb 34.44
+step 1290 | loss 2.298 | next_token_loss 2.298 | ppl 9.955 | lr 7.738e-06 | grad_norm 0.3593 | grad_norm_max 0.3744 | clip_frac 0 | tokens_per_sec 8906 | steps_per_sec 0.06795 | tokens_seen 169082880 | peak_mem_gb 34.44
+step 1300 | loss 2.307 | next_token_loss 2.307 | ppl 10.04 | lr 7.41e-06 | grad_norm 0.3577 | grad_norm_max 0.3776 | clip_frac 0 | tokens_per_sec 8897 | steps_per_sec 0.06788 | tokens_seen 170393600 | peak_mem_gb 34.44
+step 1300 | val/loss 2.296 | val/next_token_loss 2.296 | val/ppl 9.934 | val/kl_from_ref 0.01438 | val/top1_agree 0.9319 | val/entropy_delta -0.007753 | val/frac_tokens_worse 0.4843 | val/dloss_p90 0.1809 | tokens_seen 170393600
+step 1310 | loss 2.312 | next_token_loss 2.312 | ppl 10.1 | lr 7.082e-06 | grad_norm 0.3577 | grad_norm_max 0.3862 | clip_frac 0 | tokens_per_sec 8901 | steps_per_sec 0.06791 | tokens_seen 171704320 | peak_mem_gb 34.44
+step 1320 | loss 2.314 | next_token_loss 2.314 | ppl 10.11 | lr 6.754e-06 | grad_norm 0.3647 | grad_norm_max 0.3772 | clip_frac 0 | tokens_per_sec 8893 | steps_per_sec 0.06785 | tokens_seen 173015040 | peak_mem_gb 34.44
+step 1330 | loss 2.313 | next_token_loss 2.313 | ppl 10.11 | lr 6.426e-06 | grad_norm 0.366 | grad_norm_max 0.3696 | clip_frac 0 | tokens_per_sec 8910 | steps_per_sec 0.06798 | tokens_seen 174325760 | peak_mem_gb 34.44
+step 1340 | loss 2.29 | next_token_loss 2.29 | ppl 9.877 | lr 6.098e-06 | grad_norm 0.371 | grad_norm_max 0.3976 | clip_frac 0 | tokens_per_sec 8906 | steps_per_sec 0.06795 | tokens_seen 175636480 | peak_mem_gb 34.44
+step 1350 | loss 2.311 | next_token_loss 2.311 | ppl 10.08 | lr 5.77e-06 | grad_norm 0.3646 | grad_norm_max 0.3817 | clip_frac 0 | tokens_per_sec 8897 | steps_per_sec 0.06788 | tokens_seen 176947200 | peak_mem_gb 34.44
+step 1360 | loss 2.317 | next_token_loss 2.317 | ppl 10.15 | lr 5.443e-06 | grad_norm 0.3604 | grad_norm_max 0.3692 | clip_frac 0 | tokens_per_sec 8901 | steps_per_sec 0.06791 | tokens_seen 178257920 | peak_mem_gb 34.44
+step 1370 | loss 2.305 | next_token_loss 2.305 | ppl 10.02 | lr 5.115e-06 | grad_norm 0.3561 | grad_norm_max 0.3816 | clip_frac 0 | tokens_per_sec 8893 | steps_per_sec 0.06785 | tokens_seen 179568640 | peak_mem_gb 34.44
+step 1380 | loss 2.307 | next_token_loss 2.307 | ppl 10.05 | lr 4.787e-06 | grad_norm 0.3698 | grad_norm_max 0.3812 | clip_frac 0 | tokens_per_sec 8906 | steps_per_sec 0.06795 | tokens_seen 180879360 | peak_mem_gb 34.44
+step 1390 | loss 2.286 | next_token_loss 2.286 | ppl 9.832 | lr 4.459e-06 | grad_norm 0.3659 | grad_norm_max 0.3907 | clip_frac 0 | tokens_per_sec 8897 | steps_per_sec 0.06788 | tokens_seen 182190080 | peak_mem_gb 34.44
+step 1400 | loss 2.312 | next_token_loss 2.312 | ppl 10.1 | lr 4.131e-06 | grad_norm 0.3579 | grad_norm_max 0.3675 | clip_frac 0 | tokens_per_sec 8899 | steps_per_sec 0.06789 | tokens_seen 183500800 | peak_mem_gb 34.44
+step 1400 | val/loss 2.295 | val/next_token_loss 2.295 | val/ppl 9.925 | val/kl_from_ref 0.01396 | val/top1_agree 0.9329 | val/entropy_delta -0.005011 | val/frac_tokens_worse 0.4827 | val/dloss_p90 0.177 | tokens_seen 183500800
+step 1410 | loss 2.288 | next_token_loss 2.288 | ppl 9.853 | lr 3.803e-06 | grad_norm 0.3545 | grad_norm_max 0.3759 | clip_frac 0 | tokens_per_sec 8892 | steps_per_sec 0.06784 | tokens_seen 184811520 | peak_mem_gb 34.44
+step 1420 | loss 2.298 | next_token_loss 2.298 | ppl 9.95 | lr 3.475e-06 | grad_norm 0.3641 | grad_norm_max 0.381 | clip_frac 0 | tokens_per_sec 8904 | steps_per_sec 0.06793 | tokens_seen 186122240 | peak_mem_gb 34.44
+step 1430 | loss 2.312 | next_token_loss 2.312 | ppl 10.1 | lr 3.148e-06 | grad_norm 0.3746 | grad_norm_max 0.3746 | clip_frac 0 | tokens_per_sec 8895 | steps_per_sec 0.06786 | tokens_seen 187432960 | peak_mem_gb 34.44
+step 1440 | loss 2.304 | next_token_loss 2.304 | ppl 10.01 | lr 2.82e-06 | grad_norm 0.3664 | grad_norm_max 0.3688 | clip_frac 0 | tokens_per_sec 8899 | steps_per_sec 0.06789 | tokens_seen 188743680 | peak_mem_gb 34.44
+step 1450 | loss 2.282 | next_token_loss 2.282 | ppl 9.795 | lr 2.492e-06 | grad_norm 0.3663 | grad_norm_max 0.3685 | clip_frac 0 | tokens_per_sec 8893 | steps_per_sec 0.06785 | tokens_seen 190054400 | peak_mem_gb 34.44
+step 1460 | loss 2.268 | next_token_loss 2.268 | ppl 9.66 | lr 2.164e-06 | grad_norm 0.3599 | grad_norm_max 0.3732 | clip_frac 0 | tokens_per_sec 8906 | steps_per_sec 0.06795 | tokens_seen 191365120 | peak_mem_gb 34.44
+step 1470 | loss 2.308 | next_token_loss 2.308 | ppl 10.06 | lr 1.836e-06 | grad_norm 0.3568 | grad_norm_max 0.3758 | clip_frac 0 | tokens_per_sec 8899 | steps_per_sec 0.06789 | tokens_seen 192675840 | peak_mem_gb 34.44
+step 1480 | loss 2.298 | next_token_loss 2.298 | ppl 9.959 | lr 1.508e-06 | grad_norm 0.357 | grad_norm_max 0.3714 | clip_frac 0 | tokens_per_sec 8901 | steps_per_sec 0.06791 | tokens_seen 193986560 | peak_mem_gb 34.44
+step 1490 | loss 2.301 | next_token_loss 2.301 | ppl 9.981 | lr 1.18e-06 | grad_norm 0.361 | grad_norm_max 0.3731 | clip_frac 0 | tokens_per_sec 8893 | steps_per_sec 0.06785 | tokens_seen 195297280 | peak_mem_gb 34.44
+step 1500 | loss 2.309 | next_token_loss 2.309 | ppl 10.06 | lr 8.525e-07 | grad_norm 0.3814 | grad_norm_max 0.3814 | clip_frac 0 | tokens_per_sec 8907 | steps_per_sec 0.06796 | tokens_seen 196608000 | peak_mem_gb 34.44
+step 1500 | val/loss 2.295 | val/next_token_loss 2.295 | val/ppl 9.92 | val/kl_from_ref 0.01361 | val/top1_agree 0.9339 | val/entropy_delta -0.008036 | val/frac_tokens_worse 0.4802 | val/dloss_p90 0.1729 | tokens_seen 196608000
+step 1510 | loss 2.297 | next_token_loss 2.297 | ppl 9.941 | lr 5.246e-07 | grad_norm 0.362 | grad_norm_max 0.3734 | clip_frac 0 | tokens_per_sec 8900 | steps_per_sec 0.0679 | tokens_seen 197918720 | peak_mem_gb 34.44
+step 1520 | loss 2.303 | next_token_loss 2.303 | ppl 10 | lr 1.967e-07 | grad_norm 0.3672 | grad_norm_max 0.3787 | clip_frac 0 | tokens_per_sec 8923 | steps_per_sec 0.06808 | tokens_seen 199229440 | peak_mem_gb 34.44
+step 1525 | final | val/loss 2.294 | val/next_token_loss 2.294 | val/ppl 9.919 | val/kl_from_ref 0.01358 | val/top1_agree 0.9341 | val/entropy_delta -0.00771 | val/frac_tokens_worse 0.4788 | val/dloss_p90 0.1723 | tokens_seen 199884800
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:28<00:00, 28.08s/it]Writing model shards: 100%|██████████| 1/1 [00:28<00:00, 28.08s/it]
+saved full model to output/w0
+[1;34mwandb[0m: 
+[1;34mwandb[0m: 🚀 View run [33mw0-seed1234-14169[0m at: [34mhttps://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora/runs/77f0fq8z[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../scratch/ar9799/wandb/wandb/run-20261029_013557-77f0fq8z/logs[0m
+finished at Thu Oct 29 07:59:03 UTC 2026

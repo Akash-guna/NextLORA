@@ -7,3 +7,11 @@ docs/revised_proposal.txt
 .gitignore
 nextlora/eval/speculative.py
 .ipynb_checkpoints/
+*.png
+*.jpg
+*.zip
+*.txt
+*.md
+/papers/
+/docs/
+/submission/*

@@ -1,6 +1,6 @@
 """
-Train with the next-token loss only: full fine-tuning (W0, model.use_lora: false) or a LoRA
-adapter (Stage 1 control arm, model.use_lora: true).
+Train W0 (full fine-tuning, next-token loss: model.use_lora false, no model.nextlat) or a Stage 1
+arm (model.nextlat.mode: nextlat / shadow (control) / frozen; see nextlora/models/nextlat.py).
 Mirrors NextLat's training loop (NextLat/core_train.py: _train_loop, _validation_loop) and its
 logging (NextLat/train.py: WandbLogger + CSVLogger, metric names).
 
@@ -23,10 +23,11 @@ import torch
 from lightning.fabric.loggers import CSVLogger
 from omegaconf import OmegaConf
 
-from nextlora.data.fineweb import FineWebDataModule
-from nextlora.eval import reference
+from nextlora.data.fineweb import FineWebDataModule, FineWebIterableDataset
+from nextlora.eval import analysis, reference
 from nextlora.models.finetune import FinetuneModel
 from nextlora.models.lora import LoRAModel
+from nextlora.models.nextlat import NextLatFrozenModel, NextLatFullModel, NextLatLoRAModel
 
 # Allow TF32 for any remaining float32 matmuls on Ampere+ GPUs
 torch.set_float32_matmul_precision("high")
@@ -68,7 +69,8 @@ run_info = {
     "tokens_per_step": tokens_per_step,
 }
 
-# 2. Loggers + Fabric + seed (seed sets model init only; data order comes from the datamodule's epoch)
+# 2. Loggers + Fabric + seed (seed sets model init only; data order comes from the datamodule's
+#    epoch and data.order_seed)
 loggers = []
 if trainer_cfg.get("log_to_file", True):
     loggers.append(
@@ -105,14 +107,25 @@ model_kwargs = dict(
     gradient_checkpointing=trainer_cfg.get("gradient_checkpointing", False),
     verbose=True,
 )
+nextlat_cfg = config.model.get("nextlat")
 if config.model.use_lora:
-    model = LoRAModel(
-        config.model.base_model,
+    lora_kwargs = dict(
         r=config.model.lora_r,
         alpha=config.model.lora_alpha,
         target_modules=config.model.target_modules,
         **model_kwargs,
     )
+if nextlat_cfg is not None:
+    nextlat_kwargs = {k: v for k, v in OmegaConf.to_container(nextlat_cfg).items() if k != "mode"}
+    if nextlat_cfg.mode == "frozen":
+        assert not config.model.use_lora, "the frozen arm has no adapter: set model.use_lora=false"
+        model = NextLatFrozenModel(config.model.base_model, nextlat_kwargs, seed=config.seed, **model_kwargs)
+    elif config.model.use_lora:
+        model = NextLatLoRAModel(config.model.base_model, nextlat_cfg.mode, nextlat_kwargs, seed=config.seed, **lora_kwargs)
+    else:  # full fine-tuning: the no-low-rank comparison for the LoRA arms
+        model = NextLatFullModel(config.model.base_model, nextlat_cfg.mode, nextlat_kwargs, seed=config.seed, **model_kwargs)
+elif config.model.use_lora:
+    model = LoRAModel(config.model.base_model, **lora_kwargs)
 else:
     model = FinetuneModel(config.model.base_model, **model_kwargs)
 model.setup_fabric(fabric)  # wrap model, move to device
@@ -199,29 +212,95 @@ if save_ref or report_ref:
         ref_cache = reference.load_cache(cache_path, ref_meta, rows_needed)
 
 
-# 7. Validation: mean next-token loss over the first val_batches batches, plus drift from the reference
+# 7. Validation: mean losses over the first val_batches batches, plus drift from the reference.
+#    Extra token files (trainer.extra_val, e.g. Part A for forgetting) get the next-token loss only.
+def file_batches(path):
+    """The first val_batches batches of a token file, in validation order (unshuffled, fixed)."""
+    dataset = FineWebIterableDataset([Path(path)], config.model.block_size, rank=0, world_size=1, shuffle=False)
+    rows = (example["input_ids"] for example in dataset)
+    for _ in range(trainer_cfg.val_batches):
+        batch = list(islice(rows, config.data.device_batch_size))
+        if len(batch) < config.data.device_batch_size:
+            return
+        yield torch.stack(batch).to(fabric.device)
+
+
+def mean_losses(batches, compare_ref: bool = False):
+    sums, num_batches, row = defaultdict(float), 0, 0
+    per_token = defaultdict(list)
+    for batch in batches:
+        for sub in micro_batches(batch):
+            # losses are divided by accum_steps, so summing them gives the batch mean
+            for k, v in model.compute_loss(sub, backpropagate=False, loss_div=accum_steps).items():
+                sums[k] += v.item()
+            if compare_ref:
+                with fabric.autocast():
+                    logits = model.forward(sub)["logits"][:, :-1]
+                for k, v in reference.compare(logits, sub[:, 1:], ref_cache, row).items():
+                    per_token[k].append(v)
+            row += sub.shape[0]
+        num_batches += 1
+    return {k: v / max(num_batches, 1) for k, v in sums.items()}, per_token
+
+
+def hidden_effective_rank(num_micro_batches: int = 4) -> float:
+    """
+    Effective rank of the final hidden states on a fixed val sample (the first micro-batches of
+    the first val batch), computed as NextLat's compute_hidden_state_rank does (uncentered).
+    A falling value means the representation is flattening.
+    """
+    batch = next(iter(val_batches()))
+    hidden = []
+    for sub in islice(micro_batches(batch), num_micro_batches):
+        with fabric.autocast():
+            hidden.append(model.forward(sub, return_logits=False)["hidden_states"].float().flatten(0, 1))
+    return analysis.effective_rank(torch.linalg.svdvals(torch.cat(hidden)))
+
+
+def f_psi_input_scales() -> dict:
+    """
+    RMS of the two halves of f_psi's input (h_t and the next token's embedding) on one val
+    micro-batch. f_psi normalizes their concatenation jointly, so if one half is much larger it
+    dominates f_psi's input until the learned norm gain adapts.
+    """
+    sub = next(micro_batches(next(iter(val_batches()))))
+    with torch.no_grad(), fabric.autocast():
+        out, states = model.latent_states(sub)  # f_psi's input at each NextLat layer
+    rms = {layer: h.float().pow(2).mean().sqrt().item() for layer, h in states.items()}
+    embed_rms = out["token_embeddings"].float().pow(2).mean().sqrt().item()
+    hidden_rms = next(iter(rms.values()))
+    metrics = {"init/hidden_rms": hidden_rms, "init/embed_rms": embed_rms, "init/hidden_to_embed_rms": hidden_rms / embed_rms}
+    if len(rms) > 1:
+        metrics.update({f"init/hidden_rms_layer{layer}": v for layer, v in rms.items()})
+    return metrics
+
+
 def validate() -> dict:
     model.eval()
-    total, num_batches, row = 0.0, 0, 0
-    per_token = defaultdict(list)
     with torch.no_grad():
-        for batch in val_batches():
-            for sub in micro_batches(batch):
-                # losses are divided by accum_steps, so summing them gives the batch mean
-                total += model.compute_loss(sub, backpropagate=False, loss_div=accum_steps)["loss"].item()
-                if ref_cache is not None:
-                    with fabric.autocast():
-                        logits = model.forward(sub)["logits"][:, :-1]
-                    for k, v in reference.compare(logits, sub[:, 1:], ref_cache, row).items():
-                        per_token[k].append(v)
-                row += sub.shape[0]
-            num_batches += 1
+        losses, per_token = mean_losses(val_batches(), compare_ref=ref_cache is not None)
+        metrics = {f"val/{k}": v for k, v in losses.items()}
+        metrics["val/ppl"] = math.exp(losses["next_token_loss"])
+        metrics["val/hidden_effective_rank"] = hidden_effective_rank()
+        for name, path in trainer_cfg.get("extra_val", {}).items():
+            extra, _ = mean_losses(file_batches(path))
+            metrics[f"val_{name}/next_token_loss"] = extra["next_token_loss"]
     model.train()
-    val_loss = total / max(num_batches, 1)
-    metrics = {"val/loss": val_loss, "val/next_token_loss": val_loss, "val/ppl": math.exp(val_loss)}
     if ref_cache is not None:
         metrics.update(reference.summarize({k: torch.cat(v) for k, v in per_token.items()}))
     return metrics
+
+
+def save_outputs(path: Path) -> None:
+    """LoRA: adapter only (float32), plus f_psi as dynamics.pt. Full fine-tune: the whole float32
+    model plus tokenizer, so the dir can be used directly as model.base_model for Stage 1.
+    Frozen arm: f_psi only (the model is W0, unchanged)."""
+    path.mkdir(parents=True, exist_ok=True)
+    if getattr(model, "mode", None) != "frozen":
+        model.model.save_pretrained(path)
+        model.tokenizer.save_pretrained(path)
+    if hasattr(model, "save_dynamics"):
+        model.save_dynamics(path / "dynamics.pt")
 
 
 def log(metrics: dict, step: int, prefix: str = "") -> None:
@@ -232,12 +311,53 @@ def log(metrics: dict, step: int, prefix: str = "") -> None:
 
 # 8. Training loop (core_train.py:439-520)
 train_start = time.perf_counter()
+def warm_up_dynamics(num_steps: int) -> dict:
+    """
+    Fit f_psi to the starting model before training: num_steps optimizer steps on the first training
+    batches with the model frozen (as in the frozen arm), at the constant base learning rate. A
+    random f_psi's large early losses otherwise push the model hard before f_psi has learned
+    anything (pilot: +0.4 nats next-token loss within 20 steps). Training then starts from the
+    first batch, so the model sees exactly the control's data.
+    """
+    model.dynamics_warmup = True
+    scheduled_lrs = [g["lr"] for g in model.optimizer.param_groups]
+    for g in model.optimizer.param_groups:
+        g["lr"] = g["initial_lr"]
+    sums = defaultdict(float)
+    model.train()
+    for step, batch in enumerate(datamodule.train_dataloader()):
+        if step >= num_steps:
+            break
+        for sub in micro_batches(batch["input_ids"]):
+            for k, v in model.compute_loss(sub, backpropagate=True, loss_div=accum_steps).items():
+                if step >= num_steps - 10:
+                    sums[k] += v.item()
+        model.optimizer_step(trainer_cfg.grad_clip)
+    for g, lr in zip(model.optimizer.param_groups, scheduled_lrs):
+        g["lr"] = lr
+    model.dynamics_warmup = False
+    model.training_steps = 0
+    # f_psi's losses over the last 10 warm-up steps
+    return {f"warmup/{k}": v / min(10, num_steps) for k, v in sums.items() if k != "next_token_loss"}
+
+
+warmup_metrics = {}
+if nextlat_cfg is not None and nextlat_cfg.get("dynamics_warmup_steps", 0) > 0:
+    assert nextlat_cfg.mode == "nextlat", "the f_psi warm-up is for the nextlat arm"
+    warmup_start = time.perf_counter()
+    warmup_metrics = warm_up_dynamics(nextlat_cfg.dynamics_warmup_steps)
+    fabric.print(f"f_psi warm-up: {nextlat_cfg.dynamics_warmup_steps} steps in {time.perf_counter() - warmup_start:.0f}s | {warmup_metrics}")
+
 val_metrics = validate()
-log({**val_metrics, "tokens_seen": 0}, step=0)
+init_metrics = f_psi_input_scales() if nextlat_cfg is not None else {}
+init_metrics.update(warmup_metrics)
+log({**val_metrics, **init_metrics, "tokens_seen": 0}, step=0)
 step = 0
-running_loss, grad_norms = 0.0, []
+running, grad_norms, part_norms = defaultdict(float), [], defaultdict(list)
 window_start = time.perf_counter()
 model.train()
+out_dir = Path(trainer_cfg.out_dir)
+checkpoint_interval = trainer_cfg.get("checkpoint_interval", 0)
 
 for batch in datamodule.train_dataloader():
     if step % trainer_cfg.val_interval == 0 and step > 0:
@@ -246,24 +366,29 @@ for batch in datamodule.train_dataloader():
         log({**val_metrics, "tokens_seen": step * tokens_per_step}, step=step)
         window_start += time.perf_counter() - val_start  # keep validation time out of tokens/s
 
-    batch_loss = 0.0
     for sub in micro_batches(batch["input_ids"]):
-        batch_loss += model.compute_loss(sub, backpropagate=True, loss_div=accum_steps)["loss"].item()
+        for k, v in model.compute_loss(sub, backpropagate=True, loss_div=accum_steps).items():
+            running[k] += v.item()
 
     lr = scheduler.get_last_lr()[0]  # LR used for this step
     grad_norm = float(model.optimizer_step(trainer_cfg.grad_clip))
     scheduler.step()
     step += 1
 
-    running_loss += batch_loss
     grad_norms.append(grad_norm)
+    for k, v in getattr(model, "last_grad_norms", {}).items():
+        part_norms[k].append(v)
+    # Snapshots every checkpoint_interval steps (Stage 1: every 10%), for Stage 2's analysis
+    if checkpoint_interval and step % checkpoint_interval == 0 and step < trainer_cfg.train_batches:
+        save_start = time.perf_counter()
+        save_outputs(out_dir / f"step-{step:06d}")
+        window_start += time.perf_counter() - save_start
     if step % trainer_cfg.log_interval == 0:
         elapsed = time.perf_counter() - window_start
-        mean_loss = running_loss / len(grad_norms)
+        means = {k: v / len(grad_norms) for k, v in running.items()}
         metrics = {
-            "loss": mean_loss,
-            "next_token_loss": mean_loss,
-            "ppl": math.exp(min(mean_loss, 20.0)),
+            **means,
+            "ppl": math.exp(min(means["next_token_loss"], 20.0)),
             "lr": lr,
             "grad_norm": grad_norm,
             "grad_norm_max": max(grad_norms),
@@ -272,10 +397,11 @@ for batch in datamodule.train_dataloader():
             "steps_per_sec": len(grad_norms) / elapsed,
             "tokens_seen": step * tokens_per_step,
         }
+        metrics.update({k: sum(v) / len(v) for k, v in part_norms.items()})
         if torch.cuda.is_available():
             metrics["peak_mem_gb"] = torch.cuda.max_memory_allocated() / 2**30
         log(metrics, step=step)
-        running_loss, grad_norms = 0.0, []
+        running, grad_norms, part_norms = defaultdict(float), [], defaultdict(list)
         window_start = time.perf_counter()
 
     if step >= trainer_cfg.train_batches:
@@ -287,13 +413,10 @@ if step < trainer_cfg.train_batches:
 val_metrics = validate()
 log({**val_metrics, "tokens_seen": step * tokens_per_step}, step=step, prefix="final | ")
 
-# LoRA: adapter only (float32). Full fine-tune: the whole float32 model plus tokenizer, so the
-# output dir can be used directly as model.base_model for Stage 1.
-out_dir = Path(trainer_cfg.out_dir)
 if trainer_cfg.get("save_final", True):
-    model.model.save_pretrained(out_dir)
-    model.tokenizer.save_pretrained(out_dir)
-    fabric.print(f"saved {'LoRA adapter' if config.model.use_lora else 'full model'} to {out_dir}")
+    save_outputs(out_dir)
+    saved = "f_psi" if getattr(model, "mode", None) == "frozen" else "LoRA adapter" if config.model.use_lora else "model"
+    fabric.print(f"saved {saved} to {out_dir}")
 
 if wandb_logger is not None:
     run = wandb_logger.experiment

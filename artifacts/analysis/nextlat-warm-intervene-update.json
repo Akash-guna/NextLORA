@@ -1,0 +1,1253 @@
+{
+ "meta": {
+  "original": "output/w0",
+  "tuned": "output/stage1/stage1-nextlat-warm-seed1234",
+  "name": "nextlat-warm",
+  "val": "data/fineweb/part_a/fineweb_val_000000.bin",
+  "rows": 256,
+  "block_size": 1024,
+  "micro_batch": 4,
+  "k": 10,
+  "eps": [
+   0.5,
+   0.6,
+   0.7,
+   0.8
+  ],
+  "proj_factor": 1.6,
+  "seed": 0,
+  "remove": "update",
+  "per_direction_eps": null,
+  "output_dir": "artifacts/analysis",
+  "device": null
+ },
+ "results": {
+  "starting model": {
+   "loss": 2.3232188238775975,
+   "entropy": 2.33032911007938,
+   "kl_from_ref": 0.0,
+   "f_psi_mse": 0.5331975547596812,
+   "f_psi_kl": 1.2591236364096403,
+   "hidden_effective_rank": 1647.5357492423213,
+   "loss_by_position": {
+    "0": 6.43093220392863,
+    "1": 5.073938481016798,
+    "2-3": 4.155120730592792,
+    "4-7": 3.469383976037579,
+    "8-15": 2.9739209787503342,
+    "16-31": 2.5823054888534474,
+    "32-63": 2.4623743076531905,
+    "64-127": 2.3448265519309857,
+    "128-255": 2.2745342913283233,
+    "256-511": 2.2648709429096434,
+    "512-1023": 2.2338352657272593
+   }
+  },
+  "fine-tuned": {
+   "loss": 2.4179841579463357,
+   "entropy": 2.5280289897005113,
+   "kl_from_ref": 0.09991172261951256,
+   "f_psi_mse": 0.29332101601175964,
+   "f_psi_kl": 0.5758583564311266,
+   "hidden_effective_rank": 1498.9950734598865,
+   "loss_by_position": {
+    "0": 6.429229354858398,
+    "1": 5.122046762790095,
+    "2-3": 4.186445233772834,
+    "4-7": 3.527797293163347,
+    "8-15": 3.0406744062676863,
+    "16-31": 2.669874895657989,
+    "32-63": 2.5475113940082115,
+    "64-127": 2.434389558662359,
+    "128-255": 2.3642406517505536,
+    "256-511": 2.358139071158885,
+    "512-1023": 2.3414928688010725
+   }
+  },
+  "intruders removed (eps 0.5, n=2)": {
+   "loss": 2.4177878110406454,
+   "entropy": 2.528321938314279,
+   "kl_from_ref": 0.09969300084100091,
+   "f_psi_mse": 0.2938231942243874,
+   "f_psi_kl": 0.5762690510600805,
+   "hidden_effective_rank": 1499.198111379929,
+   "loss_by_position": {
+    "0": 6.428874416152636,
+    "1": 5.121354357127266,
+    "2-3": 4.18627364096386,
+    "4-7": 3.5270922663008912,
+    "8-15": 3.0399330909230935,
+    "16-31": 2.6696544350128955,
+    "32-63": 2.5475759266176055,
+    "64-127": 2.434302637731858,
+    "128-255": 2.3641215362327235,
+    "256-511": 2.357896094753338,
+    "512-1023": 2.3412460204900047
+   }
+  },
+  "random top-k removed (eps 0.5, n=2)": {
+   "loss": 2.417965032254962,
+   "entropy": 2.528072853125668,
+   "kl_from_ref": 0.09991970544686415,
+   "f_psi_mse": 0.2933195442892611,
+   "f_psi_kl": 0.5758572588674724,
+   "hidden_effective_rank": 1498.9993727130168,
+   "loss_by_position": {
+    "0": 6.428675797581673,
+    "1": 5.121540717461387,
+    "2-3": 4.186104296982604,
+    "4-7": 3.5277508756550757,
+    "8-15": 3.0405236877600115,
+    "16-31": 2.669832804197623,
+    "32-63": 2.5475295194420786,
+    "64-127": 2.434524915466337,
+    "128-255": 2.3642016723071335,
+    "256-511": 2.358048504171565,
+    "512-1023": 2.3415080725198427
+   }
+  },
+  "intruders removed (eps 0.6, n=9)": {
+   "loss": 2.417308673131501,
+   "entropy": 2.5316751094158096,
+   "kl_from_ref": 0.0992179085898376,
+   "f_psi_mse": 0.2944191754795611,
+   "f_psi_kl": 0.576581294182688,
+   "hidden_effective_rank": 1500.2409433761945,
+   "loss_by_position": {
+    "0": 6.430228570103646,
+    "1": 5.123877536238832,
+    "2-3": 4.1867500552532055,
+    "4-7": 3.527353591285011,
+    "8-15": 3.0399201812090872,
+    "16-31": 2.6695207211222427,
+    "32-63": 2.547097296917396,
+    "64-127": 2.4337544063534806,
+    "128-255": 2.3637276450101044,
+    "256-511": 2.357304095774236,
+    "512-1023": 2.3407304601061165
+   }
+  },
+  "random top-k removed (eps 0.6, n=9)": {
+   "loss": 2.418050614969472,
+   "entropy": 2.5285195344121343,
+   "kl_from_ref": 0.09993843890122071,
+   "f_psi_mse": 0.2934568761847913,
+   "f_psi_kl": 0.5758438338525593,
+   "hidden_effective_rank": 1499.2118710638617,
+   "loss_by_position": {
+    "0": 6.4305470784505205,
+    "1": 5.121537462716186,
+    "2-3": 4.186845469307715,
+    "4-7": 3.5278023764312803,
+    "8-15": 3.0403425687767025,
+    "16-31": 2.6697419842495895,
+    "32-63": 2.5475332736527183,
+    "64-127": 2.4344708059858045,
+    "128-255": 2.36437761495626,
+    "256-511": 2.3581035349567974,
+    "512-1023": 2.341650410567134
+   }
+  },
+  "intruders removed (eps 0.7, n=22)": {
+   "loss": 2.4170364051736812,
+   "entropy": 2.532140028907873,
+   "kl_from_ref": 0.09891653293971325,
+   "f_psi_mse": 0.29473596648313105,
+   "f_psi_kl": 0.5768208941444755,
+   "hidden_effective_rank": 1500.6793269202835,
+   "loss_by_position": {
+    "0": 6.431905218958855,
+    "1": 5.124323535284343,
+    "2-3": 4.18637574884677,
+    "4-7": 3.526607643680452,
+    "8-15": 3.039526289802159,
+    "16-31": 2.6691793856680985,
+    "32-63": 2.5467400140675043,
+    "64-127": 2.433263576201018,
+    "128-255": 2.3634587916918828,
+    "256-511": 2.357043759190753,
+    "512-1023": 2.3405575389957534
+   }
+  },
+  "random top-k removed (eps 0.7, n=22)": {
+   "loss": 2.417514748820345,
+   "entropy": 2.5282453908016023,
+   "kl_from_ref": 0.09944574504304142,
+   "f_psi_mse": 0.293696619104594,
+   "f_psi_kl": 0.576348899397999,
+   "hidden_effective_rank": 1499.5810781256655,
+   "loss_by_position": {
+    "0": 6.429632460077603,
+    "1": 5.1228346838897485,
+    "2-3": 4.186462868217155,
+    "4-7": 3.5271882153150678,
+    "8-15": 3.0402633370892973,
+    "16-31": 2.669863666489057,
+    "32-63": 2.547229725487182,
+    "64-127": 2.4341553192635925,
+    "128-255": 2.3638814918130855,
+    "256-511": 2.357511515102409,
+    "512-1023": 2.3409168739889985
+   }
+  },
+  "intruders removed (eps 0.8, n=67)": {
+   "loss": 2.4162472587876307,
+   "entropy": 2.531970578787497,
+   "kl_from_ref": 0.09811658884889336,
+   "f_psi_mse": 0.29538937099277973,
+   "f_psi_kl": 0.5785447740927339,
+   "hidden_effective_rank": 1501.7670012213002,
+   "loss_by_position": {
+    "0": 6.429813620448113,
+    "1": 5.12618471708359,
+    "2-3": 4.185767730116206,
+    "4-7": 3.5264364607396828,
+    "8-15": 3.0396385194695283,
+    "16-31": 2.6688924204165216,
+    "32-63": 2.5463342270863056,
+    "64-127": 2.432419524735138,
+    "128-255": 2.362546956895791,
+    "256-511": 2.3562884007408016,
+    "512-1023": 2.3396353407301205
+   }
+  },
+  "random top-k removed (eps 0.8, n=61)": {
+   "loss": 2.4178287043715967,
+   "entropy": 2.49064124248128,
+   "kl_from_ref": 0.09968622117681121,
+   "f_psi_mse": 0.29528089123778045,
+   "f_psi_kl": 0.5718768741935492,
+   "hidden_effective_rank": 1500.9208031990584,
+   "loss_by_position": {
+    "0": 6.431501496831576,
+    "1": 5.118302800210057,
+    "2-3": 4.185794475007301,
+    "4-7": 3.5282441530531794,
+    "8-15": 3.0411409604924953,
+    "16-31": 2.670049023783825,
+    "32-63": 2.5481195025504326,
+    "64-127": 2.4342542168933354,
+    "128-255": 2.3642819812034777,
+    "256-511": 2.3578733912729333,
+    "512-1023": 2.3411016448272695
+   }
+  },
+  "update halved": {
+   "loss": 2.344641854220005,
+   "entropy": 2.3790520624214837,
+   "kl_from_ref": 0.024759636975220337,
+   "f_psi_mse": 0.38674334064126015,
+   "f_psi_kl": 0.7992122443392873,
+   "hidden_effective_rank": 1574.097484807369,
+   "loss_by_position": {
+    "0": 6.426080404718717,
+    "1": 5.085519494305763,
+    "2-3": 4.1530614366285015,
+    "4-7": 3.4781947889169245,
+    "8-15": 2.9869493717597835,
+    "16-31": 2.6037985692672287,
+    "32-63": 2.480882238906903,
+    "64-127": 2.3658523975937698,
+    "128-255": 2.294653411094176,
+    "256-511": 2.285753052342803,
+    "512-1023": 2.258494388232563
+   }
+  }
+ },
+ "edits": {
+  "0.5": {
+   "intruders": [
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     2,
+     0.2624
+    ],
+    [
+     "model.layers.23.self_attn.v_proj.weight",
+     4,
+     0.4168
+    ]
+   ],
+   "random": [
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     7,
+     0.5907
+    ],
+    [
+     "model.layers.23.self_attn.v_proj.weight",
+     7,
+     0.8715
+    ]
+   ]
+  },
+  "0.6": {
+   "intruders": [
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     5,
+     0.5122
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     8,
+     0.5553
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     2,
+     0.2624
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     7,
+     0.5907
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     9,
+     0.5549
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     8,
+     0.5437
+    ],
+    [
+     "model.layers.22.mlp.down_proj.weight",
+     8,
+     0.5479
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     1,
+     0.5867
+    ],
+    [
+     "model.layers.23.self_attn.v_proj.weight",
+     4,
+     0.4168
+    ]
+   ],
+   "random": [
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     0,
+     0.9965
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     3,
+     0.7225
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     5,
+     0.6439
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     4,
+     0.8181
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     6,
+     0.7637
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     4,
+     0.6832
+    ],
+    [
+     "model.layers.22.mlp.down_proj.weight",
+     7,
+     0.9543
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     6,
+     0.668
+    ],
+    [
+     "model.layers.23.self_attn.v_proj.weight",
+     3,
+     0.89
+    ]
+   ]
+  },
+  "0.7": {
+   "intruders": [
+    [
+     "model.layers.17.mlp.up_proj.weight",
+     9,
+     0.6673
+    ],
+    [
+     "model.layers.18.self_attn.q_proj.weight",
+     9,
+     0.6296
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     5,
+     0.5122
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     8,
+     0.5553
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     2,
+     0.2624
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     5,
+     0.6439
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     7,
+     0.5907
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     8,
+     0.6933
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     9,
+     0.5549
+    ],
+    [
+     "model.layers.20.self_attn.q_proj.weight",
+     7,
+     0.6526
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     4,
+     0.6832
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     7,
+     0.6766
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     8,
+     0.5437
+    ],
+    [
+     "model.layers.21.self_attn.q_proj.weight",
+     8,
+     0.6642
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     6,
+     0.6755
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     7,
+     0.6869
+    ],
+    [
+     "model.layers.22.mlp.down_proj.weight",
+     8,
+     0.5479
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     1,
+     0.5867
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     3,
+     0.6148
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     6,
+     0.668
+    ],
+    [
+     "model.layers.23.self_attn.v_proj.weight",
+     4,
+     0.4168
+    ],
+    [
+     "model.layers.23.self_attn.o_proj.weight",
+     9,
+     0.6454
+    ]
+   ],
+   "random": [
+    [
+     "model.layers.17.mlp.up_proj.weight",
+     8,
+     0.8204
+    ],
+    [
+     "model.layers.18.self_attn.q_proj.weight",
+     2,
+     0.9872
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     4,
+     0.8136
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     1,
+     0.9473
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     0,
+     0.9985
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     4,
+     0.8181
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     6,
+     0.7637
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     1,
+     0.841
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     3,
+     0.8965
+    ],
+    [
+     "model.layers.20.self_attn.q_proj.weight",
+     1,
+     0.9828
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     6,
+     0.8086
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     0,
+     0.9989
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     3,
+     0.9756
+    ],
+    [
+     "model.layers.21.self_attn.q_proj.weight",
+     7,
+     0.7433
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     1,
+     0.8465
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     3,
+     0.8934
+    ],
+    [
+     "model.layers.22.mlp.down_proj.weight",
+     6,
+     0.9692
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     4,
+     0.747
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     8,
+     0.9038
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     2,
+     0.8603
+    ],
+    [
+     "model.layers.23.self_attn.v_proj.weight",
+     9,
+     0.881
+    ],
+    [
+     "model.layers.23.self_attn.o_proj.weight",
+     7,
+     0.931
+    ]
+   ]
+  },
+  "0.8": {
+   "intruders": [
+    [
+     "model.layers.0.self_attn.o_proj.weight",
+     9,
+     0.7836
+    ],
+    [
+     "model.layers.1.self_attn.o_proj.weight",
+     6,
+     0.796
+    ],
+    [
+     "model.layers.6.self_attn.v_proj.weight",
+     3,
+     0.7145
+    ],
+    [
+     "model.layers.6.self_attn.v_proj.weight",
+     4,
+     0.7044
+    ],
+    [
+     "model.layers.9.mlp.up_proj.weight",
+     7,
+     0.7664
+    ],
+    [
+     "model.layers.9.mlp.up_proj.weight",
+     8,
+     0.7637
+    ],
+    [
+     "model.layers.11.mlp.down_proj.weight",
+     5,
+     0.7521
+    ],
+    [
+     "model.layers.11.mlp.down_proj.weight",
+     6,
+     0.7561
+    ],
+    [
+     "model.layers.16.mlp.gate_proj.weight",
+     7,
+     0.7679
+    ],
+    [
+     "model.layers.16.mlp.up_proj.weight",
+     6,
+     0.7432
+    ],
+    [
+     "model.layers.17.self_attn.q_proj.weight",
+     9,
+     0.7448
+    ],
+    [
+     "model.layers.17.mlp.up_proj.weight",
+     7,
+     0.7945
+    ],
+    [
+     "model.layers.17.mlp.up_proj.weight",
+     9,
+     0.6673
+    ],
+    [
+     "model.layers.18.self_attn.q_proj.weight",
+     9,
+     0.6296
+    ],
+    [
+     "model.layers.18.self_attn.o_proj.weight",
+     9,
+     0.7877
+    ],
+    [
+     "model.layers.18.mlp.up_proj.weight",
+     3,
+     0.7161
+    ],
+    [
+     "model.layers.18.mlp.up_proj.weight",
+     4,
+     0.7124
+    ],
+    [
+     "model.layers.18.mlp.up_proj.weight",
+     6,
+     0.7625
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     2,
+     0.7393
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     3,
+     0.7225
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     5,
+     0.5122
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     6,
+     0.7235
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     7,
+     0.7443
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     8,
+     0.5553
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     9,
+     0.7163
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     2,
+     0.2624
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     5,
+     0.6439
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     6,
+     0.7637
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     7,
+     0.5907
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     8,
+     0.6933
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     9,
+     0.5549
+    ],
+    [
+     "model.layers.19.mlp.up_proj.weight",
+     5,
+     0.7797
+    ],
+    [
+     "model.layers.19.mlp.up_proj.weight",
+     6,
+     0.7311
+    ],
+    [
+     "model.layers.20.self_attn.q_proj.weight",
+     7,
+     0.6526
+    ],
+    [
+     "model.layers.20.self_attn.q_proj.weight",
+     9,
+     0.7142
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     4,
+     0.6832
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     5,
+     0.7035
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     7,
+     0.6766
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     8,
+     0.5437
+    ],
+    [
+     "model.layers.21.self_attn.q_proj.weight",
+     7,
+     0.7433
+    ],
+    [
+     "model.layers.21.self_attn.q_proj.weight",
+     8,
+     0.6642
+    ],
+    [
+     "model.layers.21.self_attn.q_proj.weight",
+     9,
+     0.7039
+    ],
+    [
+     "model.layers.21.self_attn.o_proj.weight",
+     7,
+     0.7397
+    ],
+    [
+     "model.layers.21.self_attn.o_proj.weight",
+     8,
+     0.7332
+    ],
+    [
+     "model.layers.21.self_attn.o_proj.weight",
+     9,
+     0.7747
+    ],
+    [
+     "model.layers.21.mlp.down_proj.weight",
+     4,
+     0.7138
+    ],
+    [
+     "model.layers.21.mlp.down_proj.weight",
+     5,
+     0.7805
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     2,
+     0.7444
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     6,
+     0.6755
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     7,
+     0.6869
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     9,
+     0.7178
+    ],
+    [
+     "model.layers.22.mlp.down_proj.weight",
+     8,
+     0.5479
+    ],
+    [
+     "model.layers.22.mlp.down_proj.weight",
+     9,
+     0.7487
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     1,
+     0.5867
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     3,
+     0.6148
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     4,
+     0.747
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     6,
+     0.668
+    ],
+    [
+     "model.layers.23.self_attn.k_proj.weight",
+     7,
+     0.7069
+    ],
+    [
+     "model.layers.23.self_attn.k_proj.weight",
+     8,
+     0.7703
+    ],
+    [
+     "model.layers.23.self_attn.v_proj.weight",
+     4,
+     0.4168
+    ],
+    [
+     "model.layers.23.self_attn.v_proj.weight",
+     8,
+     0.7818
+    ],
+    [
+     "model.layers.23.self_attn.o_proj.weight",
+     9,
+     0.6454
+    ],
+    [
+     "model.layers.23.mlp.gate_proj.weight",
+     7,
+     0.7748
+    ],
+    [
+     "model.layers.23.mlp.gate_proj.weight",
+     8,
+     0.7991
+    ],
+    [
+     "model.layers.23.mlp.up_proj.weight",
+     8,
+     0.7702
+    ],
+    [
+     "model.layers.23.mlp.down_proj.weight",
+     3,
+     0.7722
+    ],
+    [
+     "model.layers.23.mlp.down_proj.weight",
+     7,
+     0.7546
+    ]
+   ],
+   "random": [
+    [
+     "model.layers.0.self_attn.o_proj.weight",
+     7,
+     0.9677
+    ],
+    [
+     "model.layers.1.self_attn.o_proj.weight",
+     9,
+     0.9267
+    ],
+    [
+     "model.layers.6.self_attn.v_proj.weight",
+     6,
+     0.9969
+    ],
+    [
+     "model.layers.6.self_attn.v_proj.weight",
+     0,
+     0.998
+    ],
+    [
+     "model.layers.9.mlp.up_proj.weight",
+     0,
+     0.9949
+    ],
+    [
+     "model.layers.9.mlp.up_proj.weight",
+     1,
+     0.9946
+    ],
+    [
+     "model.layers.11.mlp.down_proj.weight",
+     8,
+     0.9952
+    ],
+    [
+     "model.layers.11.mlp.down_proj.weight",
+     7,
+     0.9959
+    ],
+    [
+     "model.layers.16.mlp.gate_proj.weight",
+     0,
+     0.9982
+    ],
+    [
+     "model.layers.16.mlp.up_proj.weight",
+     8,
+     0.9077
+    ],
+    [
+     "model.layers.17.self_attn.q_proj.weight",
+     5,
+     0.9905
+    ],
+    [
+     "model.layers.17.mlp.up_proj.weight",
+     3,
+     0.9234
+    ],
+    [
+     "model.layers.17.mlp.up_proj.weight",
+     6,
+     0.8029
+    ],
+    [
+     "model.layers.18.self_attn.q_proj.weight",
+     5,
+     0.9279
+    ],
+    [
+     "model.layers.18.self_attn.o_proj.weight",
+     1,
+     0.9906
+    ],
+    [
+     "model.layers.18.mlp.up_proj.weight",
+     1,
+     0.9466
+    ],
+    [
+     "model.layers.18.mlp.up_proj.weight",
+     8,
+     0.9615
+    ],
+    [
+     "model.layers.18.mlp.up_proj.weight",
+     2,
+     0.9787
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     0,
+     0.9965
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     1,
+     0.9473
+    ],
+    [
+     "model.layers.19.self_attn.q_proj.weight",
+     4,
+     0.8136
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     0,
+     0.9985
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     1,
+     0.841
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     4,
+     0.8181
+    ],
+    [
+     "model.layers.19.self_attn.o_proj.weight",
+     3,
+     0.8965
+    ],
+    [
+     "model.layers.19.mlp.up_proj.weight",
+     1,
+     0.9487
+    ],
+    [
+     "model.layers.19.mlp.up_proj.weight",
+     3,
+     0.9672
+    ],
+    [
+     "model.layers.20.self_attn.q_proj.weight",
+     4,
+     0.8458
+    ],
+    [
+     "model.layers.20.self_attn.q_proj.weight",
+     6,
+     0.8776
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     0,
+     0.9989
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     9,
+     0.8261
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     3,
+     0.9756
+    ],
+    [
+     "model.layers.20.self_attn.o_proj.weight",
+     6,
+     0.8086
+    ],
+    [
+     "model.layers.21.self_attn.q_proj.weight",
+     1,
+     0.9952
+    ],
+    [
+     "model.layers.21.self_attn.q_proj.weight",
+     5,
+     0.9466
+    ],
+    [
+     "model.layers.21.self_attn.q_proj.weight",
+     6,
+     0.8222
+    ],
+    [
+     "model.layers.21.self_attn.o_proj.weight",
+     4,
+     0.9736
+    ],
+    [
+     "model.layers.21.self_attn.o_proj.weight",
+     2,
+     0.9244
+    ],
+    [
+     "model.layers.21.self_attn.o_proj.weight",
+     5,
+     0.8712
+    ],
+    [
+     "model.layers.21.mlp.down_proj.weight",
+     1,
+     0.9537
+    ],
+    [
+     "model.layers.21.mlp.down_proj.weight",
+     7,
+     0.8609
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     4,
+     0.8373
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     3,
+     0.8934
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     1,
+     0.8465
+    ],
+    [
+     "model.layers.22.self_attn.q_proj.weight",
+     5,
+     0.9165
+    ],
+    [
+     "model.layers.22.mlp.down_proj.weight",
+     2,
+     0.9671
+    ],
+    [
+     "model.layers.22.mlp.down_proj.weight",
+     1,
+     0.9628
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     2,
+     0.8603
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     0,
+     0.9911
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     8,
+     0.9038
+    ],
+    [
+     "model.layers.23.self_attn.q_proj.weight",
+     7,
+     0.8475
+    ],
+    [
+     "model.layers.23.self_attn.k_proj.weight",
+     1,
+     0.9419
+    ],
+    [
+     "model.layers.23.self_attn.k_proj.weight",
+     0,
+     0.9952
+    ],
+    [
+     "model.layers.23.self_attn.v_proj.weight",
+     2,
+     0.9934
+    ],
+    [
+     "model.layers.23.self_attn.v_proj.weight",
+     1,
+     0.9941
+    ],
+    [
+     "model.layers.23.self_attn.o_proj.weight",
+     0,
+     0.9998
+    ],
+    [
+     "model.layers.23.mlp.gate_proj.weight",
+     1,
+     0.9843
+    ],
+    [
+     "model.layers.23.mlp.gate_proj.weight",
+     6,
+     0.9507
+    ],
+    [
+     "model.layers.23.mlp.up_proj.weight",
+     9,
+     0.8257
+    ],
+    [
+     "model.layers.23.mlp.down_proj.weight",
+     8,
+     0.8112
+    ],
+    [
+     "model.layers.23.mlp.down_proj.weight",
+     9,
+     0.9364
+    ]
+   ]
+  }
+ }
+}

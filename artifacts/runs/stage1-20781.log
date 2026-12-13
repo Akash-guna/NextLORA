@@ -1,0 +1,58 @@
+job 20781 on b-19-44 at Tue Nov  3 20:58:16 UTC 2026
+config: configs/stage1.yaml model.nextlat.mode=frozen model.use_lora=false trainer.gradient_checkpointing=false trainer.train_batches=229 lr_scheduler.warmup_iters=11 lr_scheduler.warmdown_iters=46 trainer.val_interval=46 trainer.checkpoint_interval=46 trainer.experiment_name=pilot-frozen
+commit: 65eb13c 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+wandb: WARNING This integration is tested and supported for lightning Fabric 2.1.3.
+wandb: WARNING         Please report any issues to https://github.com/wandb/wandb/issues with the tag `lightning-fabric`.
+Using bfloat16 Automatic Mixed Precision (AMP)
+[rank: 0] Seed set to 1234
+run pilot-frozen-seed1234-20781 | {'git_commit': '65eb13c', 'git_dirty': False, 'slurm_job_id': '20781', 'hostname': 'b-19-44', 'gpu': 'NVIDIA A100-SXM4-40GB', 'tokens_per_step': 131072}
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 28/218 [00:00<00:00, 262.72it/s]Loading weights:  37%|███▋      | 81/218 [00:00<00:00, 388.88it/s]Loading weights:  56%|█████▌    | 122/218 [00:00<00:00, 384.35it/s]Loading weights:  87%|████████▋ | 190/218 [00:00<00:00, 489.38it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 465.54it/s]
+wandb: WARNING The anonymous setting has no effect and will be removed in a future version.
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from /home/ar9799/.netrc.
+wandb: Currently logged in as: ar9799 (ar9799-new-york-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.31.0
+wandb: Run data is saved locally in /scratch/ar9799/wandb/wandb/run-20261103_210107-7nrhm5fh
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run pilot-frozen-seed1234-20781
+wandb: ⭐️ View project at https://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora
+wandb: 🚀 View run at https://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora/runs/7nrhm5fh
+Finetune model initialized
+Trainable Parameters:  1713670144
+NextLat mode=frozen, f_psi parameters: 82,726,912
+param group: 3 tensors, weight_decay=0.1, lr=0.0002
+param group: 1 tensors, weight_decay=0.0, lr=0.0002
+step 0 | val/loss 12.77 | val/next_token_loss 2.294 | val/mse_loss 1.247 | val/kl_loss 9.228 | val/loss_token_1 11.52 | val/ppl 9.919 | val/hidden_effective_rank 1648 | val_part_a/next_token_loss 2.262 | val/kl_from_ref 0 | val/top1_agree 1 | val/entropy_delta 0 | val/frac_tokens_worse 0 | val/dloss_p90 0 | init/hidden_rms 1.535 | init/embed_rms 0.02598 | init/hidden_to_embed_rms 59.08 | tokens_seen 0
+step 10 | loss 11.39 | next_token_loss 2.315 | mse_loss 1.154 | kl_loss 7.925 | loss_token_1 10.24 | ppl 10.13 | lr 0.0001636 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.3e+04 | steps_per_sec 0.1755 | tokens_seen 1310720 | grad_norm_model 0 | grad_norm_dynamics 11.57 | peak_mem_gb 15.1
+step 20 | loss 8.928 | next_token_loss 2.306 | mse_loss 0.949 | kl_loss 5.673 | loss_token_1 7.976 | ppl 10.03 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.353e+04 | steps_per_sec 0.1795 | tokens_seen 2621440 | grad_norm_model 0 | grad_norm_dynamics 7.114 | peak_mem_gb 15.1
+step 30 | loss 7.786 | next_token_loss 2.303 | mse_loss 0.8732 | kl_loss 4.611 | loss_token_1 6.913 | ppl 10 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.353e+04 | steps_per_sec 0.1795 | tokens_seen 3932160 | grad_norm_model 0 | grad_norm_dynamics 3.254 | peak_mem_gb 15.1
+step 40 | loss 7.22 | next_token_loss 2.298 | mse_loss 0.8549 | kl_loss 4.068 | loss_token_1 6.365 | ppl 9.954 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.353e+04 | steps_per_sec 0.1795 | tokens_seen 5242880 | grad_norm_model 0 | grad_norm_dynamics 2.314 | peak_mem_gb 15.1
+step 46 | val/loss 6.858 | val/next_token_loss 2.294 | val/mse_loss 0.8437 | val/kl_loss 3.72 | val/loss_token_1 6.013 | val/ppl 9.919 | val/hidden_effective_rank 1648 | val_part_a/next_token_loss 2.262 | val/kl_from_ref 0 | val/top1_agree 1 | val/entropy_delta 0 | val/frac_tokens_worse 0 | val/dloss_p90 0 | tokens_seen 6029312
+step 50 | loss 6.866 | next_token_loss 2.289 | mse_loss 0.8421 | kl_loss 3.735 | loss_token_1 6.024 | ppl 9.865 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.353e+04 | steps_per_sec 0.1795 | tokens_seen 6553600 | grad_norm_model 0 | grad_norm_dynamics 1.92 | peak_mem_gb 15.1
+step 60 | loss 6.603 | next_token_loss 2.316 | mse_loss 0.8273 | kl_loss 3.46 | loss_token_1 5.773 | ppl 10.13 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.353e+04 | steps_per_sec 0.1796 | tokens_seen 7864320 | grad_norm_model 0 | grad_norm_dynamics 1.795 | peak_mem_gb 15.1
+step 70 | loss 6.401 | next_token_loss 2.309 | mse_loss 0.815 | kl_loss 3.277 | loss_token_1 5.581 | ppl 10.06 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.353e+04 | steps_per_sec 0.1795 | tokens_seen 9175040 | grad_norm_model 0 | grad_norm_dynamics 1.64 | peak_mem_gb 15.1
+step 80 | loss 6.257 | next_token_loss 2.291 | mse_loss 0.8071 | kl_loss 3.159 | loss_token_1 5.45 | ppl 9.888 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.352e+04 | steps_per_sec 0.1795 | tokens_seen 10485760 | grad_norm_model 0 | grad_norm_dynamics 1.604 | peak_mem_gb 15.1
+step 90 | loss 6.119 | next_token_loss 2.295 | mse_loss 0.7949 | kl_loss 3.029 | loss_token_1 5.32 | ppl 9.926 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.352e+04 | steps_per_sec 0.1795 | tokens_seen 11796480 | grad_norm_model 0 | grad_norm_dynamics 1.595 | peak_mem_gb 15.1
+step 92 | val/loss 6.101 | val/next_token_loss 2.294 | val/mse_loss 0.796 | val/kl_loss 3.01 | val/loss_token_1 5.304 | val/ppl 9.919 | val/hidden_effective_rank 1648 | val_part_a/next_token_loss 2.262 | val/kl_from_ref 0 | val/top1_agree 1 | val/entropy_delta 0 | val/frac_tokens_worse 0 | val/dloss_p90 0 | tokens_seen 12058624
+step 100 | loss 6.032 | next_token_loss 2.315 | mse_loss 0.7841 | kl_loss 2.933 | loss_token_1 5.244 | ppl 10.13 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.353e+04 | steps_per_sec 0.1795 | tokens_seen 13107200 | grad_norm_model 0 | grad_norm_dynamics 1.518 | peak_mem_gb 15.1
+step 110 | loss 5.942 | next_token_loss 2.293 | mse_loss 0.7799 | kl_loss 2.869 | loss_token_1 5.159 | ppl 9.903 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.353e+04 | steps_per_sec 0.1796 | tokens_seen 14417920 | grad_norm_model 0 | grad_norm_dynamics 1.484 | peak_mem_gb 15.1
+step 120 | loss 5.855 | next_token_loss 2.315 | mse_loss 0.7702 | kl_loss 2.77 | loss_token_1 5.082 | ppl 10.13 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.353e+04 | steps_per_sec 0.1795 | tokens_seen 15728640 | grad_norm_model 0 | grad_norm_dynamics 1.453 | peak_mem_gb 15.1
+step 130 | loss 5.792 | next_token_loss 2.302 | mse_loss 0.7683 | kl_loss 2.721 | loss_token_1 5.022 | ppl 9.995 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.353e+04 | steps_per_sec 0.1795 | tokens_seen 17039360 | grad_norm_model 0 | grad_norm_dynamics 1.081 | peak_mem_gb 15.1
+step 138 | val/loss 5.738 | val/next_token_loss 2.294 | val/mse_loss 0.7662 | val/kl_loss 2.677 | val/loss_token_1 4.971 | val/ppl 9.919 | val/hidden_effective_rank 1648 | val_part_a/next_token_loss 2.262 | val/kl_from_ref 0 | val/top1_agree 1 | val/entropy_delta 0 | val/frac_tokens_worse 0 | val/dloss_p90 0 | tokens_seen 18087936
+step 140 | loss 5.709 | next_token_loss 2.297 | mse_loss 0.763 | kl_loss 2.649 | loss_token_1 4.942 | ppl 9.943 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.354e+04 | steps_per_sec 0.1796 | tokens_seen 18350080 | grad_norm_model 0 | grad_norm_dynamics 0.755 | peak_mem_gb 15.1
+step 150 | loss 5.637 | next_token_loss 2.286 | mse_loss 0.7583 | kl_loss 2.593 | loss_token_1 4.877 | ppl 9.833 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.354e+04 | steps_per_sec 0.1796 | tokens_seen 19660800 | grad_norm_model 0 | grad_norm_dynamics 0.8824 | peak_mem_gb 15.1
+step 160 | loss 5.627 | next_token_loss 2.312 | mse_loss 0.7523 | kl_loss 2.563 | loss_token_1 4.874 | ppl 10.1 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.354e+04 | steps_per_sec 0.1796 | tokens_seen 20971520 | grad_norm_model 0 | grad_norm_dynamics 1.052 | peak_mem_gb 15.1
+step 170 | loss 5.596 | next_token_loss 2.3 | mse_loss 0.7448 | kl_loss 2.552 | loss_token_1 4.848 | ppl 9.973 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.354e+04 | steps_per_sec 0.1796 | tokens_seen 22282240 | grad_norm_model 0 | grad_norm_dynamics 2.054 | peak_mem_gb 15.1
+step 180 | loss 5.532 | next_token_loss 2.3 | mse_loss 0.7388 | kl_loss 2.494 | loss_token_1 4.788 | ppl 9.97 | lr 0.0002 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.354e+04 | steps_per_sec 0.1796 | tokens_seen 23592960 | grad_norm_model 0 | grad_norm_dynamics 1.502 | peak_mem_gb 15.1
+step 184 | val/loss 5.532 | val/next_token_loss 2.294 | val/mse_loss 0.7427 | val/kl_loss 2.495 | val/loss_token_1 4.789 | val/ppl 9.919 | val/hidden_effective_rank 1648 | val_part_a/next_token_loss 2.262 | val/kl_from_ref 0 | val/top1_agree 1 | val/entropy_delta 0 | val/frac_tokens_worse 0 | val/dloss_p90 0 | tokens_seen 24117248
+step 190 | loss 5.502 | next_token_loss 2.275 | mse_loss 0.7408 | kl_loss 2.485 | loss_token_1 4.76 | ppl 9.731 | lr 0.0001739 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.354e+04 | steps_per_sec 0.1796 | tokens_seen 24903680 | grad_norm_model 0 | grad_norm_dynamics 1.636 | peak_mem_gb 15.1
+step 200 | loss 5.438 | next_token_loss 2.304 | mse_loss 0.7313 | kl_loss 2.403 | loss_token_1 4.704 | ppl 10.01 | lr 0.0001304 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.354e+04 | steps_per_sec 0.1796 | tokens_seen 26214400 | grad_norm_model 0 | grad_norm_dynamics 1.181 | peak_mem_gb 15.1
+step 210 | loss 5.402 | next_token_loss 2.318 | mse_loss 0.7283 | kl_loss 2.356 | loss_token_1 4.671 | ppl 10.15 | lr 8.696e-05 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.354e+04 | steps_per_sec 0.1796 | tokens_seen 27525120 | grad_norm_model 0 | grad_norm_dynamics 0.6571 | peak_mem_gb 15.1
+step 220 | loss 5.382 | next_token_loss 2.306 | mse_loss 0.7308 | kl_loss 2.345 | loss_token_1 4.649 | ppl 10.04 | lr 4.348e-05 | grad_norm 0 | grad_norm_max 0 | clip_frac 0 | tokens_per_sec 2.354e+04 | steps_per_sec 0.1796 | tokens_seen 28835840 | grad_norm_model 0 | grad_norm_dynamics 0.3627 | peak_mem_gb 15.1
+step 229 | final | val/loss 5.393 | val/next_token_loss 2.294 | val/mse_loss 0.7356 | val/kl_loss 2.363 | val/loss_token_1 4.655 | val/ppl 9.919 | val/hidden_effective_rank 1648 | val_part_a/next_token_loss 2.262 | val/kl_from_ref 0 | val/top1_agree 1 | val/entropy_delta 0 | val/frac_tokens_worse 0 | val/dloss_p90 0 | tokens_seen 30015488
+saved f_psi to output/stage1/pilot-frozen-seed1234
+[1;34mwandb[0m: 
+[1;34mwandb[0m: 🚀 View run [33mpilot-frozen-seed1234-20781[0m at: [34mhttps://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora/runs/7nrhm5fh[0m
+[1;34mwandb[0m: Find logs at: [1;35m../../../scratch/ar9799/wandb/wandb/run-20261103_210107-7nrhm5fh/logs[0m
+finished at Tue Nov  3 21:27:19 UTC 2026
