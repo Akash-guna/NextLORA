@@ -105,6 +105,21 @@ def remove_update_part(model, original, info, edits) -> dict:
     return saved
 
 
+def select_edits(info, eps: float, k: int, rng: random.Random) -> dict:
+    """
+    The (matrix, j) pairs to remove at this eps: the intruders (top-k directions whose best |cos|
+    with W0 is below eps) and, as a control, the same number of random non-intruder top-k
+    directions from the same matrices, drawn from rng.
+    """
+    intruders = [(name, j) for name, d in info.items() for j in range(k) if d["cos"][j] < eps]
+    controls = []
+    for name, j in intruders:
+        pool = [jj for jj in range(k) if info[name]["cos"][jj] >= eps and (name, jj) not in controls]
+        if pool:
+            controls.append((name, rng.choice(pool)))
+    return {"intruders": intruders, "random": controls}
+
+
 def remove(model, original, info, edits, mode: str) -> dict:
     """mode "direction": delete the whole singular direction of W_t (Shuttleworth et al.'s scaling,
     lambda = 0), including W0's share. mode "update": delete only the update's part along it."""
@@ -114,14 +129,19 @@ def remove(model, original, info, edits, mode: str) -> dict:
 
 
 @torch.no_grad()
-def scale_update(model, original, factor: float) -> dict:
-    """W = W0 + factor * (W_t - W0) for every layer matrix."""
+def scale_update(model, original, factor: float | dict) -> dict:
+    """W = W0 + factor * (W_t - W0) for every layer matrix; a dict gives each matrix its own factor
+    (keyed by parameter name, as scripts/learn_alpha.py writes them)."""
     params, ref = dict(model.named_parameters()), dict(original.named_parameters())
+    if isinstance(factor, dict):
+        layer = {n for n, w in params.items() if w.ndim == 2 and "layers" in n}
+        assert set(factor) == layer, f"factors for {len(factor)} matrices, the model has {len(layer)} layer matrices"
     saved = {}
     for name, w in params.items():
         if w.ndim == 2 and "layers" in name:
             saved[name] = w.detach().clone()
-            w.copy_(ref[name] + factor * (w - ref[name]))
+            f = factor[name] if isinstance(factor, dict) else factor
+            w.copy_(ref[name] + f * (w - ref[name]))
     return saved
 
 
@@ -264,14 +284,8 @@ def main() -> None:
     rng = random.Random(args.seed)
     edits_by_eps = {}
     for eps in args.eps:
-        intruders = [(name, j) for name, d in info.items() for j in range(args.k) if d["cos"][j] < eps]
-        # same matrices, same count: random top-k directions that are not intruders at this eps
-        controls = []
-        for name, j in intruders:
-            pool = [jj for jj in range(args.k) if info[name]["cos"][jj] >= eps and (name, jj) not in controls]
-            if pool:
-                controls.append((name, rng.choice(pool)))
-        edits_by_eps[eps] = {"intruders": intruders, "random": controls}
+        edits_by_eps[eps] = select_edits(info, eps, args.k, rng)
+        intruders, controls = edits_by_eps[eps]["intruders"], edits_by_eps[eps]["random"]
         for label, edits in ((f"intruders removed (eps {eps}, n={len(intruders)})", intruders),
                              (f"random top-k removed (eps {eps}, n={len(controls)})", controls)):
             saved = remove(tuned, original, info, edits, args.remove)

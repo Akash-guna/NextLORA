@@ -19,8 +19,8 @@ os.environ.setdefault("WANDB_BASE_URL", "https://api.forge.coreweave.com")
 
 import wandb  # noqa: E402
 
-ENTITY = "ar9799-new-york-university"
-PROJECT = "nextlora"
+ENTITY = os.environ.get("WANDB_ENTITY")  # None: your default wandb entity
+PROJECT = os.environ.get("WANDB_PROJECT", "nextlora")
 
 # Metrics worth seeing at a glance (NextLat names plus our additions)
 TRAIN_KEYS = ["loss", "lr", "grad_norm", "clip_frac", "tokens_per_sec", "peak_mem_gb", "tokens_seen"]
@@ -82,7 +82,8 @@ def main() -> None:
     args = parser.parse_args()
 
     api = wandb.Api(timeout=60)
-    path = f"{args.entity}/{args.project}"
+    entity = args.entity or api.default_entity
+    path = f"{entity}/{args.project}"
     if args.run:
         runs = [api.run(f"{path}/{args.run}")]
     else:
