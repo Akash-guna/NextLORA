@@ -10,7 +10,8 @@ cost means downstream (mid-term feedback, Question 3).
         --name stage1
 
 Models as in speculative.py: a LoRA adapter dir merged into --original in float32 ("dir@alpha":
-W = W0 + alpha * dW), or a full model dir (output/w0 is W0 itself). Tasks: lm-eval's standard
+W = W0 + alpha * dW; "dir@<alphas json>": a strength per layer matrix, from scripts/learn_alpha.py),
+or a full model dir (output/w0 is W0 itself). Tasks: lm-eval's standard
 zero-shot configs (default hellaswag, arc_easy, piqa; acc and length-normalized acc_norm). Weights are
 float32 and forward passes use bf16 autocast on GPU, as in training. Every context starts with EOS,
 as every training document does.
@@ -43,7 +44,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--original", default="output/w0", help="starting model (Stage 1: W0)")
     parser.add_argument("--models", nargs="+", required=True,
-                        help="name=dir or name=dir@alpha; the first model is the reference for paired differences")
+                        help="name=dir, name=dir@alpha or name=dir@alphas.json; the first model is the reference for paired differences")
     parser.add_argument("--name", required=True)
     parser.add_argument("--tasks", nargs="+", default=["hellaswag", "arc_easy", "piqa"])
     parser.add_argument("--tokenizer", default="HuggingFaceFW/ablation-model-fineweb-edu")
@@ -54,8 +55,8 @@ def parse_args():
     return parser.parse_args()
 
 
-def build(path: str, alpha: float, original, args, device):
-    """The model at `path` (W0 + alpha * dW for an adapter), float32 on `device`."""
+def build(path: str, alpha: float | dict, original, args, device):
+    """The model at `path` (W0 + alpha * dW for an adapter; alpha per matrix if a dict), float32 on `device`."""
     if not (Path(path) / "adapter_config.json").exists():
         if Path(path).resolve() == Path(args.original).resolve():
             return original
@@ -116,12 +117,13 @@ def main() -> None:
     results = {}
     for spec in args.models:
         name, path = spec.split("=", 1)
-        path, alpha = (path.rsplit("@", 1)[0], float(path.rsplit("@", 1)[1])) if "@" in path else (path, 1.0)
+        path, scale = (path.rsplit("@", 1)[0], path.rsplit("@", 1)[1]) if "@" in path else (path, "1.0")
+        alpha = json.loads(Path(scale).read_text())["alphas"] if scale.endswith(".json") else float(scale)
         model = build(path, alpha, original, args, device)
         tasks = evaluate(model, tokenizer, args, device)
-        results[name] = {"path": path, "alpha": alpha, "tasks": tasks}
+        results[name] = {"path": path, "alpha": alpha if isinstance(alpha, float) else scale, "tasks": tasks}
         summary = ", ".join(f"{t}: acc {r['acc']:.4f} acc_norm {r.get('acc_norm', float('nan')):.4f}" for t, r in tasks.items())
-        print(f"{name} (alpha {alpha}): {summary} ({time.perf_counter() - start:.0f}s)")
+        print(f"{name} (alpha {alpha if isinstance(alpha, float) else 'per matrix'}): {summary} ({time.perf_counter() - start:.0f}s)")
         if model is not original:
             del model
             if device.type == "cuda":
