@@ -7,6 +7,13 @@
 #   frozen (W0 frozen, only f_psi trained):
 #     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=frozen model.use_lora=false \
 #         trainer.gradient_checkpointing=false trainer.experiment_name=stage1-frozen
+#   eagle (extension: EAGLE's draft head, nextlora/models/eagle.py, trained by the frozen arm with
+#   EAGLE's loss weights; on W0, and on the NextLat model merged by scripts/merge_adapter.py):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=frozen model.use_lora=false \
+#         trainer.gradient_checkpointing=false model.nextlat.drafter=eagle model.nextlat.lambda_kl=0.1 \
+#         trainer.experiment_name=stage1-eagle-w0
+#     ... model.base_model=output/merged/stage1-nextlat-warm-seed1234 trainer.save_reference_outputs=false \
+#         trainer.report_reference_kl=false trainer.experiment_name=stage1-eagle-nextlat
 # Add seed=<n> for further seeds.
 #
 # Pilot (about 10% of Part B, one seed; run the control first so it builds the W0 reference cache):
@@ -47,6 +54,12 @@ model:
     # over the layers, so their total weight stays lambda. null: the final layer, as in NextLat.
     # Horizon 1 only.
     layer: null
+    # The drafter trained as f_psi: mlp is NextLat's f_psi; eagle is EAGLE's draft head (one Llama
+    # decoder layer that attends over the earlier (h, x) pairs; nextlora/models/eagle.py), for the
+    # strong-drafter baseline. EAGLE weights its loss 1 (smooth-L1) and 0.1 (soft cross-entropy):
+    # pass lambda_kl=0.1 with it. EAGLE adds uniform noise to its input states while training.
+    drafter: mlp
+    eagle_noise_std: 0.2  # eagle/train/main.py: std 0.2, scaled by 512 / sequence length
 
 trainer:
   # 300M tokens / (128 rows * 1024 tokens) = 2288.8 steps

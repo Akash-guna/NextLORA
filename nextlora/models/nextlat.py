@@ -21,6 +21,7 @@ from lightning.fabric import is_wrapped
 from torch.utils.checkpoint import checkpoint
 from transformers.models.llama.modeling_llama import apply_rotary_pos_emb, repeat_kv
 
+from nextlora.models.eagle import EagleDrafter
 from nextlora.models.finetune import EOS_ID, FinetuneModel, document_attention_mask, document_position_ids
 from nextlora.models.lora import LoRAModel
 
@@ -151,7 +152,11 @@ def nextlat_losses(
         teacher_logits = teacher_logits[:, 1:]
         token_pred_mask = token_pred_mask[:, 1:]
 
-        pred_next_states = dynamics(pred_next_states, next_tokens)
+        if getattr(_unwrap(dynamics), "attends", False):
+            # EAGLE's head attends over the earlier pairs: give it the document starts (horizon 1)
+            pred_next_states = dynamics(pred_next_states, next_tokens, curr_token_is_eos[:, : pred_next_states.shape[1]])
+        else:
+            pred_next_states = dynamics(pred_next_states, next_tokens)
 
         # Skip h_{t+1} of EOS tokens: EOS is the first hidden state of the next document
         mse_mask = ~curr_token_is_eos[:, i + 1 :]
@@ -246,9 +251,16 @@ class NextLatMixin:
         dynamics_warmup_steps=0,  # read by scripts/train.py
         readout_protect=0,
         layer=None,
+        drafter="mlp",
+        eagle_noise_std=0.2,
         seed=0,
     ):
         assert mode in MODES, f"mode must be one of {MODES}, got {mode}"
+        # drafter: "mlp" is NextLat's f_psi; "eagle" is EAGLE's draft head (nextlora/models/eagle.py),
+        # trained by the frozen arm as a strong-drafter baseline (with lambda_kl = 0.1, EAGLE's p_w)
+        assert drafter in ("mlp", "eagle"), f"drafter must be mlp or eagle, got {drafter}"
+        if drafter == "eagle":
+            assert horizon == 1 and layer is None and not readout_protect, "EAGLE's head: final layer, horizon 1, no readout protection"
         self.mode = mode
         # NextLat at intermediate layers: f_psi predicts the output of decoder layer `layer`
         # (1-indexed); its predictions reach the output head through the layers above (detached,
@@ -281,7 +293,10 @@ class NextLatMixin:
         # (several layers: one f_psi per layer, in nextlat_layers order, as an nn.ModuleList)
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
-            fs = [NextLatDynamicsModel(self.model.config.hidden_size, proj_factor) for _ in self.nextlat_layers]
+            if drafter == "eagle":
+                fs = [EagleDrafter(self.model.config, eagle_noise_std)]
+            else:
+                fs = [NextLatDynamicsModel(self.model.config.hidden_size, proj_factor) for _ in self.nextlat_layers]
             self.dynamics = fs[0] if len(fs) == 1 else nn.ModuleList(fs)
         # Warm start: a random f_psi's large early losses push the pretrained model hard before
         # f_psi has learned anything (pilot: +0.4 nats next-token loss within 20 steps). Starting
