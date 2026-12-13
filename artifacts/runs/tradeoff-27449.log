@@ -1,0 +1,36 @@
+job 27449 on b-19-15 at Tue Nov 10 04:39:05 UTC 2026
+args: --tuned output/stage1/pilot-nextlat-lambda0.1-seed1234 --name pilot-lambda0.1 --refit-steps 0 --alphas 0 0.5 1 1.5 2 3
+commit: f593af8 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  23%|██▎       | 51/218 [00:00<00:00, 461.36it/s]Loading weights:  45%|████▍     | 98/218 [00:00<00:00, 387.12it/s]Loading weights:  63%|██████▎   | 138/218 [00:00<00:00, 373.74it/s]Loading weights:  81%|████████  | 176/218 [00:00<00:00, 367.25it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 392.62it/s]
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6643.94it/s]
+loaded, SVDs done; 0 intruder directions in 0 matrices at eps 0.7 (199s)
+uniform alpha 0.0 done (223s)
+uniform alpha 0.5 done (244s)
+uniform alpha 1.0 done (264s)
+uniform alpha 1.5 done (285s)
+uniform alpha 2.0 done (305s)
+uniform alpha 3.0 done (326s)
+intruder-preserving alpha 0.0 done (346s)
+intruder-preserving alpha 0.5 done (367s)
+intruder-preserving alpha 1.5 done (388s)
+intruder-preserving alpha 2.0 done (408s)
+intruder-preserving alpha 3.0 done (429s)
+
+f_psi: the run own; intruders at eps 0.7
+family                alpha   cost     cost%   compression%  f_psi_mse  entropy  rank    kl_ref
+uniform                0.00  +0.0000     0.0          0.0   0.6721     2.3303  1647.5  0.0000
+uniform                0.50  +0.0020    20.6         53.5   0.6167     2.3510  1620.2  0.0029
+uniform                1.00  +0.0095   100.0        100.0   0.5685     2.3809  1592.8  0.0112
+uniform                1.50  +0.0247   260.0        138.6   0.5285     2.4274  1566.1  0.0268
+uniform                2.00  +0.0523   551.5        170.6   0.4953     2.4974  1540.3  0.0549
+uniform                3.00  +0.1453  1531.4        220.7   0.4434     2.6820  1490.9  0.1485
+intruder-preserving    0.00  +0.0000     0.0          0.0   0.6721     2.3303  1647.5  0.0000
+intruder-preserving    0.50  +0.0020    20.6         53.5   0.6167     2.3510  1620.2  0.0029
+intruder-preserving    1.50  +0.0247   260.0        138.6   0.5285     2.4274  1566.1  0.0268
+intruder-preserving    2.00  +0.0523   551.5        170.6   0.4953     2.4974  1540.3  0.0549
+intruder-preserving    3.00  +0.1453  1531.4        220.7   0.4434     2.6820  1490.9  0.1485
+
+wrote artifacts/analysis/pilot-lambda0.1-tradeoff.json (430s)
+finished at Tue Nov 10 04:47:14 UTC 2026

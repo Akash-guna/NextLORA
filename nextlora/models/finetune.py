@@ -46,7 +46,7 @@ class FinetuneModel(ModelBase):
             print("Finetune model initialized")
             print("Trainable Parameters: ", sum(p.numel() for p in self.model.parameters() if p.requires_grad))
             
-    def forward(self, input_ids):
+    def forward(self, input_ids, return_logits=True):
         position_ids = document_position_ids(input_ids)
         attention_mask = document_attention_mask(input_ids)
         decoder = self.model.get_decoder()
@@ -58,7 +58,8 @@ class FinetuneModel(ModelBase):
                                 position_ids=position_ids,
                                 use_cache=False).last_hidden_state
         token_embeddings = embed(input_ids)
-        logits = lm_head(hidden_states)
+        # NextLat computes logits from detached hidden states itself (models/nextlat.py)
+        logits = lm_head(hidden_states) if return_logits else None
 
         return {
             "hidden_states": hidden_states,

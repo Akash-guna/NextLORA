@@ -1,0 +1,59 @@
+job 27041 on b-19-68 at Mon Nov  9 17:01:00 UTC 2026
+args: --tuned output/stage1/stage1-nextlat-warm-seed1234 --name nextlat-warm --per-direction-eps 0.7
+commit: 95f95f9 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  15%|█▍        | 32/218 [00:00<00:00, 319.06it/s]Loading weights:  34%|███▍      | 75/218 [00:00<00:00, 374.09it/s]Loading weights:  54%|█████▍    | 118/218 [00:00<00:00, 376.36it/s]Loading weights:  73%|███████▎  | 159/218 [00:00<00:00, 362.96it/s]Loading weights:  92%|█████████▏| 201/218 [00:00<00:00, 372.89it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 387.26it/s]
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6214.29it/s]
+loaded models and SVDs (178s)
+22 intruders below eps 0.7
+[1/22] model.layers.17.mlp.up_proj.weight j=9 done
+[2/22] model.layers.18.self_attn.q_proj.weight j=9 done
+[3/22] model.layers.19.self_attn.q_proj.weight j=5 done
+[4/22] model.layers.19.self_attn.q_proj.weight j=8 done
+[5/22] model.layers.19.self_attn.o_proj.weight j=2 done
+[6/22] model.layers.19.self_attn.o_proj.weight j=5 done
+[7/22] model.layers.19.self_attn.o_proj.weight j=7 done
+[8/22] model.layers.19.self_attn.o_proj.weight j=8 done
+[9/22] model.layers.19.self_attn.o_proj.weight j=9 done
+[10/22] model.layers.20.self_attn.q_proj.weight j=7 done
+[11/22] model.layers.20.self_attn.o_proj.weight j=4 done
+[12/22] model.layers.20.self_attn.o_proj.weight j=7 done
+[13/22] model.layers.20.self_attn.o_proj.weight j=8 done
+[14/22] model.layers.21.self_attn.q_proj.weight j=8 done
+[15/22] model.layers.22.self_attn.q_proj.weight j=6 done
+[16/22] model.layers.22.self_attn.q_proj.weight j=7 done
+[17/22] model.layers.22.mlp.down_proj.weight j=8 done
+[18/22] model.layers.23.self_attn.q_proj.weight j=1 done
+[19/22] model.layers.23.self_attn.q_proj.weight j=3 done
+[20/22] model.layers.23.self_attn.q_proj.weight j=6 done
+[21/22] model.layers.23.self_attn.v_proj.weight j=4 done
+[22/22] model.layers.23.self_attn.o_proj.weight j=9 done
+
+matrix                          j  best_cos  sigma   from_dW  readout   d_cost    d_mse     d_entropy
+L23.self_attn.v_proj            4  0.417    3.115  +0.680       -  -0.0004  +0.0020  +0.0011
+L19.self_attn.o_proj            2  0.262    3.327  +0.743    0.92  -0.0003  +0.0004  +0.0003
+L23.self_attn.o_proj            9  0.645    3.145  +0.235    0.87  -0.0002  +0.0018  +0.0163
+L19.self_attn.q_proj            5  0.512    6.353  +0.475       -  -0.0001  -0.0000  +0.0016
+L20.self_attn.o_proj            7  0.677    2.852  +0.069    1.95  -0.0001  +0.0001  -0.0020
+L19.self_attn.o_proj            5  0.644    3.191  +0.064    1.36  -0.0001  +0.0001  +0.0006
+L19.self_attn.o_proj            8  0.693    3.157  +0.040    1.20  -0.0000  +0.0000  +0.0005
+L19.self_attn.q_proj            8  0.555    6.065  +0.333       -  +0.0000  -0.0003  +0.0020
+L22.self_attn.q_proj            7  0.687    6.282  +0.339       -  +0.0000  -0.0002  +0.0026
+L19.self_attn.o_proj            9  0.555    3.137  +0.066    1.29  +0.0000  +0.0000  +0.0007
+L20.self_attn.o_proj            8  0.544    2.836  +0.058    1.10  +0.0000  -0.0000  +0.0001
+L20.self_attn.o_proj            4  0.683    2.894  +0.133    1.12  +0.0000  -0.0000  -0.0010
+L19.self_attn.o_proj            7  0.591    3.171  +0.130    1.36  +0.0001  -0.0000  +0.0011
+L20.self_attn.q_proj            7  0.653    5.918  +0.414       -  +0.0001  -0.0002  +0.0006
+L23.self_attn.q_proj            6  0.668    6.580  +0.619       -  +0.0001  +0.0004  -0.0018
+L23.self_attn.q_proj            3  0.615    7.600  +0.246       -  +0.0002  -0.0002  -0.0002
+L18.self_attn.q_proj            9  0.630    6.178  +0.121       -  +0.0002  -0.0001  +0.0023
+L22.self_attn.q_proj            6  0.675    6.511  +0.396       -  +0.0003  +0.0007  +0.0033
+L21.self_attn.q_proj            8  0.664    5.993  +0.071       -  +0.0003  -0.0002  +0.0047
+L17.mlp.up_proj                 9  0.667    5.116  +0.116       -  +0.0005  +0.0002  -0.0005
+L22.mlp.down_proj               8  0.548    4.276  +0.223    1.10  +0.0006  +0.0009  -0.0001
+L23.self_attn.q_proj            1  0.587    8.501  +1.635       -  +0.0013  +0.0039  +0.0236
+
+sum of individual cost changes +0.0026 (compare with removing all at once in the group run)
+wrote artifacts/analysis/nextlat-warm-perdir-eps0.7.json (618s)
+finished at Mon Nov  9 17:12:17 UTC 2026

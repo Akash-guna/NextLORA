@@ -25,12 +25,15 @@ def _load_data_shard(file: Path):
 
 
 class FineWebIterableDataset(IterableDataset):
-    def __init__(self, files, seq_len, rank, world_size, shuffle=True):
+    def __init__(self, files, seq_len, rank, world_size, shuffle=True, order_seed=0):
         self.files = files
         self.seq_len = seq_len
         self.rank = rank
         self.world_size = world_size
         self.shuffle = shuffle
+        # 0: the epoch alone seeds the order, as in NextLat (the same order for every model seed).
+        # Another value gives a different order of the same data (extension, for seed replicates).
+        self.order_seed = order_seed
         self.epoch = 0  # default
 
         self.tokens_per_file = 100_000_000
@@ -46,7 +49,7 @@ class FineWebIterableDataset(IterableDataset):
 
     def __iter__(self):
         files = self.files.copy()
-        rng = random.Random(self.epoch)
+        rng = random.Random(self.epoch if self.order_seed == 0 else f"order{self.order_seed}-epoch{self.epoch}")
         if self.shuffle:
             rng.shuffle(files)
 
@@ -101,6 +104,7 @@ class FineWebDataModule:
         self.rank = self.fabric.global_rank
         self.world_size = self.fabric.world_size
         self.epoch = 0  # default epoch
+        self.order_seed = config.data.get("order_seed", 0) or 0  # training data only; val keeps its fixed order
         self.num_workers = config.data.num_workers
 
         assert self.num_workers >= 0, "num_workers must be >= 0"
@@ -119,6 +123,7 @@ class FineWebDataModule:
             rank=self.rank,
             world_size=self.world_size,
             shuffle=True,
+            order_seed=self.order_seed,
         )
         self.train_dataset.set_epoch(self.epoch)
         dataloader = DataLoader(

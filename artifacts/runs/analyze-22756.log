@@ -1,0 +1,49 @@
+job 22756 on b-19-69 at Wed Nov  4 17:49:57 UTC 2026
+args: --original output/w0 --tuned output/stage1/pilot-nextlat-readout256-seed1234/step-000458 --name readout256-458
+commit: 78f16be 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  21%|██        | 45/218 [00:00<00:00, 436.45it/s]Loading weights:  41%|████      | 89/218 [00:00<00:00, 351.32it/s]Loading weights:  58%|█████▊    | 126/218 [00:00<00:00, 295.61it/s]Loading weights:  78%|███████▊  | 169/218 [00:00<00:00, 337.03it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 368.09it/s]
+Traceback (most recent call last):
+  File "/home/ar9799/NextLORA/.venv/lib/python3.13/site-packages/transformers/utils/hub.py", line 537, in cached_files
+    hf_hub_download(
+    ~~~~~~~~~~~~~~~^
+        path_or_repo_id,
+        ^^^^^^^^^^^^^^^^
+    ...<10 lines>...
+        tqdm_class=tqdm_class,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ar9799/NextLORA/.venv/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py", line 85, in _inner_fn
+    validate_repo_id(arg_value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/ar9799/NextLORA/.venv/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py", line 133, in validate_repo_id
+    raise HFValidationError(
+    ...<2 lines>...
+    )
+huggingface_hub.errors.HFValidationError: Repo id must be in the form 'repo_name' or 'namespace/repo_name': 'output/stage1/pilot-nextlat-readout256-seed1234/step-000458'. Use `repo_type` argument if needed.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ar9799/NextLORA/scripts/analyze.py", line 292, in <module>
+    main()
+    ~~~~^^
+  File "/home/ar9799/NextLORA/scripts/analyze.py", line 255, in main
+    tuned = load_model(args.tuned, args.original, device)
+  File "/home/ar9799/NextLORA/scripts/analyze.py", line 72, in load_model
+    model = AutoModelForCausalLM.from_pretrained(path, dtype=torch.float32, attn_implementation="sdpa")
+  File "/home/ar9799/NextLORA/.venv/lib/python3.13/site-packages/transformers/models/auto/auto_factory.py", line 308, in from_pretrained
+    maybe_adapter_path = find_adapter_config_file(pretrained_model_name_or_path, **adapter_kwargs)
+  File "/home/ar9799/NextLORA/.venv/lib/python3.13/site-packages/transformers/utils/peft_utils.py", line 82, in find_adapter_config_file
+    adapter_cached_filename = cached_file(
+        model_id,
+    ...<10 lines>...
+        _raise_exceptions_for_connection_errors=False,
+    )
+  File "/home/ar9799/NextLORA/.venv/lib/python3.13/site-packages/transformers/utils/hub.py", line 370, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+  File "/home/ar9799/NextLORA/.venv/lib/python3.13/site-packages/transformers/utils/hub.py", line 595, in cached_files
+    raise OSError(f"{e}") from e
+OSError: Repo id must be in the form 'repo_name' or 'namespace/repo_name': 'output/stage1/pilot-nextlat-readout256-seed1234/step-000458'. Use `repo_type` argument if needed.

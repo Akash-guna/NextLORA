@@ -1,0 +1,20 @@
+job 21840 on b-19-40 at Wed Nov  4 05:56:51 UTC 2026
+config: configs/stage1.yaml model.nextlat.mode=nextlat trainer.experiment_name=stage1-nextlat
+commit: cf66929 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+wandb: WARNING This integration is tested and supported for lightning Fabric 2.1.3.
+wandb: WARNING         Please report any issues to https://github.com/wandb/wandb/issues with the tag `lightning-fabric`.
+Using bfloat16 Automatic Mixed Precision (AMP)
+[rank: 0] Seed set to 1234
+run stage1-nextlat-seed1234-21840 | {'git_commit': 'cf66929', 'git_dirty': False, 'slurm_job_id': '21840', 'hostname': 'b-19-40', 'gpu': 'NVIDIA A100-SXM4-40GB', 'tokens_per_step': 131072}
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  11%|█         | 23/218 [00:00<00:00, 228.84it/s]Loading weights:  23%|██▎       | 51/218 [00:00<00:00, 255.70it/s]Loading weights:  38%|███▊      | 82/218 [00:00<00:00, 254.76it/s]Loading weights:  51%|█████     | 111/218 [00:00<00:00, 264.23it/s]Loading weights:  64%|██████▍   | 140/218 [00:00<00:00, 263.41it/s]Loading weights:  78%|███████▊  | 171/218 [00:00<00:00, 271.48it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 295.39it/s]
+wandb: WARNING The anonymous setting has no effect and will be removed in a future version.
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from /home/ar9799/.netrc.
+wandb: Currently logged in as: ar9799 (ar9799-new-york-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.31.0
+wandb: Run data is saved locally in /scratch/ar9799/wandb/wandb/run-20261104_060042-w78c50zd
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run stage1-nextlat-seed1234-21840
+wandb: ⭐️ View project at https://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora
+wandb: 🚀 View run at https://forge.coreweave.com/wandb/ar9799-new-york-university/nextlora/runs/w78c50zd

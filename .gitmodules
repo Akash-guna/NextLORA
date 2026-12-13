@@ -1,3 +1,6 @@
 [submodule "NextLat"]
 	path = NextLat
 	url = https://github.com/JaydenTeoh/NextLat.git
+[submodule "EAGLE"]
+	path = EAGLE
+	url = https://github.com/SafeAILab/EAGLE.git

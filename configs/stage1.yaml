@@ -1,0 +1,116 @@
+# Stage 1: three arms from W0 on Part B (300M tokens), sharing every setting below.
+# The arm is chosen on the command line, so the arms cannot drift apart:
+#   control (next-token loss only, shadow f_psi logs the NextLat losses):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=shadow trainer.experiment_name=stage1-control
+#   nextlat (next-token + NextLat losses):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=nextlat trainer.experiment_name=stage1-nextlat
+#   frozen (W0 frozen, only f_psi trained):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=frozen model.use_lora=false \
+#         trainer.gradient_checkpointing=false trainer.experiment_name=stage1-frozen
+#   eagle (extension: EAGLE's draft head, nextlora/models/eagle.py, trained by the frozen arm with
+#   EAGLE's loss weights; on W0, and on the NextLat model merged by scripts/merge_adapter.py):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=frozen model.use_lora=false \
+#         trainer.gradient_checkpointing=false model.nextlat.drafter=eagle model.nextlat.lambda_kl=0.1 \
+#         trainer.experiment_name=stage1-eagle-w0
+#     ... model.base_model=output/merged/stage1-nextlat-warm-seed1234 trainer.save_reference_outputs=false \
+#         trainer.report_reference_kl=false trainer.experiment_name=stage1-eagle-nextlat
+# Add seed=<n> for further seeds.
+#
+# Pilot (about 10% of Part B, one seed; run the control first so it builds the W0 reference cache):
+#   ... trainer.train_batches=229 lr_scheduler.warmup_iters=11 lr_scheduler.warmdown_iters=46 \
+#       trainer.val_interval=46 trainer.checkpoint_interval=46 trainer.experiment_name=pilot-<arm>
+seed: 1234
+
+model:
+  base_model: output/w0  # full fine-tuned W0 (float32), on scratch
+  block_size: 1024
+  use_lora: true
+  lora_r: 32
+  lora_alpha: 64  # alpha = 2r, as in Shuttleworth et al.
+  target_modules: all-linear
+  base_dtype: float32  # float32 weights everywhere; compute is bf16 via precision: bf16-mixed
+  nextlat:
+    mode: shadow  # nextlat | shadow (control) | frozen; set per arm on the command line
+    # NextLat's FineWeb settings (NextLat/config/fineweb/1B/nextlat_finewebedu_1b_100b_horizon1.yaml)
+    proj_factor: 1.6
+    lambda_mse: 1.0
+    lambda_kl: 1.0
+    horizon: 1
+    dynamics_lr: null  # null: f_psi uses optimizer.learning_rate; NextLat trains it from scratch at 4e-4
+    # Warm start for the nextlat arm: f_psi trained on W0 by the frozen arm (null: random f_psi, as
+    # in NextLat). A random f_psi cost +0.4 nats next-token loss within 20 steps in the pilot.
+    init_dynamics: null  # e.g. output/stage1/pilot-frozen-seed1234/dynamics.pt
+    # Or warm f_psi up inside the nextlat run: this many steps with the model frozen (as in the
+    # frozen arm) on the first training batches, then training starts from the first batch.
+    dynamics_warmup_steps: 0
+    # Readout protection (nextlat arm): remove f_psi's gradient into h along the output head's top
+    # readout_protect directions, so NextLat can only write history where the head reads weakly.
+    # 0: off (NextLat). Logged as readout_grad_frac, the share of that gradient removed.
+    readout_protect: 0
+    # NextLat at an intermediate layer (1-indexed decoder layer, 1..24): f_psi predicts that layer's
+    # output, and its predictions reach the output head through the layers above it (weights
+    # detached; each prediction attends to the real states before it), where the KL is taken.
+    # A list (e.g. [6,12,18,24]) gives each layer its own f_psi; the NextLat losses are averaged
+    # over the layers, so their total weight stays lambda. null: the final layer, as in NextLat.
+    # Horizon 1 only.
+    layer: null
+    # The drafter trained as f_psi: mlp is NextLat's f_psi; eagle is EAGLE's draft head (one Llama
+    # decoder layer that attends over the earlier (h, x) pairs; nextlora/models/eagle.py), for the
+    # strong-drafter baseline. EAGLE weights its loss 1 (smooth-L1) and 0.1 (soft cross-entropy):
+    # pass lambda_kl=0.1 with it. EAGLE adds uniform noise to its input states while training.
+    drafter: mlp
+    eagle_noise_std: 0.2  # eagle/train/main.py: std 0.2, scaled by 512 / sequence length
+
+trainer:
+  # 300M tokens / (128 rows * 1024 tokens) = 2288.8 steps
+  train_batches: 2288
+  val_batches: 4
+  val_interval: 229  # every 10%, with the snapshots
+  checkpoint_interval: 229  # adapter + f_psi snapshot every 10% (output/stage1/<arm>-seed<n>/step-*)
+  log_interval: 10
+  grad_clip: 1.0
+  gradient_checkpointing: true
+  save_final: true
+  out_dir: output/stage1/${trainer.experiment_name}-seed${seed}
+  # Next-token loss on W0's own training text: how fast W0's text-specific gains fade (forgetting)
+  extra_val:
+    part_a: data/fineweb/part_a/fineweb_train_000001.bin
+  # Logging (NextLat: WandbLogger + CSVLogger)
+  log_to_wandb: true
+  log_to_file: true
+  wandb_project: nextlora
+  wandb_entity: null  # null = your default wandb account
+  experiment_name: stage1-control
+  wandb_tags: [stage1]
+  # Drift from W0 on val (KL, top-1 agreement, entropy change); the cache is built once from W0
+  save_reference_outputs: true
+  report_reference_kl: true
+  reference_top_k: 100
+  reference_cache: output/ref_cache/w0-val4-bs128.pt
+  accelerator: cuda
+  precision: bf16-mixed
+
+data:
+  fineweb_data_path: data/fineweb/part_b
+  num_train_files: 1000
+  num_workers: 0
+  # 128 rows * 1024 tokens = ~131k tokens per optimizer step, as in W0
+  effective_batch_size: 128
+  # micro-batch 4: the NextLat losses materialize several (rows, 1024, 50272) float32 tensors;
+  # all arms use the same micro-batch. Check peak memory in the pilot and raise it if there is room.
+  gradient_accum_steps: 32
+  # Training data order. 0: NextLat's order, seeded by the epoch alone, so it is the same for every
+  # seed (a new seed then changes only the initialization). Another value shuffles the same data
+  # differently (extension): pass seed=<n> data.order_seed=<n> for a seed replicate. Val is unaffected.
+  order_seed: 0
+
+optimizer:
+  learning_rate: 2e-4  # placeholder: tune on the control in the pilot, then fix for every arm
+  weight_decay: 0.1  # f_psi only; the adapter has no weight decay (models/lora.py)
+  beta1: 0.9
+  beta2: 0.95
+
+lr_scheduler:
+  schedule: wsd
+  warmup_iters: 114  # ~5%
+  warmdown_iters: 458  # ~20%
