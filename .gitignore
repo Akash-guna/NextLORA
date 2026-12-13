@@ -1,17 +1,25 @@
+# Large local inputs and outputs (data shards, W0, adapters, reference caches)
 /data
-__pycache__/
 /output
 /logs/
-docs/revised_proposal.txt
-.gitignore
-.gitignore
-nextlora/eval/speculative.py
+
+# Python and tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
 .ipynb_checkpoints/
-*.png
-*.jpg
-*.zip
-*.txt
-*.md
+wandb/
+.DS_Store
+
+# Local-only files
+docs/revised_proposal.txt
+nextlora/eval/speculative.py
 /papers/
 /docs/
 /submission/*
+
+# Images and archives (figures are regenerated from artifacts/)
+*.png
+*.jpg
+*.zip

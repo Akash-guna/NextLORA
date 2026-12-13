@@ -8,21 +8,13 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-    "boto3>=1.43.118",
     "datasets==4.6.1",
-    "folium==0.16.0",
-    "gdown>=6.4.2",
     "lightning>=2.6.6",
     "lm-eval>=0.4.13",
-    "networkx==3.3",
     "omegaconf>=2.3.0",
-    "osmnx==1.9.3",
     "peft>=0.21.2",
-    "scikit-learn>=1.9.1",
-    "selenium>=4.51.0",
     "torch>=2.6.0",
     "transformers>=5.20.2",
-    "trl>=0.29.1",
     "wandb>=0.31.0",
 ]
 

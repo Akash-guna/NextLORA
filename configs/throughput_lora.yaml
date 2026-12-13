@@ -1,5 +1,5 @@
 # Short GPU run on the real model to measure tokens/s and peak memory before full runs.
-#   uv run python scripts/train_lora_base.py configs/throughput_lora.yaml
+#   uv run python scripts/train.py configs/throughput_lora.yaml
 # Try larger micro-batches with: data.effective_batch_size=32 data.gradient_accum_steps=2
 seed: 1234
 

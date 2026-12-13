@@ -6,7 +6,7 @@
 #   sbatch slurm/train.sbatch configs/throughput_lora.yaml
 #   sbatch slurm/train.sbatch configs/throughput_lora.yaml data.effective_batch_size=32
 # Override resources on the command line rather than editing this file, e.g.:
-#   sbatch --time=08:00:00 slurm/train.sbatch configs/control_lora.yaml
+#   sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=shadow
 #
 #SBATCH --job-name=nextlora-train
 #SBATCH --nodes=1
@@ -42,7 +42,7 @@ if [ -d "/scratch/$USER" ]; then
     # data/ and output/ hold the heavy files (shards, W0 ~7GB, adapters, reference caches)
     for dir in data output; do
         if [ ! -L "$dir" ]; then
-            echo "WARNING: $dir/ is not on scratch; run 'bash slurm/setup_scratch.sh' once to move it"
+            echo "WARNING: $dir/ is not on scratch; move it to /scratch/$USER/nextlora/$dir and symlink it here (see README)"
         fi
     done
 fi
