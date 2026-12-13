@@ -1,0 +1,102 @@
+job 75828 on b-19-33 at Sat Dec 12 22:45:58 UTC 2026
+args: --tuned output/stage1/stage1-nextlat-warm-seed1234 --name nextlat-warm
+commit: 2592f3f 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 26/218 [00:00<00:00, 218.97it/s]Loading weights:  22%|██▏       | 48/218 [00:00<00:00, 181.48it/s]Loading weights:  35%|███▍      | 76/218 [00:00<00:00, 216.26it/s]Loading weights:  45%|████▌     | 99/218 [00:00<00:00, 207.63it/s]Loading weights:  56%|█████▌    | 121/218 [00:00<00:00, 211.02it/s]Loading weights:  70%|██████▉   | 152/218 [00:00<00:00, 229.35it/s]Loading weights:  84%|████████▍ | 183/218 [00:00<00:00, 247.31it/s]Loading weights:  96%|█████████▋| 210/218 [00:00<00:00, 247.68it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 237.81it/s]
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6935.42it/s]
+168 adapted matrices in 168 groups (matrix); loaded (66s)
+uniform alpha 0.0: kl_ref 0.0000  f_psi kl 1.2591  (93s)
+uniform alpha 0.25: kl_ref 0.0064  f_psi kl 1.0094  (115s)
+uniform alpha 0.375: kl_ref 0.0141  f_psi kl 0.8953  (138s)
+uniform alpha 0.5: kl_ref 0.0248  f_psi kl 0.7991  (160s)
+uniform alpha 0.625: kl_ref 0.0387  f_psi kl 0.7226  (183s)
+uniform alpha 0.75: kl_ref 0.0557  f_psi kl 0.6616  (205s)
+uniform alpha 0.875: kl_ref 0.0759  f_psi kl 0.6131  (228s)
+uniform alpha 1.0: kl_ref 0.1000  f_psi kl 0.5757  (250s)
+  mu 3 step    0  f_psi mse 0.3531 kl 0.6697  kl_ref 0.0220  alpha mean 0.500 [0.500, 0.500]
+  mu 3 step   25  f_psi mse 0.3307 kl 0.7169  kl_ref 0.0591  alpha mean 0.636 [0.364, 0.743]
+  mu 3 step   50  f_psi mse 0.3708 kl 0.6259  kl_ref 0.0476  alpha mean 0.657 [0.304, 0.828]
+  mu 3 step   75  f_psi mse 0.3872 kl 0.7317  kl_ref 0.0636  alpha mean 0.657 [0.269, 0.852]
+  mu 3 step  100  f_psi mse 0.3200 kl 0.5836  kl_ref 0.0476  alpha mean 0.652 [0.231, 0.857]
+  mu 3 step  125  f_psi mse 0.3541 kl 0.6631  kl_ref 0.0491  alpha mean 0.677 [0.281, 0.878]
+  mu 3 step  150  f_psi mse 0.3736 kl 0.9536  kl_ref 0.0936  alpha mean 0.678 [0.281, 0.888]
+  mu 3 step  175  f_psi mse 0.3295 kl 0.5492  kl_ref 0.0446  alpha mean 0.656 [0.257, 0.891]
+  mu 3 step  200  f_psi mse 0.3178 kl 0.6425  kl_ref 0.0501  alpha mean 0.655 [0.263, 0.902]
+  mu 3 step  225  f_psi mse 0.3159 kl 0.5846  kl_ref 0.0436  alpha mean 0.652 [0.237, 0.909]
+  mu 3 step  250  f_psi mse 0.3344 kl 0.6081  kl_ref 0.0412  alpha mean 0.640 [0.232, 0.909]
+  mu 3 step  275  f_psi mse 0.3610 kl 0.6977  kl_ref 0.0547  alpha mean 0.641 [0.200, 0.915]
+  mu 3 step  299  f_psi mse 0.2935 kl 0.5755  kl_ref 0.0401  alpha mean 0.628 [0.194, 0.922]
+mu 3: kl_ref 0.0492 cost +0.0456 f_psi kl 0.6779 (uniform at the same KL: 0.6850) (373s)
+  mu 6 step    0  f_psi mse 0.3531 kl 0.6697  kl_ref 0.0220  alpha mean 0.500 [0.500, 0.500]
+  mu 6 step   25  f_psi mse 0.3648 kl 0.8316  kl_ref 0.0367  alpha mean 0.486 [0.277, 0.729]
+  mu 6 step   50  f_psi mse 0.4175 kl 0.7301  kl_ref 0.0256  alpha mean 0.471 [0.186, 0.790]
+  mu 6 step   75  f_psi mse 0.4327 kl 0.8407  kl_ref 0.0364  alpha mean 0.473 [0.152, 0.800]
+  mu 6 step  100  f_psi mse 0.3577 kl 0.6681  kl_ref 0.0281  alpha mean 0.457 [0.120, 0.824]
+  mu 6 step  125  f_psi mse 0.3927 kl 0.7445  kl_ref 0.0281  alpha mean 0.483 [0.120, 0.844]
+  mu 6 step  150  f_psi mse 0.4087 kl 1.0797  kl_ref 0.0545  alpha mean 0.485 [0.121, 0.858]
+  mu 6 step  175  f_psi mse 0.3680 kl 0.6161  kl_ref 0.0266  alpha mean 0.467 [0.114, 0.880]
+  mu 6 step  200  f_psi mse 0.3528 kl 0.7170  kl_ref 0.0293  alpha mean 0.466 [0.097, 0.879]
+  mu 6 step  225  f_psi mse 0.3529 kl 0.6597  kl_ref 0.0247  alpha mean 0.457 [0.089, 0.889]
+  mu 6 step  250  f_psi mse 0.3731 kl 0.6888  kl_ref 0.0232  alpha mean 0.445 [0.089, 0.886]
+  mu 6 step  275  f_psi mse 0.4020 kl 0.7934  kl_ref 0.0305  alpha mean 0.460 [0.086, 0.901]
+  mu 6 step  299  f_psi mse 0.3261 kl 0.6405  kl_ref 0.0236  alpha mean 0.441 [0.082, 0.909]
+mu 6: kl_ref 0.0283 cost +0.0256 f_psi kl 0.7657 (uniform at the same KL: 0.7795) (493s)
+  mu 12 step    0  f_psi mse 0.3531 kl 0.6697  kl_ref 0.0220  alpha mean 0.500 [0.500, 0.500]
+  mu 12 step   25  f_psi mse 0.4027 kl 1.0163  kl_ref 0.0183  alpha mean 0.359 [0.252, 0.668]
+  mu 12 step   50  f_psi mse 0.4651 kl 0.8569  kl_ref 0.0127  alpha mean 0.319 [0.147, 0.714]
+  mu 12 step   75  f_psi mse 0.4799 kl 0.9809  kl_ref 0.0181  alpha mean 0.318 [0.113, 0.716]
+  mu 12 step  100  f_psi mse 0.3986 kl 0.7815  kl_ref 0.0143  alpha mean 0.310 [0.089, 0.733]
+  mu 12 step  125  f_psi mse 0.4365 kl 0.8496  kl_ref 0.0139  alpha mean 0.319 [0.080, 0.753]
+  mu 12 step  150  f_psi mse 0.4495 kl 1.2527  kl_ref 0.0264  alpha mean 0.315 [0.075, 0.766]
+  mu 12 step  175  f_psi mse 0.4117 kl 0.7078  kl_ref 0.0138  alpha mean 0.309 [0.071, 0.789]
+  mu 12 step  200  f_psi mse 0.3905 kl 0.8119  kl_ref 0.0150  alpha mean 0.314 [0.062, 0.778]
+  mu 12 step  225  f_psi mse 0.3914 kl 0.7528  kl_ref 0.0123  alpha mean 0.300 [0.057, 0.780]
+  mu 12 step  250  f_psi mse 0.4155 kl 0.7876  kl_ref 0.0117  alpha mean 0.294 [0.052, 0.765]
+  mu 12 step  275  f_psi mse 0.4435 kl 0.8986  kl_ref 0.0153  alpha mean 0.307 [0.045, 0.785]
+  mu 12 step  299  f_psi mse 0.3642 kl 0.7266  kl_ref 0.0121  alpha mean 0.291 [0.040, 0.796]
+mu 12: kl_ref 0.0141 cost +0.0122 f_psi kl 0.8778 (uniform at the same KL: 0.8951) (614s)
+  mu 25 step    0  f_psi mse 0.3531 kl 0.6697  kl_ref 0.0220  alpha mean 0.500 [0.500, 0.500]
+  mu 25 step   25  f_psi mse 0.4283 kl 1.2010  kl_ref 0.0090  alpha mean 0.291 [0.232, 0.455]
+  mu 25 step   50  f_psi mse 0.5049 kl 0.9984  kl_ref 0.0052  alpha mean 0.218 [0.138, 0.453]
+  mu 25 step   75  f_psi mse 0.5237 kl 1.1432  kl_ref 0.0069  alpha mean 0.197 [0.105, 0.504]
+  mu 25 step  100  f_psi mse 0.4371 kl 0.9239  kl_ref 0.0055  alpha mean 0.185 [0.087, 0.516]
+  mu 25 step  125  f_psi mse 0.4778 kl 0.9675  kl_ref 0.0053  alpha mean 0.187 [0.077, 0.513]
+  mu 25 step  150  f_psi mse 0.4893 kl 1.4454  kl_ref 0.0103  alpha mean 0.189 [0.071, 0.532]
+  mu 25 step  175  f_psi mse 0.4566 kl 0.8365  kl_ref 0.0054  alpha mean 0.182 [0.062, 0.547]
+  mu 25 step  200  f_psi mse 0.4271 kl 0.9249  kl_ref 0.0059  alpha mean 0.178 [0.057, 0.534]
+  mu 25 step  225  f_psi mse 0.4285 kl 0.8636  kl_ref 0.0049  alpha mean 0.174 [0.052, 0.547]
+  mu 25 step  250  f_psi mse 0.4546 kl 0.9006  kl_ref 0.0046  alpha mean 0.168 [0.048, 0.496]
+  mu 25 step  275  f_psi mse 0.4836 kl 1.0170  kl_ref 0.0062  alpha mean 0.181 [0.043, 0.566]
+  mu 25 step  299  f_psi mse 0.4019 kl 0.8356  kl_ref 0.0048  alpha mean 0.171 [0.039, 0.571]
+mu 25: kl_ref 0.0055 cost +0.0042 f_psi kl 1.0115 (uniform at the same KL: 1.0472) (734s)
+
+f_psi: the run own; groups: matrix
+                 kl_ref   cost     f_psi_kl  f_psi_mse   uniform f_psi_kl at same kl_ref / same cost
+uniform 0.000    0.0000  +0.0000  1.2591    0.5332
+uniform 0.250    0.0064  +0.0044  1.0094    0.4564
+uniform 0.375    0.0141  +0.0113  0.8953    0.4200
+uniform 0.500    0.0248  +0.0214  0.7991    0.3866
+uniform 0.625    0.0387  +0.0348  0.7226    0.3575
+uniform 0.750    0.0557  +0.0513  0.6616    0.3324
+uniform 0.875    0.0759  +0.0711  0.6131    0.3111
+uniform 1.000    0.1000  +0.0948  0.5757    0.2932
+learned mu 3     0.0492  +0.0456  0.6779    0.3430     0.6850 / 0.6825
+learned mu 6     0.0283  +0.0256  0.7657    0.3815     0.7795 / 0.7750
+learned mu 12    0.0141  +0.0122  0.8778    0.4250     0.8951 / 0.8873
+learned mu 25    0.0055  +0.0042  1.0115    0.4670     1.0472 / 1.0236
+
+mu 3 alphas, mean by layer: 0:0.61 1:0.61 2:0.52 3:0.55 4:0.62 5:0.61 6:0.57 7:0.59 8:0.55 9:0.52 10:0.55 11:0.56 12:0.51 13:0.57 14:0.54 15:0.65 16:0.69 17:0.75 18:0.74 19:0.78 20:0.71 21:0.78 22:0.75 23:0.73
+mu 3 alphas, mean by module: q_proj:0.68 k_proj:0.61 v_proj:0.44 o_proj:0.58 gate_proj:0.69 up_proj:0.66 down_proj:0.72
+
+mu 6 alphas, mean by layer: 0:0.43 1:0.54 2:0.31 3:0.37 4:0.41 5:0.41 6:0.34 7:0.41 8:0.39 9:0.32 10:0.35 11:0.35 12:0.30 13:0.37 14:0.32 15:0.46 16:0.47 17:0.59 18:0.56 19:0.61 20:0.55 21:0.62 22:0.57 23:0.55
+mu 6 alphas, mean by module: q_proj:0.50 k_proj:0.46 v_proj:0.25 o_proj:0.39 gate_proj:0.51 up_proj:0.47 down_proj:0.51
+
+mu 12 alphas, mean by layer: 0:0.19 1:0.37 2:0.23 3:0.27 4:0.29 5:0.26 6:0.18 7:0.30 8:0.26 9:0.21 10:0.21 11:0.21 12:0.17 13:0.24 14:0.19 15:0.31 16:0.28 17:0.41 18:0.39 19:0.43 20:0.38 21:0.44 22:0.39 23:0.36
+mu 12 alphas, mean by module: q_proj:0.32 k_proj:0.29 v_proj:0.14 o_proj:0.25 gate_proj:0.39 up_proj:0.33 down_proj:0.33
+
+mu 25 alphas, mean by layer: 0:0.11 1:0.20 2:0.10 3:0.16 4:0.17 5:0.15 6:0.11 7:0.18 8:0.14 9:0.12 10:0.14 11:0.12 12:0.10 13:0.14 14:0.11 15:0.19 16:0.16 17:0.25 18:0.23 19:0.26 20:0.23 21:0.27 22:0.24 23:0.21
+mu 25 alphas, mean by module: q_proj:0.19 k_proj:0.17 v_proj:0.08 o_proj:0.15 gate_proj:0.22 up_proj:0.18 down_proj:0.19
+
+wrote artifacts/analysis/nextlat-warm-learned-alpha.json (734s)
+finished at Sat Dec 12 23:00:54 UTC 2026
