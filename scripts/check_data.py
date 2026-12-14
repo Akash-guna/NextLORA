@@ -23,6 +23,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("data_path", help="Folder with fineweb_train_*.bin and fineweb_val_000000.bin")
     parser.add_argument("--seq_len", type=int, default=1024)
+    parser.add_argument("--tokenizer", default=BASE_MODEL, help="tokenizer used to decode rows (EOS must be 50256)")
     args = parser.parse_args()
 
     fabric = L.Fabric(accelerator="cpu", devices=1)
@@ -39,7 +40,7 @@ def main() -> None:
         }
     )
     data = FineWebDataModule(fabric, config)
-    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
+    tokenizer = AutoTokenizer.from_pretrained(args.tokenizer)
     assert tokenizer.eos_token_id == EOS_ID, f"unexpected EOS id {tokenizer.eos_token_id}"
 
     print(f"train files: {[f.name for f in data.train_files]}")
