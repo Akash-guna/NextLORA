@@ -19,13 +19,8 @@ import torch
 from peft import LoraConfig, get_peft_model
 from transformers import LlamaConfig, LlamaForCausalLM
 
-from nextlora.models.lora import (
-    EOS_ID,
-    TARGET_MODULES,
-    LoRAModel,
-    document_attention_mask,
-    document_position_ids,
-)
+from nextlora.models.finetune import EOS_ID, document_attention_mask, document_position_ids
+from nextlora.models.lora import TARGET_MODULES, LoRAModel
 
 VOCAB_SIZE = 50272
 

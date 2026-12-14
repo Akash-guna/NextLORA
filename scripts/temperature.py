@@ -1,11 +1,13 @@
 """
-Temperature check: how much of a model's next-token cost is miscalibration that one scalar fixes.
+Temperature check: how much of a model's next-token cost is miscalibration that one scalar fixes
+(the paper: a fitted temperature recovers only 0.7-2.8% of the cost).
 
     sbatch slurm/temperature.sbatch \
         --models control=output/stage1/stage1-control-seed1234 \
                  nextlat=output/stage1/stage1-nextlat-warm-seed1234 \
                  nextlat-half=output/stage1/stage1-nextlat-warm-seed1234@0.5 \
-        --name stage1-warm
+                 nextlat-cold-1832=output/stage1/stage1-nextlat-seed1234/step-001832 \
+        --name stage1
 
 For each model (a LoRA adapter merged into --original in float32; "path@alpha" scales the update,
 W = W0 + alpha * dW), logits on the val rows are divided by every temperature in a grid. Even rows
@@ -17,14 +19,13 @@ is the reference for the cost. Writes artifacts/analysis/<name>-temperature.json
 import argparse
 import json
 import time
-from contextlib import nullcontext
 from pathlib import Path
 
 import torch
 import torch.nn.functional as F
 
-from analyze import load_model, packed_rows
-from intervene import restore, run, scale_update
+from nextlora.eval.edits import scale_update
+from nextlora.eval.scoring import device_and_autocast, load_model, packed_rows, run
 
 
 def parse_args():
@@ -75,8 +76,7 @@ def score(model, temps: torch.Tensor, args, autocast, device) -> dict:
 
 def main() -> None:
     args = parse_args()
-    device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    autocast = (lambda: torch.autocast("cuda", dtype=torch.bfloat16)) if device.type == "cuda" else nullcontext
+    device, autocast = device_and_autocast(args.device)
     temps = torch.linspace(args.t_min, args.t_max, args.t_steps, dtype=torch.float64)
     one = int(torch.argmin((temps - 1.0).abs()))
     start = time.perf_counter()

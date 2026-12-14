@@ -35,7 +35,7 @@ from pathlib import Path
 
 import torch
 
-from analyze import load_model
+from nextlora.eval.scoring import load_model
 
 
 def parse_args():

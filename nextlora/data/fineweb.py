@@ -1,12 +1,15 @@
-# Adapted from https://github.com/KellerJordan/modded-nanogpt
+"""
+Packed FineWeb-Edu rows, as NextLat loads them (NextLat/data/fineweb/, adapted from
+https://github.com/KellerJordan/modded-nanogpt): .bin shards of GPT-2 token ids with EOS after
+every document, cut into block_size rows at shuffled offsets.
+"""
 
-import torch
 import random
 from pathlib import Path
-from torch.utils.data import IterableDataset, DataLoader
-from transformers import GPT2TokenizerFast
-import lightning as L  # Fabric
 
+import lightning as L  # Fabric
+import torch
+from torch.utils.data import DataLoader, IterableDataset
 
 
 def _load_data_shard(file: Path):
@@ -35,14 +38,6 @@ class FineWebIterableDataset(IterableDataset):
         # Another value gives a different order of the same data (extension, for seed replicates).
         self.order_seed = order_seed
         self.epoch = 0  # default
-
-        self.tokens_per_file = 100_000_000
-        self.total_tokens = len(self.files) * self.tokens_per_file
-
-    def __len__(self):
-        num_sequences = self.total_tokens // self.seq_len
-        sequences_per_rank = num_sequences // self.world_size
-        return sequences_per_rank
 
     def set_epoch(self, epoch):
         self.epoch = epoch
@@ -74,9 +69,7 @@ class FineWebIterableDataset(IterableDataset):
 
 
 class FineWebDataModule:
-    """
-    Data Module for FineWebEdu dataset.
-    """
+    """Train rows (shuffled) and val rows (fixed order) from data.fineweb_data_path."""
 
     def __init__(self, fabric: L.Fabric, config):
         self.fabric = fabric
@@ -84,9 +77,6 @@ class FineWebDataModule:
         self.num_train_files = config.data.num_train_files
         self.batch_size = config.data.device_batch_size
         self.seq_len = config.model.block_size
-
-        self.tokenizer = GPT2TokenizerFast.from_pretrained("gpt2")
-        self.vocab_size = self.tokenizer.vocab_size
 
         self.train_files = sorted(self.data_dir.glob("fineweb_train_*.bin"))
         self.train_files = self.train_files[
@@ -108,13 +98,6 @@ class FineWebDataModule:
         self.num_workers = config.data.num_workers
 
         assert self.num_workers >= 0, "num_workers must be >= 0"
-
-    def set_epoch(self, epoch: int):
-        self.epoch = epoch
-        if self.train_dataset is not None:
-            self.train_dataset.set_epoch(epoch)
-        if self.val_dataset is not None:
-            self.val_dataset.set_epoch(epoch)
 
     def train_dataloader(self):
         self.train_dataset = FineWebIterableDataset(
@@ -154,14 +137,3 @@ class FineWebDataModule:
             drop_last=True,
         )
         return self.fabric.setup_dataloaders(dataloader)
-
-    def update_config(self, config):
-        config.model.vocab_size = self.vocab_size
-
-    def get_tokenizer(self):
-        return self.tokenizer
-
-    def prepare_batch(self, batch):
-        return batch["input_ids"]
-
-

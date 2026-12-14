@@ -1,17 +1,18 @@
 """
 Zero-shot benchmarks (lm-eval) for W0, the control and scaled NextLat adapters: what a perplexity
-cost means downstream (mid-term feedback, Question 3).
+cost means downstream (Table 8, Figure 9), and after intruder removal (Table 4).
 
     sbatch slurm/benchmarks.sbatch \
         --models w0=output/w0 \
                  control=output/stage1/stage1-control-seed1234 \
+                 nextlat-quarter=output/stage1/stage1-nextlat-warm-seed1234@0.25 \
                  nextlat-half=output/stage1/stage1-nextlat-warm-seed1234@0.5 \
+                 nextlat-three-quarters=output/stage1/stage1-nextlat-warm-seed1234@0.75 \
                  nextlat=output/stage1/stage1-nextlat-warm-seed1234 \
         --name stage1
 
 Models as in speculative.py: a LoRA adapter dir merged into --original in float32 ("dir@alpha":
-W = W0 + alpha * dW; "dir@<alphas json>": a strength per layer matrix, from scripts/learn_alpha.py),
-or a full model dir (output/w0 is W0 itself).
+W = W0 + alpha * dW), or a full model dir (output/w0 is W0 itself).
 
 Intruder removal, as in scripts/intervene.py: "dir#intruders:<eps>" removes every top-k singular
 direction of the merged W whose best |cos| with W0 is below eps; "dir#random:<eps>" removes the
@@ -53,8 +54,8 @@ from pathlib import Path
 import torch
 from transformers import AutoTokenizer
 
-from analyze import load_model
-from intervene import remove, scale_update, select_edits, top_directions
+from nextlora.eval.edits import remove, scale_update, select_edits, top_directions
+from nextlora.eval.scoring import device_and_autocast, load_model
 
 METRICS = ("acc", "acc_norm")
 
@@ -63,7 +64,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--original", default="output/w0", help="starting model (Stage 1: W0)")
     parser.add_argument("--models", nargs="+", required=True,
-                        help="name=dir, name=dir@alpha, name=dir@alphas.json or name=dir#intruders|random:eps[:update]; "
+                        help="name=dir, name=dir@alpha or name=dir#intruders|random:eps[:update]; "
                              "the first model is the reference for paired differences")
     parser.add_argument("--name", required=True)
     parser.add_argument("--k", type=int, default=10, help="top singular vectors checked per matrix (intruder removal)")
@@ -80,17 +81,16 @@ def parse_args():
 
 
 def parse_spec(spec: str):
-    """name=dir[@alpha | @alphas.json][#intruders|random:eps[:direction|update]] -> name, path, scale, alpha, removal."""
+    """name=dir[@alpha][#intruders|random:eps[:direction|update]] -> name, path, alpha, removal."""
     name, path = spec.split("=", 1)
     path, removal = path.split("#", 1) if "#" in path else (path, None)
-    path, scale = (path.rsplit("@", 1)[0], path.rsplit("@", 1)[1]) if "@" in path else (path, "1.0")
-    alpha = json.loads(Path(scale).read_text())["alphas"] if scale.endswith(".json") else float(scale)
+    path, alpha = (path.rsplit("@", 1)[0], float(path.rsplit("@", 1)[1])) if "@" in path else (path, 1.0)
     if removal is not None:
         which, eps, *mode = removal.split(":")
         removal = {"set": which, "eps": float(eps), "mode": mode[0] if mode else "direction"}
         assert which in ("intruders", "random") and len(mode) <= 1 and removal["mode"] in ("direction", "update"), spec
         assert alpha == 1.0, f"{spec}: intruder removal applies to the unscaled model"
-    return name, path, scale, alpha, removal
+    return name, path, alpha, removal
 
 
 def removal_edits(info, removal: dict, args) -> list:
@@ -103,8 +103,8 @@ def removal_edits(info, removal: dict, args) -> list:
             return edits[removal["set"]]
 
 
-def build(path: str, alpha: float | dict, original, args, device):
-    """The model at `path` (W0 + alpha * dW for an adapter; alpha per matrix if a dict), float32 on `device`."""
+def build(path: str, alpha: float, original, args, device):
+    """The model at `path` (W0 + alpha * dW for an adapter), float32 on `device`."""
     if not (Path(path) / "adapter_config.json").exists():
         if Path(path).resolve() == Path(args.original).resolve():
             return original
@@ -156,7 +156,7 @@ def paired(reference: str, other: str) -> dict:
 
 def main() -> None:
     args = parse_args()
-    device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
+    device, _ = device_and_autocast(args.device)
     start = time.perf_counter()
     tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, add_bos_token=True)
     assert tokenizer.encode("a")[0] == tokenizer.eos_token_id, "contexts must start with EOS, as in training"
@@ -164,10 +164,10 @@ def main() -> None:
 
     results, directions = {}, {}
     for spec in args.models:
-        name, path, scale, alpha, removal = parse_spec(spec)
+        name, path, alpha, removal = parse_spec(spec)
         model = build(path, alpha, original, args, device)
-        record = {"path": path, "alpha": alpha if isinstance(alpha, float) else scale}
-        label = f"alpha {alpha if isinstance(alpha, float) else 'per matrix'}"
+        record = {"path": path, "alpha": alpha}
+        label = f"alpha {alpha}"
         if removal is not None:
             assert model is not original, f"{spec}: removal needs a fine-tuned model, not --original"
             if path not in directions:  # SVDs of the unedited merged model, shared by its removal variants

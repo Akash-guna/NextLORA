@@ -1,15 +1,8 @@
-from peft import LoraConfig, TaskType, get_peft_model
 import torch
+from peft import LoraConfig, TaskType, get_peft_model
 
-# Masking helpers and EOS_ID live in finetune.py; re-exported here for existing imports
-from nextlora.models.finetune import (  # noqa: F401
-    EOS_ID,
-    FinetuneModel,
-    document_attention_mask,
-    document_position_ids,
-)
+from nextlora.models.finetune import FinetuneModel
 
-#TODO: As moving forward, consider adding support for selective LoRA Depending on theory on where compression happens vs sharpness happens.
 TARGET_MODULES = {
             "attention": ["q_proj", "k_proj", "v_proj", "o_proj"] ,
             "mlp": ["gate_proj", "up_proj", "down_proj"],

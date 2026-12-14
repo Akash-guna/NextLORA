@@ -7,7 +7,10 @@ utils/speculative_sampling.py) with greedy decoding (NextLat's spec_eval_top_k =
                  control=output/stage1/stage1-control-seed1234 \
                  nextlat=output/stage1/stage1-nextlat-warm-seed1234 \
                  nextlat-half=output/stage1/stage1-nextlat-warm-seed1234@0.5 \
+                 nextlat-quarter=output/stage1/stage1-nextlat-warm-seed1234@0.25 \
         --name stage1
+
+(Tables 8-9, Figure 10. The EAGLE rows come from the same script, run by slurm/submit_eagle.sh.)
 
 Each round: the model's next token from the last hidden state is the first draft (position 1, the
 model's own prediction), then f_psi is rolled forward gamma - 1 steps on its own predicted states,
@@ -33,15 +36,13 @@ Writes artifacts/analysis/<name>-speculative.json.
 import argparse
 import json
 import time
-from contextlib import nullcontext
 from pathlib import Path
 
 import torch
 
-from analyze import load_model
-from intervene import run, scale_update
-from tradeoff import refit_dynamics
 from nextlora.data.fineweb import _load_data_shard
+from nextlora.eval.edits import scale_update
+from nextlora.eval.scoring import device_and_autocast, load_model, run
 from nextlora.models.eagle import load_drafter
 from nextlora.models.finetune import EOS_ID
 
@@ -49,7 +50,7 @@ from nextlora.models.finetune import EOS_ID
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--original", default="output/w0")
-    parser.add_argument("--models", nargs="+", required=True, help="name=dir or name=dir@alpha")
+    parser.add_argument("--models", nargs="+", required=True, help="name=dir, name=dir@alpha or name=target+drafter_dir")
     parser.add_argument("--name", required=True)
     parser.add_argument("--val", default="data/fineweb/part_a/fineweb_val_000000.bin")
     parser.add_argument("--prompts", type=int, default=64)
@@ -57,11 +58,6 @@ def parse_args():
     parser.add_argument("--new-tokens", type=int, default=256)
     parser.add_argument("--gamma", type=int, default=6, help="drafted tokens per round (NextLat: 6)")
     parser.add_argument("--check-exact", type=int, default=2, help="prompts compared with plain greedy decoding")
-    parser.add_argument("--refit-steps", type=int, default=0,
-                        help="for scaled adapters (alpha != 1): fit f_psi to the scaled model first, model frozen")
-    parser.add_argument("--refit-rows", type=int, default=4)
-    parser.add_argument("--refit-lr", type=float, default=5e-5)
-    parser.add_argument("--train", default="data/fineweb/part_b/fineweb_train_000001.bin", help="rows for the f_psi re-fit")
     parser.add_argument("--block-size", type=int, default=1024)
     parser.add_argument("--proj-factor", type=float, default=1.6)
     parser.add_argument("--output-dir", default="artifacts/analysis")
@@ -139,8 +135,7 @@ def greedy_generate(model, prompt, new_tokens: int, autocast):
 
 def main() -> None:
     args = parse_args()
-    device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    autocast = (lambda: torch.autocast("cuda", dtype=torch.bfloat16)) if device.type == "cuda" else nullcontext
+    device, autocast = device_and_autocast(args.device)
     start = time.perf_counter()
     prompts = [p.to(device) for p in collect_prompts(args.val, args.prompts, args.prompt_tokens)]
     print(f"{len(prompts)} prompts of {args.prompt_tokens} tokens; {args.new_tokens} new tokens; gamma {args.gamma}")
@@ -161,14 +156,10 @@ def main() -> None:
             model = load_model(path, args.original, device)  # a full model, e.g. a merged adapter
         else:
             model = original  # frozen arm: W0 with its own f_psi
+        # a scaled adapter (alpha != 1) drafts with the run's own f_psi, trained on the alpha = 1 model
         state = torch.load(Path(drafter_path) / "dynamics.pt", map_location="cpu", weights_only=True)
         eagle = "fc.weight" in state
-        if alpha != 1.0 and args.refit_steps > 0:
-            # the run's f_psi was trained on the alpha = 1 model's states; fit it to the scaled model
-            assert not eagle, "re-fitting is implemented for f_psi"
-            dynamics = refit_dynamics(model, state, args, autocast, device)
-        else:
-            dynamics = load_drafter(state, model.config, args.proj_factor).to(device).eval()
+        dynamics = load_drafter(state, model.config, args.proj_factor).to(device).eval()
 
         stats = {"proposed_by_pos": [0] * args.gamma, "accepted_by_pos": [0] * args.gamma, "rounds": 0}
         exact, t0 = [], time.perf_counter()
@@ -183,7 +174,6 @@ def main() -> None:
         results[name] = {
             "path": path, "alpha": alpha,
             "drafter": "eagle" if eagle else "f_psi", "drafter_path": drafter_path,
-            "f_psi_refit_steps": args.refit_steps if alpha != 1.0 else 0,
             "acceptance_rate": accepted2 / max(proposed2, 1),
             "avg_accepted_tokens_per_step": accepted2 / max(stats["rounds"], 1),
             "tokens_per_verification": generated / max(stats["rounds"], 1),

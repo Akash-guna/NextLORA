@@ -1,7 +1,10 @@
 """
 NextLat (Teoh et al., 2026) added post hoc to a pretrained model: the latent dynamics model f_psi
-and its losses, ported from NextLat/models/model_nextlat.py with the same stop-gradients
-(target state detached, teacher distribution detached, lm_head weight detached for the student).
+(the paper's p_psi, "the dynamics model" or "the drafter") and its losses, ported from
+NextLat/models/model_nextlat.py with the same stop-gradients (target state detached, teacher
+distribution detached, lm_head weight detached for the student). mse_loss is NextLat's smooth-L1
+next-state loss (the paper's next-state error), kl_loss its KL (next-state KL), and lambda_mse,
+lambda_kl and horizon are NextLat's lambda_next-h, lambda_KL and d.
 
 The three Stage 1 arms share this code through `mode`:
   - "nextlat": LoRA adapter trained with the next-token + NextLat losses (f_psi attached)
@@ -314,10 +317,6 @@ class NextLatMixin:
         layers = self.nextlat_layers
         return layers[0] if len(layers) == 1 and layers[0] != self.num_layers else None
 
-    def _dynamics(self, i):
-        """f_psi for the i-th layer of nextlat_layers."""
-        return self.dynamics if len(self.nextlat_layers) == 1 else _unwrap(self.dynamics)[i]
-
     def latent_states(self, batch):
         """(forward outputs, {layer: f_psi's input states}) for each NextLat layer."""
         if self.nextlat_layers == [self.num_layers]:
@@ -325,6 +324,10 @@ class NextLatMixin:
         else:
             out, captured = self._forward_capturing(batch)
         return out, {l: out["hidden_states"] if l == self.num_layers else captured[l - 1] for l in self.nextlat_layers}
+
+    def _dynamics(self, i):
+        """f_psi for the i-th layer of nextlat_layers."""
+        return self.dynamics if len(self.nextlat_layers) == 1 else _unwrap(self.dynamics)[i]
 
     @torch.no_grad()
     def _readout_basis(self, device):
