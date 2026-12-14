@@ -1,0 +1,28 @@
+job 76534 on b-19-86 at Sun Dec 13 03:59:03 UTC 2026
+args: --tuned output/stage1/stage1-nextlat-warm-seed1234 --name nextlat-warm-refit300 --refit-steps 300
+commit: 5901f68 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  11%|█         | 24/218 [00:00<00:00, 237.78it/s]Loading weights:  25%|██▍       | 54/218 [00:00<00:00, 264.07it/s]Loading weights:  37%|███▋      | 81/218 [00:00<00:00, 262.48it/s]Loading weights:  52%|█████▏    | 114/218 [00:00<00:00, 262.80it/s]Loading weights:  65%|██████▍   | 141/218 [00:00<00:00, 242.31it/s]Loading weights:  76%|███████▌  | 166/218 [00:00<00:00, 236.24it/s]Loading weights:  88%|████████▊ | 191/218 [00:00<00:00, 239.38it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 256.67it/s]
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6962.93it/s]
+168 adapted matrices in 168 groups (matrix); loaded (56s)
+uniform alpha 0.0: kl_ref 0.0000  f_psi kl 1.3212  (153s)
+uniform alpha 0.25: kl_ref 0.0064  f_psi kl 1.1132  (245s)
+uniform alpha 0.375: kl_ref 0.0141  f_psi kl 1.0147  (337s)
+uniform alpha 0.5: kl_ref 0.0248  f_psi kl 0.9284  (429s)
+uniform alpha 0.625: kl_ref 0.0387  f_psi kl 0.8561  (522s)
+uniform alpha 0.75: kl_ref 0.0557  f_psi kl 0.7940  (614s)
+uniform alpha 0.875: kl_ref 0.0759  f_psi kl 0.7436  (706s)
+uniform alpha 1.0: kl_ref 0.1000  f_psi kl 0.7010  (799s)
+  mu 3 step    0  f_psi mse 0.3531 kl 0.6697  kl_ref 0.0220  alpha mean 0.500 [0.500, 0.500]
+  mu 3 step   25  f_psi mse 0.3307 kl 0.7174  kl_ref 0.0591  alpha mean 0.637 [0.364, 0.743]
+  mu 3 step   50  f_psi mse 0.3708 kl 0.6257  kl_ref 0.0476  alpha mean 0.652 [0.303, 0.827]
+  mu 3 step   75  f_psi mse 0.3874 kl 0.7322  kl_ref 0.0636  alpha mean 0.652 [0.270, 0.851]
+  mu 3 step  100  f_psi mse 0.3201 kl 0.5833  kl_ref 0.0476  alpha mean 0.647 [0.235, 0.857]
+  mu 3 step  125  f_psi mse 0.3542 kl 0.6631  kl_ref 0.0489  alpha mean 0.671 [0.285, 0.878]
+  mu 3 step  150  f_psi mse 0.3736 kl 0.9545  kl_ref 0.0935  alpha mean 0.673 [0.256, 0.888]
+  mu 3 step  175  f_psi mse 0.3295 kl 0.5493  kl_ref 0.0445  alpha mean 0.653 [0.251, 0.891]
+  mu 3 step  200  f_psi mse 0.3179 kl 0.6424  kl_ref 0.0503  alpha mean 0.650 [0.221, 0.902]
+  mu 3 step  225  f_psi mse 0.3159 kl 0.5849  kl_ref 0.0436  alpha mean 0.648 [0.234, 0.909]
+  mu 3 step  250  f_psi mse 0.3344 kl 0.6083  kl_ref 0.0411  alpha mean 0.637 [0.229, 0.909]
+[2026-12-13T04:14:43.047] error: *** JOB 76534 ON b-19-86 CANCELLED AT 2026-12-13T04:14:43 DUE to SIGNAL Terminated ***

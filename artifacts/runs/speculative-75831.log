@@ -1,0 +1,19 @@
+job 75831 on b-19-31 at Sun Dec 13 00:37:58 UTC 2026
+args: --models frozen-continued=output/stage1/stage1-frozen-continued-seed1234 frozen=output/stage1/stage1-frozen-seed1234 nextlat=output/stage1/stage1-nextlat-warm-seed1234 --name stage1-frozen-continued
+commit: a2f501c 
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+64 prompts of 512 tokens; 256 new tokens; gamma 6
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  19%|█▉        | 41/218 [00:00<00:00, 397.43it/s]Loading weights:  37%|███▋      | 81/218 [00:00<00:00, 375.09it/s]Loading weights:  55%|█████▍    | 119/218 [00:00<00:00, 330.50it/s]Loading weights:  70%|███████   | 153/218 [00:00<00:00, 333.82it/s]Loading weights:  92%|█████████▏| 200/218 [00:00<00:00, 374.33it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 382.64it/s]
+frozen-continued: acceptance (pos 2+) 0.252, accepted per step 1.245, tokens per pass 3.235, by pos [1.0, 0.693, 0.327, 0.147, 0.061, 0.026], exact [1.0, 1.0] (399s)
+frozen: acceptance (pos 2+) 0.235, accepted per step 1.161, tokens per pass 3.151, by pos [1.0, 0.675, 0.305, 0.119, 0.047, 0.023], exact [1.0, 1.0] (758s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 5926.73it/s]
+nextlat: acceptance (pos 2+) 0.436, accepted per step 2.156, tokens per pass 4.144, by pos [1.0, 0.869, 0.656, 0.375, 0.187, 0.083], exact [1.0, 1.0] (1044s)
+
+model              alpha   acceptance(pos2+)  accepted/step  tokens/pass
+frozen-continued    1.00   0.252              1.245          3.235
+frozen              1.00   0.235              1.161          3.151
+nextlat             1.00   0.436              2.156          4.144
+
+wrote artifacts/analysis/stage1-frozen-continued-speculative.json (1044s)
+finished at Sun Dec 13 00:56:36 UTC 2026
