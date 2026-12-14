@@ -1,23 +1,0 @@
-job 13342 on b-19-11 at Wed Oct 28 03:37:18 UTC 2026
-config: configs/throughput_lora.yaml 
-commit: a5814e9 
-name, memory.total [MiB], driver_version
-NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
-Using bfloat16 Automatic Mixed Precision (AMP)
-[rank: 0] Seed set to 1234
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  17%|█▋        | 37/218 [00:00<00:00, 324.33it/s]Loading weights:  38%|███▊      | 82/218 [00:00<00:00, 345.83it/s]Loading weights:  59%|█████▊    | 128/218 [00:00<00:00, 374.51it/s]Loading weights:  76%|███████▌  | 166/218 [00:00<00:00, 374.48it/s]Loading weights:  94%|█████████▍| 206/218 [00:00<00:00, 379.87it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 392.22it/s]
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-LoRA model initialized with config: LoraConfig(task_type=<TaskType.CAUSAL_LM: 'CAUSAL_LM'>, peft_type=<PeftType.LORA: 'LORA'>, auto_mapping=None, peft_version='0.21.2', base_model_name_or_path='HuggingFaceFW/ablation-model-fineweb-edu', revision=None, inference_mode=False, r=32, target_modules={'up_proj', 'v_proj', 'k_proj', 'o_proj', 'q_proj', 'gate_proj', 'down_proj'}, exclude_modules=None, lora_alpha=64, lora_dropout=0, fan_in_fan_out=False, bias='none', use_rslora=False, modules_to_save=None, init_lora_weights=True, layers_to_transform=None, layers_pattern=None, rank_pattern={}, alpha_pattern={}, megatron_config=None, megatron_core='megatron.core', trainable_token_indices=None, loftq_config={}, eva_config=None, corda_config=None, lora_ga_config=None, use_dora=False, velora_config=None, alora_invocation_tokens=None, use_qalora=False, qalora_group_size=16, monteclora_config=None, layer_replication=None, runtime_config=LoraRuntimeConfig(ephemeral_gpu_offload=False), lora_bias=False, target_parameters=None, use_bdlora=None, arrow_config=None, kasa_config=None, ensure_weight_tying=False)
-Trainable Parameters
-trainable params: 36,175,872 || all params: 1,749,846,016 || trainable%: 2.0674
-param group: 336 tensors, weight_decay=0.0, lr=0.0002
-step 0 | {'val/loss': 2.36490797996521, 'val/ppl': 10.643059397751527}
-step 10 | loss 2.3372 | ppl 10.35 | lr 1.80e-04 | grad_norm 0.118 | tok/s 10,356 | peak_mem 33.8GB
-step 20 | loss 2.3719 | ppl 10.72 | lr 2.00e-04 | grad_norm 0.121 | tok/s 11,361 | peak_mem 33.8GB
-step 30 | loss 2.3164 | ppl 10.14 | lr 2.00e-04 | grad_norm 0.099 | tok/s 11,352 | peak_mem 33.8GB
-step 40 | loss 2.2525 | ppl 9.51 | lr 2.00e-04 | grad_norm 0.113 | tok/s 11,355 | peak_mem 33.8GB
-step 50 | loss 2.3148 | ppl 10.12 | lr 2.00e-04 | grad_norm 0.105 | tok/s 11,345 | peak_mem 33.8GB
-step 60 | loss 2.3122 | ppl 10.10 | lr 2.00e-04 | grad_norm 0.100 | tok/s 11,345 | peak_mem 33.8GB
-step 60 | final | {'val/loss': 2.365212619304657, 'val/ppl': 10.646302186251548}
-saved LoRA adapter to output/throughput-lora
-finished at Wed Oct 28 03:40:23 UTC 2026

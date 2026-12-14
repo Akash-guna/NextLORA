@@ -1,22 +1,17 @@
-# Stage 1: three arms from W0 on Part B (300M tokens), sharing every setting below.
-# The arm is chosen on the command line, so the arms cannot drift apart:
-#   control (next-token loss only, shadow f_psi logs the NextLat losses):
-#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=shadow trainer.experiment_name=stage1-control
-#   nextlat (next-token + NextLat losses):
-#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=nextlat trainer.experiment_name=stage1-nextlat
+# Stage 1: the arms trained from W0 on Part B (300M tokens), sharing every setting below. The arm
+# and the run's name are set on the command line, so the arms cannot drift apart. README.md lists
+# every run of the paper (main runs, second seeds, matched budget, pilots, EAGLE) with its command.
+#   control (next-token loss only; a shadow f_psi logs the NextLat losses):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=shadow \
+#         trainer.gradient_checkpointing=false trainer.experiment_name=stage1-control
 #   frozen (W0 frozen, only f_psi trained):
-#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=frozen model.use_lora=false \
-#         trainer.gradient_checkpointing=false trainer.experiment_name=stage1-frozen
-#   eagle (extension: EAGLE's draft head, nextlora/models/eagle.py, trained by the frozen arm with
-#   EAGLE's loss weights; on W0, and on the NextLat model merged by scripts/merge_adapter.py):
-#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=frozen model.use_lora=false \
-#         trainer.gradient_checkpointing=false model.nextlat.drafter=eagle model.nextlat.lambda_kl=0.1 \
-#         trainer.experiment_name=stage1-eagle-w0
-#     ... model.base_model=output/merged/stage1-nextlat-warm-seed1234 trainer.save_reference_outputs=false \
-#         trainer.report_reference_kl=false trainer.experiment_name=stage1-eagle-nextlat
-# Add seed=<n> for further seeds.
-#
-# Pilot (about 10% of Part B, one seed; run the control first so it builds the W0 reference cache):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=frozen \
+#         model.use_lora=false trainer.experiment_name=stage1-frozen
+#   NextLat (next-token + NextLat losses; f_psi warm-started from the frozen arm):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=nextlat \
+#         model.nextlat.init_dynamics=output/stage1/stage1-frozen-seed1234/dynamics.pt \
+#         trainer.gradient_checkpointing=false trainer.experiment_name=stage1-nextlat-warm
+# A second seed: add seed=2 data.order_seed=2. Pilots (229 steps, about 10% of Part B):
 #   ... trainer.train_batches=229 lr_scheduler.warmup_iters=11 lr_scheduler.warmdown_iters=46 \
 #       trainer.val_interval=46 trainer.checkpoint_interval=46 trainer.experiment_name=pilot-<arm>
 seed: 1234

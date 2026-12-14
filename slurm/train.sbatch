@@ -1,12 +1,12 @@
 #!/bin/bash
 # Run a training config on one GPU.
 #
-# Submit from the repo root (logs/ must exist before sbatch opens the log file):
+# Submit from the repo root (logs/ must exist before sbatch opens the log file); every argument
+# goes to scripts/train.py (a config, then key=value overrides). The README lists each run.
 #   mkdir -p logs
-#   sbatch slurm/train.sbatch configs/throughput_lora.yaml
-#   sbatch slurm/train.sbatch configs/throughput_lora.yaml data.effective_batch_size=32
-# Override resources on the command line rather than editing this file, e.g.:
-#   sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=shadow
+#   sbatch --time=08:00:00 slurm/train.sbatch configs/w0.yaml
+#   sbatch --time=10:00:00 slurm/train.sbatch configs/stage1.yaml model.nextlat.mode=shadow \
+#       trainer.gradient_checkpointing=false trainer.experiment_name=stage1-control
 #
 #SBATCH --job-name=nextlora-train
 #SBATCH --nodes=1

@@ -1,19 +1,0 @@
-job 14020 on b-19-71 at Wed Oct 28 22:05:32 UTC 2026
-config: configs/w0_memtest.yaml data.effective_batch_size=8 data.gradient_accum_steps=1
-commit: 99326b3 (uncommitted changes)
-name, memory.total [MiB], driver_version
-NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
-Using bfloat16 Automatic Mixed Precision (AMP)
-[rank: 0] Seed set to 1234
-run w0-memtest-seed1234-14020 | {'git_commit': '99326b3', 'git_dirty': True, 'slurm_job_id': '14020', 'hostname': 'b-19-71', 'gpu': 'NVIDIA A100-SXM4-40GB', 'tokens_per_step': 8192}
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<02:28,  1.46it/s]Loading weights:  17%|█▋        | 36/218 [00:00<00:02, 61.49it/s]Loading weights:  26%|██▌       | 57/218 [00:01<00:02, 58.73it/s]Loading weights:  33%|███▎      | 71/218 [00:01<00:02, 65.73it/s]Loading weights:  38%|███▊      | 83/218 [00:01<00:02, 66.46it/s]Loading weights:  43%|████▎     | 94/218 [00:01<00:02, 58.93it/s]Loading weights:  47%|████▋     | 103/218 [00:01<00:01, 60.22it/s]Loading weights:  51%|█████     | 111/218 [00:02<00:01, 60.45it/s]Loading weights:  55%|█████▌    | 120/218 [00:02<00:01, 62.48it/s]Loading weights:  59%|█████▉    | 129/218 [00:02<00:01, 62.80it/s]Loading weights:  63%|██████▎   | 138/218 [00:02<00:01, 63.21it/s]Loading weights:  67%|██████▋   | 147/218 [00:02<00:01, 60.52it/s]Loading weights:  72%|███████▏  | 156/218 [00:02<00:00, 62.12it/s]Loading weights:  76%|███████▌  | 165/218 [00:02<00:00, 60.07it/s]Loading weights:  80%|███████▉  | 174/218 [00:03<00:00, 62.12it/s]Loading weights:  84%|████████▍ | 183/218 [00:03<00:00, 63.47it/s]Loading weights:  88%|████████▊ | 192/218 [00:03<00:00, 62.73it/s]Loading weights:  92%|█████████▏| 201/218 [00:03<00:00, 64.03it/s]Loading weights:  96%|█████████▋| 210/218 [00:03<00:00, 65.83it/s]Loading weights: 100%|██████████| 218/218 [00:03<00:00, 60.36it/s]
-Finetune model initialized
-Trainable Parameters:  1713670144
-param group: 169 tensors, weight_decay=0.1, lr=2e-05
-param group: 49 tensors, weight_decay=0.0, lr=2e-05
-step 0 | val/loss 2.181 | val/next_token_loss 2.181 | val/ppl 8.854 | tokens_seen 0
-step 10 | loss 2.342 | next_token_loss 2.342 | ppl 10.4 | lr 2e-05 | grad_norm 1.394 | grad_norm_max 1.572 | clip_frac 1 | tokens_per_sec 7214 | steps_per_sec 0.8806 | tokens_seen 81920 | peak_mem_gb 31.94
-step 20 | loss 2.303 | next_token_loss 2.303 | ppl 10 | lr 2e-05 | grad_norm 1.495 | grad_norm_max 1.549 | clip_frac 1 | tokens_per_sec 8186 | steps_per_sec 0.9993 | tokens_seen 163840 | peak_mem_gb 31.94
-step 30 | loss 2.3 | next_token_loss 2.3 | ppl 9.974 | lr 2e-05 | grad_norm 1.417 | grad_norm_max 1.599 | clip_frac 1 | tokens_per_sec 8173 | steps_per_sec 0.9977 | tokens_seen 245760 | peak_mem_gb 31.94
-step 30 | final | val/loss 2.187 | val/next_token_loss 2.187 | val/ppl 8.904 | tokens_seen 245760
-finished at Wed Oct 28 22:07:23 UTC 2026

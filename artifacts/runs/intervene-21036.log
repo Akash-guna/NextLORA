@@ -1,24 +1,0 @@
-job 21036 on b-19-63 at Wed Nov  4 01:21:20 UTC 2026
-args: --tuned output/stage1/pilot-nextlat-warm-seed1234 --name pilot-nextlat-warm
-commit: 2d16c53 
-name, memory.total [MiB], driver_version
-NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  20%|██        | 44/218 [00:00<00:00, 405.34it/s]Loading weights:  39%|███▉      | 85/218 [00:00<00:00, 366.71it/s]Loading weights:  59%|█████▉    | 129/218 [00:00<00:00, 397.52it/s]Loading weights:  78%|███████▊  | 170/218 [00:00<00:00, 355.25it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 387.35it/s]
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6274.24it/s]
-loaded models and SVDs (179s)
-intruders removed (eps 0.7, n=5) done (233s)
-random top-k removed (eps 0.7, n=5) done (252s)
-intruders removed (eps 0.8, n=14) done (271s)
-random top-k removed (eps 0.8, n=14) done (291s)
-
-condition                                    loss    cost    entropy  kl_ref  f_psi_mse f_psi_kl  rank   loss@1   loss@512+
-starting model                               2.3232 +0.0000 2.3303  0.0000  0.6785    2.0786  1647.5 5.0739  2.2338
-fine-tuned                                   2.4686 +0.1454 2.7256  0.1445  0.3395    1.1158  1402.6 5.1591  2.3922
-intruders removed (eps 0.7, n=5)             2.4740 +0.1508 2.7468  0.1497  0.3397    1.1204  1404.3 5.1628  2.3974
-random top-k removed (eps 0.7, n=5)          2.4637 +0.1404 2.6964  0.1400  0.3558    1.1484  1418.8 5.1564  2.3860
-intruders removed (eps 0.8, n=14)            2.4907 +0.1675 2.7235  0.1665  0.3558    1.1505  1414.5 5.2762  2.4136
-random top-k removed (eps 0.8, n=14)         2.5712 +0.2479 2.2567  0.2472  0.4081    1.2160  1431.9 5.4072  2.4927
-update halved                                2.3587 +0.0355 2.4586  0.0357  0.4765    1.4782  1529.6 5.0919  2.2722
-
-wrote artifacts/analysis/pilot-nextlat-warm-intervene.json (310s)
-finished at Wed Nov  4 01:27:39 UTC 2026

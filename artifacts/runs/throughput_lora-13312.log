@@ -1,28 +1,0 @@
-job 13312 on b-19-75 at Wed Oct 28 03:09:18 UTC 2026
-config: configs/throughput_lora.yaml 
-commit: 48de563 
-name, memory.total [MiB], driver_version
-NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
-   Building nextlora @ file:///home/ar9799/NextLORA
-      Built nextlora @ file:///home/ar9799/NextLORA
-Uninstalled 1 package in 36ms
-Installed 1 package in 100ms
-Using bfloat16 Automatic Mixed Precision (AMP)
-You are using a CUDA device ('NVIDIA A100-SXM4-40GB') that has Tensor Cores. To properly utilize them, you should set `torch.set_float32_matmul_precision('medium' | 'high')` which will trade-off precision for performance. For more details, read https://pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html#torch.set_float32_matmul_precision
-[rank: 0] Seed set to 1234
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<02:17,  1.58it/s]Loading weights:  14%|█▍        | 30/218 [00:00<00:03, 50.94it/s]Loading weights:  20%|█▉        | 43/218 [00:00<00:02, 59.30it/s]Loading weights:  25%|██▍       | 54/218 [00:01<00:02, 64.53it/s]Loading weights:  29%|██▉       | 64/218 [00:01<00:02, 64.52it/s]Loading weights:  33%|███▎      | 73/218 [00:01<00:02, 63.60it/s]Loading weights:  37%|███▋      | 81/218 [00:01<00:02, 62.91it/s]Loading weights:  41%|████      | 89/218 [00:01<00:02, 61.75it/s]Loading weights:  44%|████▍     | 96/218 [00:01<00:02, 59.23it/s]Loading weights:  47%|████▋     | 103/218 [00:01<00:02, 54.73it/s]Loading weights:  51%|█████     | 111/218 [00:02<00:01, 54.30it/s]Loading weights:  55%|█████▌    | 120/218 [00:02<00:01, 57.63it/s]Loading weights:  59%|█████▉    | 129/218 [00:02<00:01, 59.84it/s]Loading weights:  63%|██████▎   | 138/218 [00:02<00:01, 58.67it/s]Loading weights:  67%|██████▋   | 145/218 [00:02<00:01, 59.64it/s]Loading weights:  70%|███████   | 153/218 [00:02<00:01, 64.41it/s]Loading weights:  73%|███████▎  | 160/218 [00:02<00:00, 60.62it/s]Loading weights:  77%|███████▋  | 167/218 [00:02<00:00, 58.55it/s]Loading weights:  80%|███████▉  | 174/218 [00:03<00:00, 57.07it/s]Loading weights:  84%|████████▍ | 183/218 [00:03<00:00, 59.67it/s]Loading weights:  88%|████████▊ | 192/218 [00:03<00:00, 61.58it/s]Loading weights:  92%|█████████▏| 201/218 [00:03<00:00, 61.00it/s]Loading weights:  96%|█████████▋| 210/218 [00:03<00:00, 61.73it/s]Loading weights: 100%|██████████| 218/218 [00:03<00:00, 58.62it/s]
-LoRA model initialized with config: LoraConfig(task_type=<TaskType.CAUSAL_LM: 'CAUSAL_LM'>, peft_type=<PeftType.LORA: 'LORA'>, auto_mapping=None, peft_version='0.21.2', base_model_name_or_path='HuggingFaceFW/ablation-model-fineweb-edu', revision=None, inference_mode=False, r=32, target_modules={'down_proj', 'gate_proj', 'k_proj', 'up_proj', 'v_proj', 'o_proj', 'q_proj'}, exclude_modules=None, lora_alpha=64, lora_dropout=0, fan_in_fan_out=False, bias='none', use_rslora=False, modules_to_save=None, init_lora_weights=True, layers_to_transform=None, layers_pattern=None, rank_pattern={}, alpha_pattern={}, megatron_config=None, megatron_core='megatron.core', trainable_token_indices=None, loftq_config={}, eva_config=None, corda_config=None, lora_ga_config=None, use_dora=False, velora_config=None, alora_invocation_tokens=None, use_qalora=False, qalora_group_size=16, monteclora_config=None, layer_replication=None, runtime_config=LoraRuntimeConfig(ephemeral_gpu_offload=False), lora_bias=False, target_parameters=None, use_bdlora=None, arrow_config=None, kasa_config=None, ensure_weight_tying=False)
-Trainable Parameters
-trainable params: 36,175,872 || all params: 1,749,846,016 || trainable%: 2.0674
-param group: 336 tensors, weight_decay=0.0, lr=0.0002
-step 0 | {'val/loss': 2.365006983280182, 'val/ppl': 10.644113148074874}
-step 10 | loss 2.3371 | ppl 10.35 | lr 1.80e-04 | grad_norm 0.117 | tok/s 9,912 | peak_mem 37.9GB
-step 20 | loss 2.3718 | ppl 10.72 | lr 2.00e-04 | grad_norm 0.121 | tok/s 10,800 | peak_mem 37.9GB
-step 30 | loss 2.3163 | ppl 10.14 | lr 2.00e-04 | grad_norm 0.099 | tok/s 10,801 | peak_mem 37.9GB
-step 40 | loss 2.2524 | ppl 9.51 | lr 2.00e-04 | grad_norm 0.113 | tok/s 10,803 | peak_mem 37.9GB
-step 50 | loss 2.3146 | ppl 10.12 | lr 2.00e-04 | grad_norm 0.105 | tok/s 10,803 | peak_mem 37.9GB
-step 60 | loss 2.3122 | ppl 10.10 | lr 2.00e-04 | grad_norm 0.100 | tok/s 10,803 | peak_mem 37.9GB
-step 60 | final | {'val/loss': 2.3652811646461487, 'val/ppl': 10.647031965681732}
-saved LoRA adapter to output/throughput-lora
-finished at Wed Oct 28 03:12:47 UTC 2026

@@ -1,20 +1,0 @@
-job 27428 on b-19-39 at Tue Nov 10 04:12:36 UTC 2026
-args: --tuned output/stage1/pilot-nextlat-lambda0.1-seed1234 --name pilot-lambda0.1 --refit-steps 0 --alphas 0 1
-commit: f593af8 
-name, memory.total [MiB], driver_version
-NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 34/218 [00:00<00:00, 267.04it/s]Loading weights:  38%|███▊      | 83/218 [00:00<00:00, 365.68it/s]Loading weights:  56%|█████▌    | 121/218 [00:00<00:00, 347.84it/s]Loading weights:  74%|███████▍  | 162/218 [00:00<00:00, 355.06it/s]Loading weights:  91%|█████████ | 198/218 [00:00<00:00, 343.87it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 366.07it/s]
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 7181.18it/s]
-loaded, SVDs done; 0 intruder directions in 0 matrices at eps 0.7 (184s)
-uniform alpha 0.0 done (208s)
-uniform alpha 1.0 done (228s)
-intruder-preserving alpha 0.0 done (249s)
-
-f_psi: the run own; intruders at eps 0.7
-family                alpha   cost     cost%   compression%  f_psi_mse  entropy  rank    kl_ref
-uniform                0.00  +0.0000     0.0          0.0   0.6721     2.3303  1647.5  0.0000
-uniform                1.00  +0.0095   100.0        100.0   0.5685     2.3809  1592.8  0.0112
-intruder-preserving    0.00  +0.0000     0.0          0.0   0.6721     2.3303  1647.5  0.0000
-
-wrote artifacts/analysis/pilot-lambda0.1-tradeoff.json (250s)
-finished at Tue Nov 10 04:17:44 UTC 2026

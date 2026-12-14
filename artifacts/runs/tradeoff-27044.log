@@ -1,11 +1,0 @@
-job 27044 on b-19-24 at Mon Nov  9 17:08:32 UTC 2026
-args: --tuned output/stage1/stage1-nextlat-warm-seed1234 --name nextlat-warm --refit-steps 300
-commit: 95f95f9 
-name, memory.total [MiB], driver_version
-NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  20%|█▉        | 43/218 [00:00<00:00, 428.12it/s]Loading weights:  39%|███▉      | 86/218 [00:00<00:00, 410.94it/s]Loading weights:  59%|█████▊    | 128/218 [00:00<00:00, 373.13it/s]Loading weights:  78%|███████▊  | 169/218 [00:00<00:00, 379.51it/s]Loading weights:  95%|█████████▌| 208/218 [00:00<00:00, 374.39it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 394.42it/s]
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 5341.94it/s]
-loaded, SVDs done; 22 intruder directions in 12 matrices at eps 0.7 (180s)
-[W1109 17:13:23.629937035 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 824180736 bytes (free: 225181696, total: 42430300160).
-uniform alpha 0.0 done (256s)
-[2026-11-09T17:14:08.677] error: *** JOB 27044 ON b-19-24 CANCELLED AT 2026-11-09T17:14:08 DUE to SIGNAL Terminated ***
