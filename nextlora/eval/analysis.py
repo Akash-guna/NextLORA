@@ -1,12 +1,7 @@
 """
-Offline comparison of a fine-tuned model with the model it started from (W0 against the original
-checkpoint, or a Stage 1 arm against W0).
-
-Weights: intruder dimensions and the size and rank of the update, per weight matrix (float32).
-Hidden states: paired statistics of both models on the same tokens, per layer: linear CKA,
-effective rank, and a held-out ridge probe of how well one model's hidden states predict the
-other's (if the fine-tuned model lost information the starting model had, predicting the
-starting model from the fine-tuned one gets worse than the reverse).
+Weight and position statistics for comparing a fine-tuned model with the model it started from:
+intruder dimensions and the size and rank of each weight update (Shuttleworth et al., 2024), the
+effective rank used for hidden states (as NextLat computes it), and document-position buckets.
 """
 
 import torch
@@ -55,84 +50,6 @@ def compare_weights(w0: torch.Tensor, wt: torch.Tensor, k: int = 10, eps: float 
     }
 
 
-class PairedStats:
-    """
-    Running sums of hidden states x (fine-tuned model) and y (starting model) for the same tokens,
-    in float64, with a constant 1 appended so means come out of the same matrices.
-    Tokens go to one of two halves: the ridge probe is fit on half 0 and scored on half 1.
-    """
-
-    def __init__(self, dim: int, device):
-        shape = (dim + 1, dim + 1)
-        self.dim = dim
-        self.n = [0, 0]
-        self.xx = [torch.zeros(shape, dtype=torch.float64, device=device) for _ in range(2)]
-        self.yy = [torch.zeros(shape, dtype=torch.float64, device=device) for _ in range(2)]
-        self.xy = [torch.zeros(shape, dtype=torch.float64, device=device) for _ in range(2)]
-
-    def add(self, x: torch.Tensor, y: torch.Tensor, half: int) -> None:
-        """x, y: (N, dim) hidden states of the two models for the same N tokens."""
-        ones = x.new_ones(x.shape[0], 1)
-        x = torch.cat([x, ones], dim=1).double()
-        y = torch.cat([y, ones], dim=1).double()
-        self.n[half] += x.shape[0]
-        self.xx[half] += x.T @ x
-        self.yy[half] += y.T @ y
-        self.xy[half] += x.T @ y
-
-    def covariances(self):
-        """Centered covariances over both halves: C_xx, C_yy, C_xy (each dim x dim)."""
-        n, d = sum(self.n), self.dim
-        xx, yy, xy = (m[0] + m[1] for m in (self.xx, self.yy, self.xy))
-        mean_x, mean_y = xx[:d, d] / n, yy[:d, d] / n
-        cxx = xx[:d, :d] / n - torch.outer(mean_x, mean_x)
-        cyy = yy[:d, :d] / n - torch.outer(mean_y, mean_y)
-        cxy = xy[:d, :d] / n - torch.outer(mean_x, mean_y)
-        return cxx, cyy, cxy
-
-    def summary(self, ridge: float = 1e-3) -> dict:
-        cxx, cyy, cxy = self.covariances()
-        x_to_y = ridge_r2(self.xx, self.xy, self.yy, self.n, ridge)
-        y_to_x = ridge_r2(self.yy, [m.T for m in self.xy], self.xx, self.n, ridge)
-        return {
-            "tokens": sum(self.n),
-            # linear CKA (Kornblith et al., 2019) from feature covariances
-            "cka": (cxy.norm() ** 2 / (cxx.norm() * cyy.norm())).item(),
-            "effective_rank_tuned": effective_rank(torch.linalg.eigvalsh(cxx).clamp_min(0).sqrt()),
-            "effective_rank_ref": effective_rank(torch.linalg.eigvalsh(cyy).clamp_min(0).sqrt()),
-            "r2_tuned_to_ref": x_to_y["r2"],
-            "r2_ref_to_tuned": y_to_x["r2"],
-            "r2_dim_tuned_to_ref": x_to_y["r2_mean_dim"],
-            "r2_dim_ref_to_tuned": y_to_x["r2_mean_dim"],
-        }
-
-
-def ridge_r2(aa, ab, bb, n, ridge: float) -> dict:
-    """
-    Held-out R^2 of a ridge regression (with intercept) predicting b from a, fit on half 0 and
-    scored on half 1. aa, ab, bb: per-half augmented sums of [a,1][a,1]^T, [a,1][b,1]^T, [b,1][b,1]^T.
-    The penalty is ridge * (mean feature variance) per token, and the intercept is not penalized.
-    Returns the variance-weighted R^2 and the mean of per-dimension R^2.
-    """
-    d = aa[0].shape[0] - 1
-    fit = aa[0]
-    mean = fit[:d, d] / n[0]
-    var = (fit.diagonal()[:d] / n[0] - mean**2).clamp_min(0)
-    penalty = torch.zeros(d + 1, dtype=fit.dtype, device=fit.device)
-    penalty[:d] = ridge * var.mean() * n[0]
-    coef = torch.linalg.solve(fit + torch.diag(penalty), ab[0][:, :d])  # (d + 1, d)
-
-    eval_aa, eval_ab, eval_bb = aa[1], ab[1][:, :d], bb[1]
-    # per output dim j: sum (b_j - [a,1] coef_j)^2, expanded in the sums
-    sse = eval_bb.diagonal()[:d] - 2 * (coef * eval_ab).sum(0) + ((eval_aa @ coef) * coef).sum(0)
-    sst = eval_bb.diagonal()[:d] - eval_bb[:d, d] ** 2 / n[1]
-    varying = sst > 1e-8 * sst.mean()  # skip (near-)constant dims in the per-dim mean
-    return {
-        "r2": (1 - sse.sum() / sst.sum()).item(),
-        "r2_mean_dim": (1 - sse[varying] / sst[varying]).mean().item(),
-    }
-
-
 def position_bucket(pos: torch.Tensor) -> torch.Tensor:
     """Document position -> log2 bucket: 0 -> 0 (EOS, starts a document), 1 -> 1, 2-3 -> 2, 4-7 -> 3, ..."""
     return torch.where(pos == 0, 0, torch.floor(torch.log2(pos.clamp_min(1).float())).long() + 1)
@@ -142,3 +59,10 @@ def bucket_label(bucket: int) -> str:
     if bucket <= 1:
         return str(bucket)
     return f"{2 ** (bucket - 1)}-{2**bucket - 1}"
+
+
+def module_of(name: str):
+    """'model.layers.3.self_attn.q_proj.weight' -> (3, 'q_proj'); embedding -> (None, 'embed_tokens')."""
+    parts = name.split(".")
+    layer = int(parts[parts.index("layers") + 1]) if "layers" in parts else None
+    return layer, parts[-2]

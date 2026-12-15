@@ -1,72 +1,0 @@
-job 20995 on b-19-24 at Wed Nov  4 00:15:47 UTC 2026
-args: --original output/w0 --tuned output/stage1/pilot-control-seed1234 --name pilot-control
-commit: 448daed 
-name, memory.total [MiB], driver_version
-NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 49/218 [00:00<00:00, 471.98it/s]Loading weights:  44%|████▍     | 97/218 [00:00<00:00, 468.88it/s]Loading weights:  66%|██████▌   | 144/218 [00:00<00:00, 402.94it/s]Loading weights:  85%|████████▌ | 186/218 [00:00<00:00, 397.08it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 443.92it/s]
-Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 7043.39it/s]
-loaded output/w0 and output/stage1/pilot-control-seed1234 (58s)
-weights done (332s)
-hidden states done (367s)
-
-=== weights (intruders: top-k singular vectors with max |cos| < eps)
-  all: {'matrices': 169, 'intruders_left': 0, 'intruders_right': 0, 'mean_rel_change': 0.013420843081163055}
-  embed_tokens   intruders L/R    0/   0  mean rel change 0.000e+00
-  q_proj         intruders L/R    0/   0  mean rel change 1.060e-02
-  k_proj         intruders L/R    0/   0  mean rel change 1.060e-02
-  v_proj         intruders L/R    0/   0  mean rel change 1.687e-02
-  o_proj         intruders L/R    0/   0  mean rel change 1.877e-02
-  gate_proj      intruders L/R    0/   0  mean rel change 1.458e-02
-  up_proj        intruders L/R    0/   0  mean rel change 1.502e-02
-  down_proj      intruders L/R    0/   0  mean rel change 8.072e-03
-
-=== hidden states (tuned vs ref, per layer)
-  layer  cka      erank_ref  erank_tuned  r2_tuned->ref  r2_ref->tuned
-      0  1.00000     1785.9       1785.9        1.00000        1.00000
-      1  0.99996     1640.0       1640.3        0.99987        0.99987
-      2  0.99993     1532.4       1532.9        0.99988        0.99988
-      3  0.99993     1648.1       1648.5        0.99981        0.99981
-      4  0.99985     1693.9       1694.2        0.99970        0.99970
-      5  0.99839     1303.3       1303.4        0.99865        0.99863
-      6  0.99840     1398.6       1398.3        0.99867        0.99865
-      7  0.99889     1270.2       1270.0        0.99912        0.99911
-      8  0.99891     1356.6       1356.5        0.99913        0.99911
-      9  0.99891     1438.2       1438.0        0.99912        0.99911
-     10  0.99894     1493.1       1492.8        0.99913        0.99912
-     11  0.99910     1529.5       1529.3        0.99918        0.99917
-     12  0.99917     1580.2       1579.8        0.99918        0.99918
-     13  0.99969     1584.0       1583.4        0.99939        0.99939
-     14  0.99972     1623.1       1622.6        0.99937        0.99937
-     15  0.99971     1656.8       1656.5        0.99933        0.99932
-     16  0.99972     1699.7       1699.3        0.99927        0.99927
-     17  0.99972     1731.2       1730.9        0.99920        0.99920
-     18  0.99972     1754.0       1753.8        0.99914        0.99914
-     19  0.99973     1777.6       1777.6        0.99907        0.99907
-     20  0.99972     1796.0       1796.1        0.99901        0.99901
-     21  0.99971     1812.0       1812.2        0.99894        0.99894
-     22  0.99968     1818.4       1818.6        0.99889        0.99889
-     23  0.99958     1812.1       1812.4        0.99883        0.99883
-     24  0.99964     1808.9       1809.2        0.99850        0.99850
-
-=== outputs on the first split
-  tokens=2.6189e+05  loss_ref=2.3232  loss_tuned=2.3232  entropy_ref=2.3303  entropy_tuned=2.3292  kl_ref_to_tuned=0.0019044  top1_agree=0.97618  frac_tokens_worse=0.50029
-  positions   tokens    loss_ref  loss_tuned  ent_ref  ent_tuned  kl
-          0      240     6.4309      6.4286   6.3335     6.2706  0.00111
-          1      496     5.0739      5.0803   5.2061     5.2130  0.00729
-        2-3      992     4.1551      4.1564   4.1544     4.1514  0.00229
-        4-7     1982     3.4694      3.4702   3.4435     3.4409  0.00218
-       8-15     3940     2.9739      2.9756   2.9597     2.9607  0.00215
-      16-31     7782     2.5823      2.5816   2.6017     2.6027  0.00212
-      32-63    15174     2.4624      2.4630   2.4448     2.4443  0.00184
-     64-127    28850     2.3448      2.3451   2.3432     2.3424  0.00189
-    128-255    50346     2.2745      2.2746   2.2901     2.2884  0.00184
-    256-511    73818     2.2649      2.2644   2.2746     2.2730  0.00182
-   512-1023    78268     2.2338      2.2338   2.2414     2.2406  0.00196
-
-=== loss by split
-  val      ref 2.3232  tuned 2.3232  delta -0.0000
-  part_a   ref 2.2548  tuned 2.2552  delta +0.0004
-  part_b   ref 2.3169  tuned 2.3164  delta -0.0005
-
-wrote artifacts/analysis/pilot-control.json and output/analysis/pilot-control-readout.pt (403s)
-finished at Wed Nov  4 00:24:10 UTC 2026

@@ -1,0 +1,24 @@
+job 76531 on b-19-42 at Sun Dec 13 08:13:39 UTC 2026
+args: --models frozen=output/stage1/stage1-frozen-seed1234 frozen-continued=output/stage1/stage1-frozen-continued-seed1234 eagle-w0=output/stage1/stage1-eagle-w0-seed1234 nextlat=output/stage1/stage1-nextlat-warm-seed1234 eagle-nextlat=output/stage1/stage1-nextlat-warm-seed1234+output/stage1/stage1-eagle-nextlat-seed1234 --name stage1-eagle
+commit: 5901f68 (uncommitted changes)
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+64 prompts of 512 tokens; 256 new tokens; gamma 6
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 39/218 [00:00<00:00, 367.34it/s]Loading weights:  35%|███▍      | 76/218 [00:00<00:00, 329.75it/s]Loading weights:  50%|█████     | 110/218 [00:00<00:00, 329.13it/s]Loading weights:  69%|██████▉   | 151/218 [00:00<00:00, 334.10it/s]Loading weights:  90%|█████████ | 197/218 [00:00<00:00, 361.66it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 375.41it/s]
+frozen: acceptance (pos 2+) 0.235, accepted per step 1.161, tokens per pass 3.151, by pos [1.0, 0.675, 0.305, 0.119, 0.047, 0.023], exact [1.0, 1.0] (410s)
+frozen-continued: acceptance (pos 2+) 0.252, accepted per step 1.245, tokens per pass 3.235, by pos [1.0, 0.693, 0.327, 0.147, 0.061, 0.026], exact [1.0, 1.0] (756s)
+eagle-w0: acceptance (pos 2+) 0.330, accepted per step 1.634, tokens per pass 3.622, by pos [1.0, 0.72, 0.43, 0.264, 0.149, 0.084], exact [1.0, 1.0] (1096s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 5509.11it/s]
+nextlat: acceptance (pos 2+) 0.436, accepted per step 2.156, tokens per pass 4.144, by pos [1.0, 0.869, 0.656, 0.375, 0.187, 0.083], exact [1.0, 1.0] (1381s)
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6948.54it/s]
+eagle-nextlat: acceptance (pos 2+) 0.449, accepted per step 2.226, tokens per pass 4.213, by pos [1.0, 0.854, 0.625, 0.407, 0.235, 0.121], exact [1.0, 1.0] (1680s)
+
+model              alpha   acceptance(pos2+)  accepted/step  tokens/pass
+frozen              1.00   0.235              1.161          3.151
+frozen-continued    1.00   0.252              1.245          3.235
+eagle-w0            1.00   0.330              1.634          3.622
+nextlat             1.00   0.436              2.156          4.144
+eagle-nextlat       1.00   0.449              2.226          4.213
+
+wrote artifacts/analysis/stage1-eagle-speculative.json (1680s)
+finished at Sun Dec 13 08:42:54 UTC 2026

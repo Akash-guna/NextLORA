@@ -1,13 +1,11 @@
 # W0: full fine-tuning with the next-token loss on Part A (200M tokens), float32 weights.
 #
-# Before the full run:
-#   1. set data.gradient_accum_steps from the memory test (micro_batch = 128 / accum)
-#   2. learning-rate sweep on ~10M tokens (76 steps), no warmdown, e.g.
-#        sbatch --time=02:00:00 slurm/train.sbatch configs/w0.yaml optimizer.learning_rate=1e-5 \
-#            trainer.train_batches=76 lr_scheduler.warmup_iters=8 lr_scheduler.warmdown_iters=0 \
-#            trainer.save_final=false trainer.val_interval=25
-#      (repeat with 2e-5 and 3e-5; pick the highest whose val loss doesn't rise above the start)
-#   3. set optimizer.learning_rate below, then submit with --time from the measured tokens/s
+# The learning rate comes from a sweep on ~10M tokens (76 steps), no warmdown (logs w0-140*.log):
+#   sbatch --time=02:00:00 slurm/train.sbatch configs/w0.yaml optimizer.learning_rate=1e-5 \
+#       trainer.experiment_name=w0-lr-sweep trainer.train_batches=76 lr_scheduler.warmup_iters=8 \
+#       lr_scheduler.warmdown_iters=0 trainer.save_final=false trainer.val_interval=25
+#   (and 2e-5, 3e-5; the highest whose val loss doesn't rise above the start wins)
+# The full run: sbatch --time=08:00:00 slurm/train.sbatch configs/w0.yaml
 #
 # The saved model (~7GB) is large: point trainer.out_dir at /scratch, e.g.
 #   trainer.out_dir=/scratch/$USER/nextlora/w0
@@ -51,7 +49,7 @@ data:
   num_workers: 0
   # 128 rows * 1024 tokens = ~131k tokens per optimizer step
   effective_batch_size: 128
-  # micro-batch 8: ~8.2k tok/s, 31.9GB peak on A100-40GB (memtests 14012/14015/14020/14022)
+  # micro-batch 8: ~8.2k tok/s, 31.9GB peak on an A100-40GB
   gradient_accum_steps: 16
 
 optimizer:

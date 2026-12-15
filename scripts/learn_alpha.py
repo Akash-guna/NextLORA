@@ -1,43 +1,41 @@
 """
-Learned non-uniform scaling of a NextLat adapter, post hoc (extension).
+Learned per-matrix scaling of a NextLat adapter, post hoc (the paper's "learned per-matrix strengths").
 
     sbatch slurm/learn_alpha.sbatch --tuned output/stage1/stage1-nextlat-warm-seed1234 --name nextlat-warm
+    sbatch slurm/learn_alpha.sbatch --tuned output/stage1/stage1-nextlat-warm-seed1234 --name nextlat-warm --refit-steps 300
 
 Uniform scaling, W = W0 + alpha * dW, trades f_psi's gain against a cost that is close to the KL
-from W0 (scripts/tradeoff.py). Here each group of layer matrices gets its own strength alpha_g in
+from W0 (scripts/tradeoff.py). Here each layer matrix (24 x 7) gets its own strength alpha_m in
 [0, alpha_max], learned by gradient descent on
 
     lambda_mse * f_psi MSE + lambda_kl * f_psi KL  +  mu * KL(W0 || model)
 
 on Part B training rows. The base weights, the adapter and f_psi (the run's own dynamics.pt) stay
 frozen; only the alphas move. f_psi's losses reach the alphas the way NextLat's reach the model
-(through f_psi's input; targets and teacher detached). Groups: each layer matrix (24 x 7), each
-layer, or each module type. One fit per mu traces a frontier.
+(through f_psi's input; targets and teacher detached). One fit per mu traces a frontier.
 
 Uniform alphas are scored on the same val rows with the same f_psi, so each learned point is
 compared with the uniform curve at the same KL from W0 and at the same cost (interpolated). The
 run's f_psi was trained on the unscaled model, which handicaps small alphas equally in both families;
 --refit-steps N instead fits a fresh f_psi to every scored model first, as in tradeoff.py.
 
-Writes artifacts/analysis/<name>-learned-alpha.json, plus <name>-alphas-mu<mu>.json per mu: the
-alphas keyed by layer matrix, which benchmarks.py accepts as name=<adapter dir>@<that json>.
+Writes artifacts/analysis/<name>-learned-alpha[-refit<N>].json, with the learned alphas of each mu
+keyed by layer matrix.
 """
 
 import argparse
 import json
 import math
 import time
-from contextlib import nullcontext
 from pathlib import Path
 
 import torch
 import torch.nn.functional as F
 
-from analyze import load_model, module_of, packed_rows
-from intervene import evaluate, run
+from nextlora.eval.analysis import module_of
+from nextlora.eval.scoring import device_and_autocast, evaluate, load_model, packed_rows, refit_dynamics, run
 from nextlora.models.finetune import EOS_ID
 from nextlora.models.nextlat import NextLatDynamicsModel, nextlat_losses
-from tradeoff import refit_dynamics
 
 
 def parse_args():
@@ -45,7 +43,6 @@ def parse_args():
     parser.add_argument("--original", default="output/w0")
     parser.add_argument("--tuned", required=True, help="LoRA adapter dir with dynamics.pt")
     parser.add_argument("--name", required=True)
-    parser.add_argument("--group", choices=["matrix", "layer", "module"], default="matrix")
     parser.add_argument("--mus", type=float, nargs="+", default=[3.0, 6.0, 12.0, 25.0], help="weights on KL from W0")
     parser.add_argument("--uniform", type=float, nargs="+", default=[0.0, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0])
     parser.add_argument("--alpha-init", type=float, default=0.5)
@@ -70,34 +67,29 @@ def parse_args():
 
 
 class ScaledAdapter:
-    """Multiplies each LoRA module's update by its group's alpha (a forward hook on lora_B)."""
+    """Multiplies each LoRA module's update by its own alpha (a forward hook on lora_B)."""
 
-    def __init__(self, model, group: str):
+    def __init__(self, model):
         from peft.tuners.lora import LoraLayer
 
-        self.names, self.groups, self.index = [], [], []
+        self.names = []  # the merged model's parameter name of each adapted matrix, in alpha order
         for name, module in model.named_modules():
             if not isinstance(module, LoraLayer):
                 continue
-            param = name.removeprefix("base_model.model.") + ".weight"  # the merged model's parameter name
+            param = name.removeprefix("base_model.model.") + ".weight"
             assert "layers" in param, param
-            layer, kind = module_of(param)
-            key = {"matrix": param, "layer": f"layer {layer}", "module": kind}[group]
-            if key not in self.groups:
-                self.groups.append(key)
-            idx = self.groups.index(key)
+            idx = len(self.names)
             self.names.append(param)
-            self.index.append(idx)
             (adapter,) = module.lora_B.keys()
             module.lora_B[adapter].register_forward_hook(lambda m, i, out, idx=idx: out * self.alpha[idx].to(out.dtype))
         self.alpha = None
 
     def per_matrix(self, alpha: torch.Tensor) -> dict:
-        return {n: alpha[i].item() for n, i in zip(self.names, self.index)}
+        return {n: alpha[i].item() for i, n in enumerate(self.names)}
 
 
 def fit(model, original, dynamics, scaler, mu: float, args, autocast, device) -> tuple[torch.Tensor, list]:
-    n = len(scaler.groups)
+    n = len(scaler.names)
     init = min(max(args.alpha_init / args.alpha_max, 1e-4), 1 - 1e-4)
     logits = torch.full((n,), math.log(init / (1 - init)), device=device, requires_grad=True)
     optimizer = torch.optim.Adam([logits], lr=args.lr)
@@ -149,8 +141,7 @@ def interpolate(x: float, xs: list, ys: list) -> float:
 
 def main() -> None:
     args = parse_args()
-    device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    autocast = (lambda: torch.autocast("cuda", dtype=torch.bfloat16)) if device.type == "cuda" else nullcontext
+    device, autocast = device_and_autocast(args.device)
     start = time.perf_counter()
 
     from peft import PeftModel
@@ -163,9 +154,9 @@ def main() -> None:
     dynamics = NextLatDynamicsModel(original.config.hidden_size, args.proj_factor)
     dynamics.load_state_dict(run_state)
     dynamics = dynamics.to(device).eval().requires_grad_(False)
-    scaler = ScaledAdapter(model, args.group)
-    n = len(scaler.groups)
-    print(f"{len(scaler.names)} adapted matrices in {n} groups ({args.group}); loaded ({time.perf_counter() - start:.0f}s)")
+    scaler = ScaledAdapter(model)
+    n = len(scaler.names)
+    print(f"{n} adapted matrices; loaded ({time.perf_counter() - start:.0f}s)")
 
     uniform = []
     for a in args.uniform:
@@ -191,14 +182,12 @@ def main() -> None:
                 ref = interpolate(r[x], [u[x] for u in curve], [u[metric] for u in curve])
                 r[f"uniform_{metric}_at_same_{x}"] = ref
                 r[f"gain_{metric}_at_same_{x}"] = ref - r[metric]  # positive: learned is better
-        per_matrix = scaler.per_matrix(alpha)
-        learned.append({"mu": mu, **r, "alphas": dict(zip(scaler.groups, alpha.tolist())), "train_curve": train_curve})
-        (out_dir / f"{args.name}-alphas-mu{mu:g}.json").write_text(json.dumps({"mu": mu, "alphas": per_matrix}, indent=1))
+        learned.append({"mu": mu, **r, "alphas": scaler.per_matrix(alpha), "train_curve": train_curve})
         print(f"mu {mu:g}: kl_ref {r['kl_from_ref']:.4f} cost {r['cost']:+.4f} f_psi kl {r['f_psi_kl']:.4f} "
               f"(uniform at the same KL: {r['uniform_f_psi_kl_at_same_kl_from_ref']:.4f}) ({time.perf_counter() - start:.0f}s)",
               flush=True)
 
-    print(f"\nf_psi: {'re-fitted, ' + str(args.refit_steps) + ' steps' if args.refit_steps else 'the run own'}; groups: {args.group}")
+    print(f"\nf_psi: {'re-fitted, ' + str(args.refit_steps) + ' steps' if args.refit_steps else 'the run own'}")
     print("                 kl_ref   cost     f_psi_kl  f_psi_mse   uniform f_psi_kl at same kl_ref / same cost")
     for u in uniform:
         print(f"uniform {u['alpha']:5.3f}    {u['kl_from_ref']:.4f}  {u['cost']:+.4f}  {u['f_psi_kl']:.4f}    {u['f_psi_mse']:.4f}")
@@ -208,7 +197,7 @@ def main() -> None:
 
     for r in learned:
         layers, kinds = {}, {}
-        for name, a in scaler.per_matrix(torch.tensor([r["alphas"][g] for g in scaler.groups])).items():
+        for name, a in r["alphas"].items():
             layer, kind = module_of(name)
             layers.setdefault(layer, []).append(a)
             kinds.setdefault(kind, []).append(a)
@@ -216,7 +205,7 @@ def main() -> None:
         print(f"mu {r['mu']:g} alphas, mean by module: " + " ".join(f"{k}:{sum(v) / len(v):.2f}" for k, v in kinds.items()))
 
     out = out_dir / f"{args.name}-learned-alpha{'-refit' + str(args.refit_steps) if args.refit_steps else ''}.json"
-    out.write_text(json.dumps({"meta": vars(args), "groups": scaler.groups, "uniform": uniform, "learned": learned}, indent=1))
+    out.write_text(json.dumps({"meta": vars(args), "groups": scaler.names, "uniform": uniform, "learned": learned}, indent=1))
     print(f"\nwrote {out} ({time.perf_counter() - start:.0f}s)")
 
 

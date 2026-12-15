@@ -22,15 +22,12 @@ Writes artifacts/analysis/<name>-tradeoff[-refit<N>].json.
 import argparse
 import json
 import time
-from contextlib import nullcontext
 from pathlib import Path
 
 import torch
 
-from analyze import load_model, packed_rows
-from intervene import evaluate, restore, run, top_directions
-from nextlora.models.finetune import EOS_ID
-from nextlora.models.nextlat import NextLatDynamicsModel, nextlat_losses
+from nextlora.eval.edits import restore, top_directions
+from nextlora.eval.scoring import device_and_autocast, evaluate, load_dynamics, load_model, refit_dynamics
 
 
 def parse_args():
@@ -83,45 +80,15 @@ def set_weights(tuned, original, tuned_weights: dict, alpha: float, parts: dict 
         params[name].copy_(new)
 
 
-def refit_dynamics(model, init_state: dict, args, autocast, device) -> NextLatDynamicsModel:
-    """A fresh f_psi fitted to this model's hidden states (model frozen), warm-started from init_state."""
-    dynamics = NextLatDynamicsModel(model.config.hidden_size, args.proj_factor)
-    dynamics.load_state_dict(init_state)
-    dynamics = dynamics.to(device).train()
-    decay = [p for p in dynamics.parameters() if p.dim() >= 2]
-    no_decay = [p for p in dynamics.parameters() if p.dim() < 2]
-    optimizer = torch.optim.AdamW(
-        [{"params": decay, "weight_decay": 0.1}, {"params": no_decay, "weight_decay": 0.0}],
-        lr=args.refit_lr, betas=(0.9, 0.95),
-    )
-    rows = packed_rows(args.train, args.refit_steps * args.refit_rows, args.block_size, args.refit_rows)
-    for ids in rows:
-        ids = ids.to(device)
-        with torch.no_grad():
-            hidden, embeds, _ = run(model, ids, autocast)
-        with autocast():
-            _, mse, kl, _ = nextlat_losses(
-                hidden, embeds, ids[:, 1:], ids == EOS_ID, model.get_output_embeddings(), dynamics, detach_input=True
-            )
-        (mse + kl).backward()
-        torch.nn.utils.clip_grad_norm_(dynamics.parameters(), 1.0)
-        optimizer.step()
-        optimizer.zero_grad(set_to_none=True)
-    return dynamics.eval()
-
-
 def main() -> None:
     args = parse_args()
-    device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    autocast = (lambda: torch.autocast("cuda", dtype=torch.bfloat16)) if device.type == "cuda" else nullcontext
+    device, autocast = device_and_autocast(args.device)
     start = time.perf_counter()
 
     original = load_model(args.original, args.original, device)
     tuned = load_model(args.tuned, args.original, device)
     run_dynamics_state = torch.load(Path(args.tuned) / "dynamics.pt", map_location="cpu", weights_only=True)
-    run_dynamics = NextLatDynamicsModel(tuned.config.hidden_size, args.proj_factor)
-    run_dynamics.load_state_dict(run_dynamics_state)
-    run_dynamics = run_dynamics.to(device).eval()
+    run_dynamics = load_dynamics(Path(args.tuned) / "dynamics.pt", tuned.config.hidden_size, args.proj_factor, device)
 
     info = top_directions(original, tuned, args.k, device)
     parts = intruder_parts(original, tuned, info, args.eps)

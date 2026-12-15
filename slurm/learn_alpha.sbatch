@@ -1,10 +1,11 @@
 #!/bin/bash
-# Learned non-uniform scaling of a NextLat adapter against KL from W0 (scripts/learn_alpha.py).
+# Learned per-matrix scaling of a NextLat adapter against KL from W0 (scripts/learn_alpha.py).
 #
 # Submit from the repo root:
 #   sbatch slurm/learn_alpha.sbatch --tuned output/stage1/stage1-nextlat-warm-seed1234 --name nextlat-warm
-# The JSON report lands in artifacts/analysis/<name>-learned-alpha.json (alphas per mu in
-# <name>-alphas-mu<mu>.json) and the log in artifacts/runs/.
+#   sbatch slurm/learn_alpha.sbatch --tuned output/stage1/stage1-nextlat-warm-seed1234 --name nextlat-warm --refit-steps 300
+# The JSON report lands in artifacts/analysis/<name>-learned-alpha[-refit<N>].json and the log in
+# artifacts/runs/.
 #
 #SBATCH --job-name=nextlora-learn-alpha
 #SBATCH --nodes=1

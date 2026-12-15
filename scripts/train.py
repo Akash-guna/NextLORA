@@ -1,11 +1,11 @@
 """
-Train W0 (full fine-tuning, next-token loss: model.use_lora false, no model.nextlat) or a Stage 1
-arm (model.nextlat.mode: nextlat / shadow (control) / frozen; see nextlora/models/nextlat.py).
-Mirrors NextLat's training loop (NextLat/core_train.py: _train_loop, _validation_loop) and its
-logging (NextLat/train.py: WandbLogger + CSVLogger, metric names).
+Train W0 (configs/w0.yaml: full fine-tuning with the next-token loss) or a Stage 1 arm
+(configs/stage1.yaml, model.nextlat.mode: nextlat / shadow (control) / frozen; see
+nextlora/models/nextlat.py). Mirrors NextLat's training loop (NextLat/core_train.py: _train_loop,
+_validation_loop) and its logging (NextLat/train.py: WandbLogger + CSVLogger, metric names).
 
-Run from the repo root:
-    uv run python scripts/train.py configs/smoke_lora.yaml [key=value overrides]
+Run from the repo root (on Slurm: slurm/train.sbatch with the same arguments):
+    uv run python scripts/train.py configs/stage1.yaml model.nextlat.mode=shadow [key=value overrides]
 """
 
 import math
@@ -26,7 +26,6 @@ from omegaconf import OmegaConf
 from nextlora.data.fineweb import FineWebDataModule, FineWebIterableDataset
 from nextlora.eval import analysis, reference
 from nextlora.models.finetune import FinetuneModel
-from nextlora.models.lora import LoRAModel
 from nextlora.models.nextlat import NextLatFrozenModel, NextLatFullModel, NextLatLoRAModel
 
 # Allow TF32 for any remaining float32 matmuls on Ampere+ GPUs
@@ -108,26 +107,22 @@ model_kwargs = dict(
     verbose=True,
 )
 nextlat_cfg = config.model.get("nextlat")
-if config.model.use_lora:
-    lora_kwargs = dict(
-        r=config.model.lora_r,
-        alpha=config.model.lora_alpha,
-        target_modules=config.model.target_modules,
-        **model_kwargs,
-    )
-if nextlat_cfg is not None:
+if nextlat_cfg is None:  # W0: full fine-tuning with the next-token loss
+    assert not config.model.use_lora, "a LoRA adapter is trained as a Stage 1 arm (set model.nextlat)"
+    model = FinetuneModel(config.model.base_model, **model_kwargs)
+else:
     nextlat_kwargs = {k: v for k, v in OmegaConf.to_container(nextlat_cfg).items() if k != "mode"}
     if nextlat_cfg.mode == "frozen":
         assert not config.model.use_lora, "the frozen arm has no adapter: set model.use_lora=false"
         model = NextLatFrozenModel(config.model.base_model, nextlat_kwargs, seed=config.seed, **model_kwargs)
     elif config.model.use_lora:
-        model = NextLatLoRAModel(config.model.base_model, nextlat_cfg.mode, nextlat_kwargs, seed=config.seed, **lora_kwargs)
-    else:  # full fine-tuning: the no-low-rank comparison for the LoRA arms
+        model = NextLatLoRAModel(
+            config.model.base_model, nextlat_cfg.mode, nextlat_kwargs, seed=config.seed,
+            r=config.model.lora_r, alpha=config.model.lora_alpha, target_modules=config.model.target_modules,
+            **model_kwargs,
+        )
+    else:  # full fine-tuning: the no-low-rank comparison for the LoRA arms (Table 10 pilot)
         model = NextLatFullModel(config.model.base_model, nextlat_cfg.mode, nextlat_kwargs, seed=config.seed, **model_kwargs)
-elif config.model.use_lora:
-    model = LoRAModel(config.model.base_model, **lora_kwargs)
-else:
-    model = FinetuneModel(config.model.base_model, **model_kwargs)
 model.setup_fabric(fabric)  # wrap model, move to device
 model.configure_optimizers(
     weight_decay=config.optimizer.weight_decay,
@@ -260,8 +255,10 @@ def hidden_effective_rank(num_micro_batches: int = 4) -> float:
 def f_psi_input_scales() -> dict:
     """
     RMS of the two halves of f_psi's input (h_t and the next token's embedding) on one val
-    micro-batch. f_psi normalizes their concatenation jointly, so if one half is much larger it
-    dominates f_psi's input until the learned norm gain adapts.
+    micro-batch, logged as init/*. f_psi normalizes their concatenation jointly, so if one half is
+    much larger it dominates f_psi's input until the learned norm gain adapts. Keep this call: its
+    val dataloader draws one number from the global RNG, so removing it would change the training
+    noise of EAGLE's head (the only random draws in training) in the logged runs.
     """
     sub = next(micro_batches(next(iter(val_batches()))))
     with torch.no_grad(), fabric.autocast():
@@ -292,8 +289,8 @@ def validate() -> dict:
 
 
 def save_outputs(path: Path) -> None:
-    """LoRA: adapter only (float32), plus f_psi as dynamics.pt. Full fine-tune: the whole float32
-    model plus tokenizer, so the dir can be used directly as model.base_model for Stage 1.
+    """LoRA: adapter only (float32), plus f_psi as dynamics.pt. Full fine-tune (W0): the whole
+    float32 model plus tokenizer, so the dir can be used directly as model.base_model for Stage 1.
     Frozen arm: f_psi only (the model is W0, unchanged)."""
     path.mkdir(parents=True, exist_ok=True)
     if getattr(model, "mode", None) != "frozen":
@@ -309,15 +306,17 @@ def log(metrics: dict, step: int, prefix: str = "") -> None:
     fabric.print(f"step {step} | {prefix}{shown}")
 
 
-# 8. Training loop (core_train.py:439-520)
+# 8. Training loop (core_train.py:439-520), after the optional f_psi warm-up
 train_start = time.perf_counter()
+
+
 def warm_up_dynamics(num_steps: int) -> dict:
     """
     Fit f_psi to the starting model before training: num_steps optimizer steps on the first training
     batches with the model frozen (as in the frozen arm), at the constant base learning rate. A
     random f_psi's large early losses otherwise push the model hard before f_psi has learned
     anything (pilot: +0.4 nats next-token loss within 20 steps). Training then starts from the
-    first batch, so the model sees exactly the control's data.
+    first batch, so the model sees exactly the control's data. The layer pilots (Table 7) use it.
     """
     model.dynamics_warmup = True
     scheduled_lrs = [g["lr"] for g in model.optimizer.param_groups]
