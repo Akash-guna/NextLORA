@@ -1,5 +1,16 @@
 # NextLoRA: post hoc next-latent prediction through a LoRA adapter
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="report/opening-dark.gif">
+  <img src="report/opening-light.gif" width="100%" alt="Animation: self-speculative decoding with the latent dynamics model as the drafter, on the pretrained model (left) and after post hoc NextLat (right). The drafter stays on the model's path longer after NextLat: 4.14 tokens per verification pass against 3.15, with identical text.">
+</picture>
+
+*Self-speculative decoding before and after post hoc NextLat. The drafter is the latent dynamics
+model: it proposes several words, and one pass of the model checks them all. After NextLat the
+hidden states are easier to predict, so more drafts are accepted: 4.14 tokens per verification pass
+against 3.15 (+31%), for +9.7% perplexity. The latent space is a cartoon and the sentence an
+example; the numbers are measured.*
+
 Code, run logs and result files for **Post Hoc Next-Latent Prediction: Compression, Cost, and the
 Inert Intruder Dimensions of LoRA** (NYU CSCI-GA.3033-134 final project, course blog post
 `2026-12-15-ar9799-posthoc-nextlat`). The project retrofits NextLat's latent dynamics model onto a
@@ -232,6 +243,7 @@ It needs the frozen arm, the NextLat run and the matched-budget run from step 3.
 uv run python report/fetch_val_curves.py                                    # Figure 2's curves, from wandb
 uv run --with plotly --with kaleido python report/make_figures.py <html dir>  # Figures 2-10
 uv run python report/make_teaser_html.py <html dir>/speculative-decoding.html  # the opening animation
+uv run --with websocket-client python report/make_readme_gif.py             # its GIFs at the top of this README (needs Chrome, ffmpeg)
 ```
 
 `make_figures.py` writes one self-contained HTML file per figure (light and dark). Two inputs are
