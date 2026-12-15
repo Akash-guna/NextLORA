@@ -1,4 +1,4 @@
-# NextLoRA: post hoc next-latent prediction through a LoRA adapter
+# NextLoRA: Post Hoc State Compression
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="report/opening-dark.gif">
