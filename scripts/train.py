@@ -6,6 +6,7 @@ _validation_loop) and its logging (NextLat/train.py: WandbLogger + CSVLogger, me
 
 Run from the repo root (on Slurm: slurm/train.sbatch with the same arguments):
     uv run python scripts/train.py configs/stage1.yaml model.nextlat.mode=shadow [key=value overrides]
+The same arms on Manhattan taxi rides (data.dataset: manhattan): configs/manhattan.yaml.
 """
 
 import math
@@ -24,6 +25,7 @@ from lightning.fabric.loggers import CSVLogger
 from omegaconf import OmegaConf
 
 from nextlora.data.fineweb import FineWebDataModule, FineWebIterableDataset
+from nextlora.data.manhattan import ManhattanDataModule
 from nextlora.eval import analysis, reference
 from nextlora.models.finetune import FinetuneModel
 from nextlora.models.nextlat import NextLatFrozenModel, NextLatFullModel, NextLatLoRAModel
@@ -97,14 +99,17 @@ fabric.launch()
 L.seed_everything(config.seed)
 fabric.print(f"run {run_name} | {run_info}")
 
-# 3. Data
-datamodule = FineWebDataModule(fabric, config)
+# 3. Data (FineWeb-Edu, or Manhattan taxi rides: configs/manhattan.yaml)
+dataset = config.data.get("dataset", "fineweb")
+datamodule = ManhattanDataModule(fabric, config) if dataset == "manhattan" else FineWebDataModule(fabric, config)
+assert dataset == "fineweb" or not trainer_cfg.get("extra_val"), "trainer.extra_val reads FineWeb token files"
 
 # 4. Model + optimizer, in NextLat's order (core_train.py:215-237)
 model_kwargs = dict(
     base_dtype=getattr(torch, config.model.base_dtype),
     gradient_checkpointing=trainer_cfg.get("gradient_checkpointing", False),
     verbose=True,
+    dataset=dataset,
 )
 nextlat_cfg = config.model.get("nextlat")
 if nextlat_cfg is None:  # W0: full fine-tuning with the next-token loss
@@ -295,7 +300,8 @@ def save_outputs(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
     if getattr(model, "mode", None) != "frozen":
         model.model.save_pretrained(path)
-        model.tokenizer.save_pretrained(path)
+        if model.tokenizer is not None:  # Manhattan: the vocabulary is saved with W0
+            model.tokenizer.save_pretrained(path)
     if hasattr(model, "save_dynamics"):
         model.save_dynamics(path / "dynamics.pt")
 

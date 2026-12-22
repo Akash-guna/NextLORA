@@ -1,0 +1,91 @@
+# Manhattan extension (MANHATTAN.md): the Stage 1 arms on Manhattan taxi rides, starting from Vafa et
+# al.'s pretrained random-walks model (scripts/manhattan_prepare.py). The arm and the run's name are set
+# on the command line; slurm/submit_manhattan.sh submits the whole chain.
+#   control (next-token loss only; a shadow dynamics model logs the NextLat losses):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/manhattan.yaml model.nextlat.mode=shadow \
+#         trainer.experiment_name=manhattan-control
+#   frozen (W0 frozen, only the dynamics model trained):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/manhattan.yaml model.nextlat.mode=frozen \
+#         model.use_lora=false trainer.gradient_checkpointing=false trainer.experiment_name=manhattan-frozen
+#   NextLat (next-token + NextLat losses; dynamics model warm-started from the frozen arm):
+#     sbatch --time=10:00:00 slurm/train.sbatch configs/manhattan.yaml model.nextlat.mode=nextlat \
+#         model.nextlat.init_dynamics=output/manhattan/manhattan-frozen-seed1234/dynamics.pt \
+#         trainer.experiment_name=manhattan-nextlat
+# A second seed: add seed=2 data.order_seed=2. Pilots (229 steps, 10%):
+#   ... trainer.train_batches=229 lr_scheduler.warmup_iters=11 lr_scheduler.warmdown_iters=46 \
+#       trainer.val_interval=46 trainer.checkpoint_interval=46 trainer.experiment_name=manhattan-pilot-<arm>
+#
+# Settings: the adapter recipe is Stage 1's (rank 32, scale 2, every block matrix, lr 2e-4 with
+# warmup-stable-decay, clipping at 1.0), so the two domains differ only in data and model. Everything
+# NextLat-specific is NextLat's Manhattan setting (NextLat/config/manhattan/nextlat_manhattan.yaml with
+# its sweep, paper Table 7): rows of 256 tokens, 256 rows per step, lambda_next-h 1, lambda_KL 0.1,
+# horizon d = 8, dynamics model width factor 2, weight decay 0.01 on the dynamics model.
+seed: 1234
+
+model:
+  base_model: output/manhattan/w0  # Vafa et al.'s random-walks GPT-2 (1.49B), float32
+  block_size: 256
+  use_lora: true
+  lora_r: 32
+  lora_alpha: 64
+  target_modules: all-linear  # GPT-2: c_attn, attn.c_proj, mlp.c_fc, mlp.c_proj in every block
+  base_dtype: float32
+  nextlat:
+    mode: shadow  # nextlat | shadow (control) | frozen; set per arm on the command line
+    proj_factor: 2.0
+    lambda_mse: 1.0
+    lambda_kl: 0.1
+    horizon: 8
+    dynamics_lr: null  # the adapter's learning rate, as in Stage 1
+    init_dynamics: null  # the nextlat arm: the frozen arm's dynamics.pt (warm start, as in Stage 1)
+    dynamics_warmup_steps: 0
+    readout_protect: 0
+    layer: null
+    drafter: mlp
+
+trainer:
+  # 150M tokens: 2,288 steps (Stage 1's count) of 256 rows x 256 tokens; about 3% of one pass over
+  # the 4.7B training tokens Vafa et al.'s model saw
+  train_batches: 2288
+  val_batches: 8  # 2,048 held-out rows, 0.5M tokens (Stage 1: 4 x 128 x 1024)
+  val_interval: 229
+  checkpoint_interval: 229
+  log_interval: 10
+  grad_clip: 1.0
+  gradient_checkpointing: true
+  save_final: true
+  out_dir: output/manhattan/${trainer.experiment_name}-seed${seed}
+  log_to_wandb: true
+  log_to_file: true
+  wandb_project: nextlora
+  wandb_entity: null
+  experiment_name: manhattan-control
+  wandb_tags: [manhattan]
+  # Drift from W0 on val. Unlike the losses, these per-token statistics include the predictions of
+  # the next trip's origin and destination; scripts/manhattan_eval.py reports them without
+  save_reference_outputs: true
+  report_reference_kl: true
+  reference_top_k: 100
+  reference_cache: output/ref_cache/manhattan-w0-val8-bs256.pt
+  accelerator: cuda
+  precision: bf16-mixed
+
+data:
+  dataset: manhattan
+  manhattan_data_path: data/manhattan
+  num_train_files: 1000
+  num_workers: 0
+  effective_batch_size: 256  # NextLat's Manhattan batch
+  gradient_accum_steps: 8  # micro-batch 32 rows; check peak memory in the pilot
+  order_seed: 0
+
+optimizer:
+  learning_rate: 2e-4
+  weight_decay: 0.01  # the dynamics model only (NextLat's Manhattan value); the adapter has none
+  beta1: 0.9
+  beta2: 0.95
+
+lr_scheduler:
+  schedule: wsd
+  warmup_iters: 114  # ~5%
+  warmdown_iters: 458  # ~20%

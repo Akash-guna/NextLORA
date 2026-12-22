@@ -291,7 +291,17 @@ RUN_REAL_MODEL=1 uv run pytest tests/test_masking.py -k real -s   # the real 1.7
   then every analysis script on their outputs (speculative decoding must reproduce greedy decoding
   exactly). Only the downloads (pretokenization, benchmark datasets) are left out.
 
+- `test_manhattan.py`: the Manhattan extension: packing and loss masks against NextLat's own code,
+  LoRA on GPT-2, the restricted loaders, the checkpoint conversion, the world-model metrics against an
+  oracle that knows the map, and the whole chain on a toy city.
+
 Without `data/tiny-llama`, the tests that need it are skipped.
+
+## Extension: Manhattan world model
+
+[MANHATTAN.md](MANHATTAN.md) plans post hoc NextLat on Manhattan taxi rides, starting from Vafa et al.'s
+pretrained random-walks model, and evaluates it with NextLat's world-model metrics. Pilot:
+`bash slurm/submit_manhattan.sh pilot`.
 
 ## Acknowledgements
 
