@@ -101,7 +101,7 @@ class ProjectOutGrad(torch.autograd.Function):
 
 def nextlat_losses(
     hidden, token_embeds, targets, curr_token_is_eos, lm_head, dynamics, horizon=1, detach_input=False,
-    readout_basis=None, grad_stats=None, latent=None, readout=None, compute_ntp=True,
+    readout_basis=None, grad_stats=None, latent=None, readout=None, compute_ntp=True, target_mask=None,
 ):
     """
     Next-token loss and NextLat losses from the final hidden states, following
@@ -119,6 +119,9 @@ def nextlat_losses(
     losses still go through the output head. None: NextLat's final-layer version.
     compute_ntp: False skips the next-token loss (returned as None), for the second and later
     layers of a multi-layer run, which share the first layer's.
+    curr_token_is_eos: the first token of each document (FineWeb: EOS, as in NextLat; Manhattan: the
+    origin, see nextlora/data/manhattan.py). target_mask: (B, T-1) targets that no token loss
+    predicts (Manhattan: origin and destination), NextLat's context_length_mask; None: none.
     Returns ntp_loss, mse_loss and kl_loss (summed over the horizon) and per-step f_psi token losses.
     """
     vocab = lm_head.weight.shape[0]
@@ -126,6 +129,9 @@ def nextlat_losses(
     states = hidden if latent is None else latent
     # positions where x_{t+1} is EOS: next-next-token prediction would cross documents
     token_pred_mask = ~curr_token_is_eos[:, :-1]
+    if target_mask is not None:  # NextLat's context mask (models/model_nextlat.py: compute_loss)
+        targets = targets.masked_fill(target_mask, -100)
+        token_pred_mask = token_pred_mask & ~target_mask
 
     # Standard next-token prediction loss (explicit logits are also the KL teacher)
     teacher_logits = lm_head(hidden[:, :-1])
@@ -217,13 +223,13 @@ class _ReadoutLayer(nn.Module):
         return x + self.layer.mlp(self.layer.post_attention_layernorm(x))
 
 
-def readout_mask(batch: torch.Tensor) -> torch.Tensor:
+def readout_mask(batch: torch.Tensor, starts=None) -> torch.Tensor:
     """
     (B, 1, T-1, 2T-1) attention mask for _ReadoutLayer, True = attend: the predicted state for
     position j (rows, j = 1..T-1) sees the real positions k < j of its document, then itself.
     """
     T = batch.shape[1]
-    same_doc_causal = document_attention_mask(batch)[:, :, 1:, :]  # rows j = 1..T-1, keys k <= j
+    same_doc_causal = document_attention_mask(batch, starts)[:, :, 1:, :]  # rows j = 1..T-1, keys k <= j
     before = torch.ones(T - 1, T, dtype=torch.bool, device=batch.device).tril()  # k < j
     self_only = torch.eye(T - 1, dtype=torch.bool, device=batch.device)
     return torch.cat((same_doc_causal & before, self_only.expand(batch.shape[0], 1, -1, -1)), dim=-1)
@@ -264,6 +270,7 @@ class NextLatMixin:
         assert drafter in ("mlp", "eagle"), f"drafter must be mlp or eagle, got {drafter}"
         if drafter == "eagle":
             assert horizon == 1 and layer is None and not readout_protect, "EAGLE's head: final layer, horizon 1, no readout protection"
+            assert self.dataset == "fineweb", "EAGLE's head marks documents by EOS: FineWeb only"
         self.mode = mode
         # NextLat at intermediate layers: f_psi predicts the output of decoder layer `layer`
         # (1-indexed); its predictions reach the output head through the layers above (detached,
@@ -422,7 +429,8 @@ class NextLatMixin:
         """
         self._assert_fabric_is_setup()
         targets = batch[:, 1:]
-        curr_token_is_eos = batch == EOS_ID
+        curr_token_is_eos = self.doc_starts(batch)  # first token of each document (FineWeb: EOS)
+        target_mask = self.context_target_mask(batch, curr_token_is_eos)  # FineWeb: None
 
         trunk_trainable = not self.dynamics_warmup and any(p.requires_grad for p in self.model.parameters())
         with torch.set_grad_enabled(torch.is_grad_enabled() and trunk_trainable), self.fabric.autocast():
@@ -434,7 +442,7 @@ class NextLatMixin:
         hidden_det = hidden.detach().requires_grad_()
         embeds_det = embeds.detach().requires_grad_()
         attached = [(hidden, hidden_det), (embeds, embeds_det)]
-        mask = readout_mask(batch) if captured else None
+        mask = readout_mask(batch, curr_token_is_eos) if captured else None
 
         # One NextLat loss per layer (its own f_psi); the next-token loss once, from the first
         mses, kls, token_losses, per_layer = [], [], [], {}
@@ -460,6 +468,7 @@ class NextLatMixin:
                     latent=latent_det,
                     readout=readout,
                     compute_ntp=i == 0,
+                    target_mask=target_mask,
                 )
                 if i == 0:
                     ntp_loss = ntp

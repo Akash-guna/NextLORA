@@ -19,7 +19,7 @@ import torch
 from peft import LoraConfig, get_peft_model
 from transformers import LlamaConfig, LlamaForCausalLM
 
-from nextlora.models.finetune import EOS_ID, document_attention_mask, document_position_ids
+from nextlora.models.finetune import EOS_ID, document_attention_mask, document_position_ids, document_starts
 from nextlora.models.lora import TARGET_MODULES, LoRAModel
 
 VOCAB_SIZE = 50272
@@ -68,8 +68,9 @@ def tiny_lora_wrapper():
         r=4, lora_alpha=8, target_modules=TARGET_MODULES["all-linear"], init_lora_weights=False
     )
     peft_model = get_peft_model(model, lora_config).eval()
-    # LoRAModel.forward only uses self.model, so this runs the exact forward under test
-    return SimpleNamespace(model=peft_model)
+    # LoRAModel.forward only uses self.model and the document boundaries (FineWeb: EOS), so this
+    # runs the exact forward under test
+    return SimpleNamespace(model=peft_model, doc_starts=document_starts)
 
 
 def random_doc(length, generator):

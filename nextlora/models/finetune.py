@@ -8,25 +8,46 @@ import torch
 import torch.nn.functional as F
 
 EOS_ID = 50256 # tokenizer's <|endoftext|>; config.json's eos_token_id=2 is wrong
+DATASETS = ("fineweb", "manhattan")
+
+
+def document_starts(batch):
+    """FineWeb: EOS is the first token of each document (NextLat's convention)."""
+    return batch == EOS_ID
+
+
 #from next_lat/model_base.py:572
-def document_position_ids(batch):
-    # [A, B, C, EOS, D, E] -> [1, 2, 3, 0, 1, 2]
+def document_position_ids(batch, starts=None):
+    # [A, B, C, EOS, D, E] -> [1, 2, 3, 0, 1, 2]; starts: first token of each document (default: EOS)
+    starts = document_starts(batch) if starts is None else starts
     seq_indices = torch.arange(batch.size(1), device=batch.device).expand_as(batch)
-    doc_offsets = torch.where(batch == EOS_ID, seq_indices, -1)
+    doc_offsets = torch.where(starts, seq_indices, -1)
     return seq_indices - torch.cummax(doc_offsets, dim=1).values
 
 #from next_lat/model_nextlat.py:146
-def document_attention_mask(batch):
-    # Causal, and no attention across documents; EOS starts the next document
-    document_id = torch.cumsum(batch == EOS_ID, dim=1)
+def document_attention_mask(batch, starts=None):
+    # Causal, and no attention across documents; EOS (or `starts`) starts the next document
+    starts = document_starts(batch) if starts is None else starts
+    document_id = torch.cumsum(starts, dim=1)
     same_doc = document_id.unsqueeze(1) == document_id.unsqueeze(2)
     return torch.tril(same_doc).unsqueeze(1)  # (B, 1, T, T)
 
 class FinetuneModel(ModelBase):
-    def __init__(self, base_model, base_dtype=torch.float32, verbose = False, gradient_checkpointing=False):
+    def __init__(self, base_model, base_dtype=torch.float32, verbose = False, gradient_checkpointing=False, dataset="fineweb"):
         super().__init__()
-        self.tokenizer = AutoTokenizer.from_pretrained(base_model)
-        assert self.tokenizer.eos_token_id == 50256, f"unexpected EOS id {self.tokenizer.eos_token_id}"
+        # Where documents start, and how many given tokens open each one (never predicted):
+        # FineWeb: EOS, none. Manhattan: the origin, then the destination (nextlora/data/manhattan.py).
+        assert dataset in DATASETS, f"dataset must be one of {DATASETS}, got {dataset}"
+        self.dataset = dataset
+        if dataset == "manhattan":
+            from nextlora.data import manhattan
+
+            self.tokenizer = None  # NextLat's word-level vocabulary, saved with W0 (scripts/manhattan_prepare.py)
+            self.doc_starts, self.context_length = manhattan.document_starts, manhattan.CONTEXT_LENGTH
+        else:
+            self.tokenizer = AutoTokenizer.from_pretrained(base_model)
+            assert self.tokenizer.eos_token_id == 50256, f"unexpected EOS id {self.tokenizer.eos_token_id}"
+            self.doc_starts, self.context_length = document_starts, 0
 
         self.verbose = verbose
         # Base weights are kept in float32 everywhere (training, saving, analysis); compute is
@@ -46,9 +67,21 @@ class FinetuneModel(ModelBase):
             print("Finetune model initialized")
             print("Trainable Parameters: ", sum(p.numel() for p in self.model.parameters() if p.requires_grad))
             
+    def context_target_mask(self, batch, starts=None):
+        """
+        (B, T-1) True where the target is one of a document's first context_length + 1 tokens
+        (Manhattan: origin and destination), which NextLat excludes from every token loss
+        (models/model_nextlat.py: compute_loss, context_length_mask). None when there are none.
+        """
+        if not self.context_length:
+            return None
+        starts = self.doc_starts(batch) if starts is None else starts
+        return (document_position_ids(batch, starts) <= self.context_length)[:, 1:]
+
     def forward(self, input_ids, return_logits=True):
-        position_ids = document_position_ids(input_ids)
-        attention_mask = document_attention_mask(input_ids)
+        starts = self.doc_starts(input_ids)
+        position_ids = document_position_ids(input_ids, starts)
+        attention_mask = document_attention_mask(input_ids, starts)
         decoder = self.model.get_decoder()
         lm_head = self.model.get_output_embeddings()
         embed = self.model.get_input_embeddings()
@@ -90,6 +123,9 @@ class FinetuneModel(ModelBase):
             # float32 loss regardless of base dtype / autocast (bf16 cross-entropy is too coarse)
             logits = outputs["logits"][:, :-1].float()
             targets = batch[:, 1:]
+            target_mask = self.context_target_mask(batch)
+            if target_mask is not None:
+                targets = targets.masked_fill(target_mask, -100)
             ntp_loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), targets.reshape(-1))
             loss = ntp_loss / loss_div
 

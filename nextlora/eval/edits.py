@@ -12,13 +12,18 @@ import random
 import torch
 
 
+def is_layer_matrix(name: str, w: torch.Tensor) -> bool:
+    """A weight matrix inside a transformer block (Llama: model.layers.N; GPT-2: transformer.h.N)."""
+    return w.ndim == 2 and ("layers" in name or ".h." in name)
+
+
 @torch.no_grad()
 def top_directions(original, tuned, k: int, device) -> dict:
     """Per layer matrix: the top-k singular triplets of W_t and each one's best |cos| with W0 (min of left, right)."""
     ref = dict(original.named_parameters())
     info = {}
     for name, wt in tuned.named_parameters():
-        if wt.ndim != 2 or "layers" not in name:
+        if not is_layer_matrix(name, wt):
             continue
         u0, _, v0h = torch.linalg.svd(ref[name].float().to(device), full_matrices=False)
         ut, st, vth = torch.linalg.svd(wt.float().to(device), full_matrices=False)
@@ -89,7 +94,7 @@ def scale_update(model, original, factor: float) -> dict:
     params, ref = dict(model.named_parameters()), dict(original.named_parameters())
     saved = {}
     for name, w in params.items():
-        if w.ndim == 2 and "layers" in name:
+        if is_layer_matrix(name, w):
             saved[name] = w.detach().clone()
             w.copy_(ref[name] + factor * (w - ref[name]))
     return saved
