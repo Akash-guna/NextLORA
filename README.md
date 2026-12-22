@@ -294,14 +294,16 @@ RUN_REAL_MODEL=1 uv run pytest tests/test_masking.py -k real -s   # the real 1.7
 - `test_manhattan.py`: the Manhattan extension: packing and loss masks against NextLat's own code,
   LoRA on GPT-2, the restricted loaders, the checkpoint conversion, the world-model metrics against an
   oracle that knows the map, and the whole chain on a toy city.
+- `test_slurm_chain.py`: the Slurm chain against fake Slurm commands: the job watcher, the preflight
+  re-queue, the dependencies the submit script wires, and the pilot gate.
 
 Without `data/tiny-llama`, the tests that need it are skipped.
 
 ## Extension: Manhattan world model
 
 [MANHATTAN.md](MANHATTAN.md) plans post hoc NextLat on Manhattan taxi rides, starting from Vafa et al.'s
-pretrained random-walks model, and evaluates it with NextLat's world-model metrics. Pilot:
-`bash slurm/submit_manhattan.sh pilot`.
+pretrained random-walks model, and evaluates it with NextLat's world-model metrics. Everything, as one
+Slurm chain (pilot, gate, full runs): `bash slurm/submit_manhattan.sh all`.
 
 ## Acknowledgements
 

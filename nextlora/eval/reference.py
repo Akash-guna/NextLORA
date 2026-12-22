@@ -53,9 +53,12 @@ def build_cache(model, val_batches, micro_batches, top_k: int, meta: dict) -> di
 
 
 def save_cache(cache: dict, path) -> None:
+    """Written to a temporary file and renamed, so a job stopped mid-write leaves no partial cache."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save(cache, path)
+    tmp = path.with_name(path.name + ".tmp")
+    torch.save(cache, tmp)
+    tmp.replace(path)
 
 
 def load_cache(path, expected_meta: dict, rows_needed: int) -> dict:

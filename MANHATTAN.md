@@ -98,34 +98,41 @@ for 6 epochs, ours start from Vafa et al.'s 1.49B model trained for one.
 
 ## Running it
 
-Everything runs from the repo root on the `manhattan` branch. The submit script prints each `sbatch`
-command and chains the jobs with dependencies; `--dry-run` prints without submitting.
+Everything runs from the repo root on the `manhattan` branch, chained the way distilling-wm chains its
+runs: named jobs that wait for each other (`afterok`, and Slurm cancels the rest of a chain when a job
+fails), jobs that re-queue themselves under the same id when they land on a bad node
+(`slurm/preflight.sh`), and a watcher that releases held jobs, unsticks jobs stuck in CONFIGURING and
+keeps jobs off bad nodes (`slurm/watch_jobs.sh`).
 
-1. Pilot (229 steps of each arm, then evaluations of W0, control and NextLat):
+1. Everything, as one chain:
 
        mkdir -p logs
-       bash slurm/submit_manhattan.sh pilot
+       bash slurm/submit_manhattan.sh all --dry-run
+       bash slurm/submit_manhattan.sh all
+       tmux new -s watch 'bash slurm/watch_jobs.sh'
 
-   The first job downloads ~2.5 GB of data and the 17.8 GB checkpoint (deleted after conversion), so
-   `data/` and `output/` should already point to scratch as for FineWeb.
+   `all` submits 16 jobs: data and W0 → the pilot (229 steps of frozen, then control and NextLat;
+   evaluations of W0, control and NextLat) → the gate → the full runs (2,288 steps) → the evaluations
+   of W0, control and NextLat at α = 1, 0.5, 0.25. The first job downloads ~2.5 GB of data and the
+   17.8 GB checkpoint (deleted after conversion), so `data/` and `output/` should already point to
+   scratch as for FineWeb.
 
-2. Check the pilot (wandb groups `manhattan-pilot-*`; JSON in `artifacts/analysis/manhattan-pilot-*.json`):
-   - `manhattan-pilot-w0`: next-token test above 0.95. If not, the conversion or vocabulary is wrong;
-     stop.
-   - `peak_mem_gb` below ~38 GB and `tokens_per_sec` of the control and NextLat runs: set the full
-     runs' `--time` from them (2,288 steps × 65,536 tokens). If memory is low, turning off gradient
-     checkpointing is faster.
-   - NextLat's `val/mse_loss` and `val/kl_loss` falling below the frozen arm's, at a cost
-     (`val/next_token_loss` above the control's) that is not runaway.
+2. The gate (`scripts/manhattan_gate.py`) runs after the pilot's three arms and W0's evaluation. It
+   fails, and Slurm then cancels the whole full chain, if W0's next-token test is below 0.95 (the
+   conversion or vocabulary is wrong), a loss is not finite, peak memory passes 38.5 GB, or a full run
+   would not fit its time limit at the pilot's speed. Its report,
+   `artifacts/analysis/manhattan-pilot-gate.json`, also records the first signs: NextLat's next-state
+   error and KL against the frozen arm's, and its cost against the control. After fixing what it
+   names, submit the full chain alone: `bash slurm/submit_manhattan.sh full`.
+   (`bash slurm/submit_manhattan.sh pilot` runs the pilot alone, without the gate.)
 
-3. Full runs (2,288 steps), then the evaluations of W0, control and NextLat at α = 1, 0.5, 0.25:
-
-       bash slurm/submit_manhattan.sh full
-
-4. If NextLat moves any world-model metric beyond the control, the second seed of both (reusing the
+3. If NextLat moves any world-model metric beyond the control, the second seed of both (reusing the
    frozen arm's dynamics model):
 
        bash slurm/submit_manhattan.sh seed2
+
+Results: wandb groups `manhattan-*`, JSON in `artifacts/analysis/manhattan-*.json`, logs in
+`artifacts/runs/`.
 
 **Compute, roughly.** The FineWeb LoRA arms trained at 9.2k tokens/s on the same A100; per token this
 model costs about the same, plus the d = 8 dynamics model. Expect a few hours per LoRA arm at 150M
@@ -143,7 +150,8 @@ These are estimates; the pilot measures them.
 ## Files
 
 `nextlora/data/manhattan.py` (trips, packing, graph), `nextlora/eval/world_model.py` (metrics),
-`scripts/manhattan_prepare.py`, `scripts/manhattan_eval.py`, `configs/manhattan.yaml`,
-`slurm/manhattan_*.sbatch`, `slurm/submit_manhattan.sh`, `tests/test_manhattan.py`. The shared model
+`scripts/manhattan_prepare.py`, `scripts/manhattan_eval.py`, `scripts/manhattan_gate.py`,
+`configs/manhattan.yaml`, `slurm/manhattan_*.sbatch`, `slurm/submit_manhattan.sh`, `slurm/preflight.sh`,
+`slurm/watch_jobs.sh`, `tests/test_manhattan.py`, `tests/test_slurm_chain.py`. The shared model
 code takes the dataset's trip boundaries (`FinetuneModel(dataset=...)`); FineWeb behaves exactly as
 before (identical losses and gradients to `main`, checked).

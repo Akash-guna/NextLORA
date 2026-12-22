@@ -17,6 +17,9 @@
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --account=csci_ga_3033-134-2026fa
 #SBATCH --partition=c12m85-a100-1
+# requeue: slurm/preflight.sh re-queues the job (same id) from a bad node; append keeps every attempt in one log
+#SBATCH --requeue
+#SBATCH --open-mode=append
 
 set -euo pipefail
 
@@ -41,6 +44,7 @@ export TRANSFORMERS_VERBOSITY=error
 
 echo "job $SLURM_JOB_ID on $(hostname) at $(date)"
 echo "commit: $(git rev-parse --short HEAD) $(git diff --quiet || echo '(uncommitted changes)')"
+source slurm/preflight.sh
 
 uv run python scripts/manhattan_prepare.py data
 uv run python scripts/manhattan_prepare.py w0
