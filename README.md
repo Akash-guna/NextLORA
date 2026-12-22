@@ -294,10 +294,24 @@ RUN_REAL_MODEL=1 uv run pytest tests/test_masking.py -k real -s   # the real 1.7
 - `test_manhattan.py`: the Manhattan extension: packing and loss masks against NextLat's own code,
   LoRA on GPT-2, the restricted loaders, the checkpoint conversion, the world-model metrics against an
   oracle that knows the map, and the whole chain on a toy city.
+- `test_backup.py`: the backup packs what it should, restores byte for byte, resumes, and uploads
+  only finished archives.
 - `test_slurm_chain.py`: the Slurm chain against fake Slurm commands: the job watcher, the preflight
   re-queue, the dependencies the submit script wires, and the pilot gate.
 
 Without `data/tiny-llama`, the tests that need it are skipped.
+
+## Backup
+
+Models, data and run logs go to NYU Box as compressed archives, one per folder, with checksums and
+restore steps (`scripts/backup_box.sh`; `output/merged` and `output/ref_cache` are left out, since
+runs rebuild them):
+
+```bash
+bash scripts/backup_box.sh list        # what will be packed, with sizes
+sbatch slurm/backup_pack.sbatch        # pack on the CPU partition, into /scratch/$USER/nextlora-backup
+bash scripts/backup_box.sh upload      # rclone to box:NextLORA-backup, then verify every file's hash
+```
 
 ## Extension: Manhattan world model
 
