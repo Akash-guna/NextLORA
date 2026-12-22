@@ -15,10 +15,14 @@
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --account=csci_ga_3033-134-2026fa
 #SBATCH --partition=n2c48m24
+#SBATCH --requeue
+#SBATCH --open-mode=append
 
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
+export PATH="$HOME/.local/bin:$PATH"
 echo "job $SLURM_JOB_ID on $(hostname) at $(date), CPU only"
+NL_DEVICE=cpu source slurm/preflight.sh
 bash scripts/backup_box.sh list
 bash scripts/backup_box.sh pack
 echo "finished at $(date); now: bash scripts/backup_box.sh upload"

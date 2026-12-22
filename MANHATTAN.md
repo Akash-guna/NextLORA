@@ -102,7 +102,8 @@ Everything runs from the repo root on the `manhattan` branch, chained the way di
 runs: named jobs that wait for each other (`afterok`, and Slurm cancels the rest of a chain when a job
 fails), jobs that re-queue themselves under the same id when they land on a bad node
 (`slurm/preflight.sh`), and a watcher that releases held jobs, unsticks jobs stuck in CONFIGURING and
-keeps jobs off bad nodes (`slurm/watch_jobs.sh`).
+keeps jobs off bad nodes (`slurm/watch_jobs.sh`). Jobs that use no GPU (data and W0 preparation, the
+gate) run on the CPU partition `n2c48m24`, since the cluster cancels GPU jobs that leave their GPU idle.
 
 1. Everything, as one chain:
 

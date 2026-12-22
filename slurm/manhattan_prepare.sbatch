@@ -1,6 +1,7 @@
 #!/bin/bash
-# Manhattan extension, step 1: NextLat's tokenized taxi rides and graph files -> data/manhattan/, then
-# Vafa et al.'s random-walks model -> output/manhattan/w0 (scripts/manhattan_prepare.py). Downloads
+# Manhattan extension, step 1 (CPU job: downloads and conversion use no GPU): NextLat's tokenized taxi
+# rides and graph files -> data/manhattan/, then Vafa et al.'s random-walks model -> output/manhattan/w0
+# (scripts/manhattan_prepare.py). Downloads
 # ~2.5 GB of data and the 17.8 GB checkpoint (removed after conversion); both steps skip what exists.
 #
 # Submit from the repo root:
@@ -10,13 +11,13 @@
 #SBATCH --job-name=nextlora-manhattan-prepare
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=64G
+#SBATCH --mem=16G
 #SBATCH --time=04:00:00
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --account=csci_ga_3033-134-2026fa
-#SBATCH --partition=c12m85-a100-1
+# CPU partition (as distilling-wm's slurm/cpu.sbatch): the cluster cancels GPU jobs that leave their GPU idle
+#SBATCH --partition=n2c48m24
 # requeue: slurm/preflight.sh re-queues the job (same id) from a bad node; append keeps every attempt in one log
 #SBATCH --requeue
 #SBATCH --open-mode=append
@@ -44,7 +45,7 @@ export TRANSFORMERS_VERBOSITY=error
 
 echo "job $SLURM_JOB_ID on $(hostname) at $(date)"
 echo "commit: $(git rev-parse --short HEAD) $(git diff --quiet || echo '(uncommitted changes)')"
-source slurm/preflight.sh
+NL_DEVICE=cpu source slurm/preflight.sh
 
 uv run python scripts/manhattan_prepare.py data
 uv run python scripts/manhattan_prepare.py w0

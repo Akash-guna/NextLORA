@@ -16,6 +16,8 @@
 #   all: the pilot's chain, then scripts/manhattan_gate.py (after the pilot's three arms and W0's
 #        evaluation), then the full chain, which waits for the gate: a failed gate cancels it.
 # The frozen arm runs first because it builds the W0 reference cache the other arms read.
+# prepare and the gate run on the CPU partition (n2c48m24): the cluster cancels GPU jobs that leave their
+# GPU idle. Training and the evaluations use the GPU partition.
 # Jobs read the code when they start, so keep this checkout on this branch until the last one ends.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"

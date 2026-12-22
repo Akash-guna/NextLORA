@@ -1,5 +1,7 @@
-# Sourced by the GPU job scripts after `cd "$SLURM_SUBMIT_DIR"` (as in distilling-wm's slurm/job.sbatch):
+# Sourced by the job scripts after `cd "$SLURM_SUBMIT_DIR"` (as in distilling-wm's slurm/job.sbatch):
 # a bad node (no GPU, broken driver, a Python that cannot see CUDA) should not count as a failed run.
+# NL_DEVICE=cpu (the CPU-partition jobs) checks only that the Python environment loads. Every job prints
+# "PREFLIGHT OK" once it starts, which tells slurm/watch_jobs.sh that a later failure is a real error.
 # The job re-queues itself under the SAME job id, so jobs that depend on it
 # (--dependency=afterok:<id>, --kill-on-invalid-dep) stay intact; slurm/watch_jobs.sh then keeps it
 # off the nodes listed in logs/preflight/<id>.failed. Gives up after NL_MAX_REQUEUE tries (default 3).
@@ -18,7 +20,11 @@ preflight_fail() {
     exit 1
 }
 
-nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv || preflight_fail "nvidia-smi failed"
-timeout 900 uv run python -c 'import sys, torch; sys.exit(0 if torch.cuda.is_available() else 3)' \
-    || preflight_fail "python cannot see a CUDA GPU"
+if [ "${NL_DEVICE:-gpu}" = cpu ]; then
+    timeout 900 uv run python -c 'import torch' || preflight_fail "the Python environment does not load"
+else
+    nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv || preflight_fail "nvidia-smi failed"
+    timeout 900 uv run python -c 'import sys, torch; sys.exit(0 if torch.cuda.is_available() else 3)' \
+        || preflight_fail "python cannot see a CUDA GPU"
+fi
 echo "PREFLIGHT OK on $(hostname -s)"

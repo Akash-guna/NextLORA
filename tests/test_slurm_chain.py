@@ -142,6 +142,40 @@ def test_train_job_preflight_requeues_then_gives_up(tmp_path):
     assert "RAN run python scripts/train.py configs/manhattan.yaml seed=1" in r.stdout
 
 
+CPU_JOBS = ("manhattan_prepare.sbatch", "manhattan_gate.sbatch", "backup_pack.sbatch")
+
+
+def test_only_gpu_work_asks_for_a_gpu():
+    """The cluster cancels GPU jobs that leave their GPU idle: downloads, conversion, the gate and the
+    backup go to the CPU partition; training and evaluation keep their GPU."""
+    for name in CPU_JOBS:
+        text = (ROOT / "slurm" / name).read_text()
+        assert "--partition=n2c48m24" in text and "--gres=gpu" not in text, name
+        assert "NL_DEVICE=cpu source slurm/preflight.sh" in text, name
+    for name in ("train.sbatch", "manhattan_eval.sbatch"):
+        text = (ROOT / "slurm" / name).read_text()
+        assert "--partition=c12m85-a100-1" in text and "--gres=gpu:1" in text, name
+
+
+def test_cpu_job_preflight_never_touches_a_gpu(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "slurm").mkdir(parents=True)
+    (repo / "logs").mkdir()
+    for f in ("manhattan_gate.sbatch", "preflight.sh"):
+        (repo / "slurm" / f).write_text((ROOT / "slurm" / f).read_text())
+    b = tmp_path / "bin"
+    calls = b / "calls.txt"
+    stub(b, **{"nvidia-smi": f'echo nvidia-smi >> {calls}; exit 9', "uv": f'echo "uv $*" >> {calls}',
+               "scontrol": f'echo "scontrol $*" >> {calls}', "git": "exit 0", "timeout": 'shift; exec "$@"'})
+    env = {**os.environ, "PATH": f"{b}:{os.environ['PATH']}", "HOME": str(tmp_path), "SLURM_SUBMIT_DIR": str(repo),
+           "SLURM_JOB_ID": "78", "SLURM_JOB_NAME": "manhattan-gate"}
+    r = subprocess.run(["bash", "slurm/manhattan_gate.sbatch"], cwd=repo, env=env, capture_output=True, text=True)
+    c = calls.read_text()
+    assert r.returncode == 0 and "PREFLIGHT OK" in r.stdout, r.stdout + r.stderr
+    assert "nvidia-smi" not in c and "scontrol" not in c
+    assert "uv run python -c import torch" in c and "uv run python scripts/manhattan_gate.py" in c
+
+
 # ---------------------------------------------------------------------------------------------
 # slurm/submit_manhattan.sh
 # ---------------------------------------------------------------------------------------------
